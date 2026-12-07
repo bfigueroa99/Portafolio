@@ -59,7 +59,7 @@ function Skillsf99() {
         CATALOGO.md
       </text>
       <text x="304" y="28" textAnchor="end" fontFamily={mono} fontSize="10" fill="#8a8d93">
-        625 skills
+        600+ skills
       </text>
       {areas.map((a, i) => (
         <g key={a} transform={`translate(${16 + i * 60} 40)`}>
