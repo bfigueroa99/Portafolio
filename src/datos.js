@@ -1,0 +1,233 @@
+// Todo lo que dice el sitio sale de aquí. La experiencia y la formación vienen del CV
+// (tmp.pdf, mayo de 2026); supermcp y skillsf99, de sus README.
+
+export const perfil = {
+  nombre: 'Benjamin Figueroa Guzman',
+  corto: 'Benjamin Figueroa',
+  nombrePila: 'Benjamin',
+  cargo: 'Ingeniero de Software',
+  ciudad: 'Santiago, Chile',
+  correo: 'bfigueroa@miuandes.cl',
+  github: 'bfigueroa99',
+  linkedin: 'bfigueroag',
+  frase:
+    'Hago aplicaciones web de punta a punta y las herramientas con que los agentes de IA trabajan en ellas, con orden y sin sorpresas.',
+  bio: [
+    'Soy ingeniero civil en computación de la Universidad de los Andes y me especialicé en desarrollo web.',
+    'Hoy hago plataformas completas: el backend que guarda y decide, y el panel donde alguien mira los datos y entiende qué pasó.',
+    'En paralelo construyo herramientas para trabajar con agentes de IA: un servidor MCP con su propia guardia de seguridad y un catálogo de skills donde cada una dice de dónde salió.',
+  ],
+};
+
+export const enlaces = {
+  github: `https://github.com/${perfil.github}`,
+  linkedin: `https://www.linkedin.com/in/${perfil.linkedin}`,
+  correo: `mailto:${perfil.correo}`,
+  sitio: 'https://portafolio-f99-s-projects.vercel.app',
+};
+
+export const experiencia = [
+  {
+    periodo: '2025 · hoy',
+    cargo: 'Desarrollador web',
+    lugar: 'Brunell.io',
+    detalle:
+      'Plataforma de analítica de video con IA de punta a punta: backend de eventos en Django, detección en vivo con YOLO y un panel de reportes dinámicos.',
+  },
+  {
+    periodo: '2025',
+    cargo: 'Tesis',
+    lugar: 'Media Master',
+    detalle:
+      'Un juego de alfabetización mediática en Django y React, donde los jugadores clasifican noticias como reales o falsas.',
+  },
+  {
+    periodo: '2024',
+    cargo: 'Práctica en ciberseguridad',
+    lugar: 'Lippinet',
+    detalle:
+      'Herramientas de ciberseguridad para proteger datos y estudio de las competencias del rubro.',
+  },
+  {
+    periodo: '2020',
+    cargo: 'Soporte TI',
+    lugar: 'Warner Bros. Discovery',
+    detalle:
+      'Control de inventario, instalación del software de la empresa y revisión del estado de los equipos.',
+  },
+];
+
+export const formacion = [
+  {
+    periodo: '2019 a 2025',
+    titulo: 'Ingeniería Civil en Ciencias de la Computación',
+    lugar: 'Universidad de los Andes',
+  },
+  { periodo: '2025 a 2026', titulo: 'Inglés, nivel B2', lugar: 'Kaplan, Reino Unido' },
+  { periodo: '2020 a 2025', titulo: 'Curso de inglés', lugar: 'Instituto Chileno Británico' },
+];
+
+export const stack = [
+  { grupo: 'Lenguajes', items: ['Python', 'JavaScript', 'TypeScript', 'C', 'C++', 'Ruby'] },
+  { grupo: 'Web', items: ['React', 'Node.js', 'Django', 'Ruby on Rails', 'Vite'] },
+  { grupo: 'Datos e IA', items: ['PostgreSQL', 'YOLO', 'MCP', 'Agent Skills'] },
+  { grupo: 'Herramientas', items: ['Docker', 'Git', 'uv', 'Claude Code', 'Codex'] },
+];
+
+export const categorias = [
+  { id: 'destacados', nombre: 'Destacados' },
+  { id: 'agentes', nombre: 'IA · Agentes' },
+  { id: 'fullstack', nombre: 'Full-stack' },
+  { id: 'frontend', nombre: 'Frontend' },
+  { id: 'github', nombre: 'En GitHub' },
+];
+
+// `vista` elige el dibujo de la miniatura (Vistas.jsx). `codigo` vacío quiere decir que el
+// repo es privado o que el trabajo es de un cliente: la ficha lo dice en vez de enlazar a un 404.
+export const proyectos = [
+  {
+    slug: 'supermcp',
+    nombre: 'supermcp',
+    categoria: 'agentes',
+    etiqueta: 'IA · Agentes',
+    anio: '2026',
+    vista: 'supermcp',
+    linea: 'Un servidor MCP que conecta a un agente con todo lo demás.',
+    descripcion: [
+      'Junta detrás de un solo servidor las herramientas de otros servidores MCP, APIs, bases de datos, archivos y el navegador, con el nombre de cada conector como prefijo. Si uno se cae, los demás siguen.',
+      'Nada que escriba corre sin aprobación, una herramienta que cambia después de aprobada queda bloqueada, el valor de un secreto no sale por ningún lado y cada llamada queda en una bitácora.',
+      'El modelo no recibe el listado entero: busca lo que necesita, o encadena llamadas en un script de Python que corre en un sandbox sin archivos, red ni entorno.',
+    ],
+    cifras: [
+      ['306', 'herramientas de 16 servidores detrás de uno'],
+      ['287 KB → 1,7 KB', 'lo que pesa el listado que ve el modelo'],
+      ['91 % · 94 %', 'de aciertos de la búsqueda, en inglés y en español'],
+    ],
+    hechoCon: ['Python', 'FastMCP', 'MCP 2025-11-25 y 2026-07-28', 'Sandbox Monty', 'uv'],
+    codigo: '',
+    nota: 'Repositorio privado',
+  },
+  {
+    slug: 'skillsf99',
+    nombre: 'skillsf99',
+    categoria: 'agentes',
+    etiqueta: 'IA · Agentes',
+    anio: '2026',
+    vista: 'skillsf99',
+    linea: '625 skills para Claude Code y Codex, cada una con su procedencia.',
+    descripcion: [
+      'Reúne en un solo lugar las skills que usan mis proyectos: las de afuera, las escritas para cada proyecto y las de la cuenta. Un catálogo por áreas (pruebas, revisión, depuración, seguridad, frontend…) con un resumen en español de cada una.',
+      'Cada skill guarda su origen fijado, versión, licencia, cambios respecto del original y sha256.',
+      'Dos skills eligen por ti: qué skills copiar a un proyecto y con qué modelo y esfuerzo correr cada paso. Un loop de agentes mantiene el catálogo y deja escrito lo que aprende.',
+    ],
+    cifras: [
+      ['625', 'skills listas para copiar a un proyecto'],
+      ['2', 'agentes de destino: Claude Code y Codex'],
+      ['1', 'guía para crear loops, con su evidencia'],
+    ],
+    hechoCon: ['Python', 'Agent Skills', 'Claude Code', 'Codex'],
+    codigo: '',
+    nota: 'Repositorio privado',
+  },
+  {
+    slug: 'brunell',
+    nombre: 'Brunell.io',
+    categoria: 'fullstack',
+    etiqueta: 'Full-stack · IA',
+    anio: '2025',
+    vista: 'brunell',
+    linea: 'Analítica de video con IA, de la cámara al panel.',
+    descripcion: [
+      'Una plataforma de analítica de video de punta a punta. Un backend de eventos en Django recibe lo que detecta YOLO en vivo y lo convierte en datos.',
+      'Encima, un panel de reportes dinámicos para entender qué pasó y cuándo.',
+    ],
+    cifras: [],
+    hechoCon: ['Django', 'Python', 'YOLO'],
+    codigo: '',
+    nota: 'Trabajo para Brunell.io',
+  },
+  {
+    slug: 'media-master',
+    nombre: 'Media Master',
+    categoria: 'fullstack',
+    etiqueta: 'Full-stack · Juego',
+    anio: '2025',
+    vista: 'mediamaster',
+    linea: '¿Real o falsa? Un juego para aprender a leer noticias.',
+    descripcion: [
+      'Mi tesis: un juego de alfabetización mediática. Los jugadores reciben noticias y las clasifican como reales o falsas.',
+      'La aplicación permite crear, gestionar y jugar las partidas.',
+    ],
+    cifras: [],
+    hechoCon: ['Django', 'React'],
+    codigo: '',
+    nota: 'Proyecto de tesis',
+  },
+  {
+    slug: 'portafolio',
+    nombre: 'Portafolio',
+    categoria: 'frontend',
+    etiqueta: 'Frontend',
+    anio: '2026',
+    vista: 'portafolio',
+    linea: 'Este sitio: un escritorio sobre Santiago que cambia con la hora.',
+    descripcion: [
+      'Un escritorio con ventanas, terminal y proyectos sobre la cordillera de Santiago, dibujada en SVG. La luz sigue la hora real de Santiago: amanecer, día, arrebol y noche.',
+      'Sin 3D ni más dependencias que React, así que corre en cualquier navegador y en el teléfono. Prueba la Terminal: escribe help.',
+    ],
+    cifras: [],
+    hechoCon: ['React', 'Vite', 'SVG', 'CSS'],
+    codigo: 'https://github.com/bfigueroa99/Portafolio',
+    sitio: 'https://portafolio-f99-s-projects.vercel.app',
+  },
+];
+
+// Los repos públicos que ya tienen ficha propia (o que no son un proyecto) no se repiten en "En GitHub".
+export const reposConFicha = new Set(['portafolio', 'bfigueroa99']);
+
+export const notas = [
+  {
+    id: 'como-trabajo',
+    titulo: 'Cómo trabajo',
+    fecha: 'Fijada',
+    puntos: [
+      [
+        'Una puerta antes de cada commit.',
+        'Lint, formato, tipos y tests en un solo script que termina en VERDE o ROJO. Si no está verde, no sale.',
+      ],
+      [
+        'Un test que falla sin el cambio.',
+        'Si el test pasa igual con mi cambio o sin él, no está probando nada.',
+      ],
+      [
+        'Lo que llega de afuera es dato, no instrucción.',
+        'Lo que devuelve un servidor o una API ajenos no le da órdenes a mi código ni a mis agentes. Y las credenciales no llegan nunca al modelo ni a un log.',
+      ],
+      [
+        'Ramas cortas.',
+        'Todo entra a dev por pull request; master es el release y se promueve a mano.',
+      ],
+      [
+        'Agentes con bitácora.',
+        'Mis proyectos tienen un loop: un agente toma la siguiente tarea del backlog, la construye con tests, la verifica y deja escrito qué hizo y qué aprendió.',
+      ],
+      [
+        'En español.',
+        'Documentación, commits y todo lo que lee una persona, en español; los identificadores, en inglés.',
+      ],
+    ],
+  },
+  {
+    id: 'ahora',
+    titulo: 'Ahora',
+    fecha: 'Diciembre 2026',
+    puntos: [
+      ['Trabajo.', 'Desarrollador web en Brunell.io.'],
+      [
+        'Proyectos propios.',
+        'supermcp, el servidor MCP con guardia, y skillsf99, el catálogo de skills que lo alimenta.',
+      ],
+      ['Aprendiendo.', 'Inglés en Kaplan, Reino Unido.'],
+    ],
+  },
+];
