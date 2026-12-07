@@ -1,0 +1,141 @@
+import { useEffect, useRef } from 'react';
+
+export const ALTO_BARRA = 32;
+// En el escritorio el dock va a la izquierda (como en Ubuntu); en el teléfono, abajo.
+export const ANCHO_DOCK = 68;
+export const ALTO_DOCK_MOVIL = 72;
+
+// Si la última interacción fue con el teclado, el foco entra al primer control de la ventana;
+// con mouse o dedo se queda en la ventana misma, sin anillo de foco que nadie pidió.
+let conTeclado = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') conTeclado = true;
+    },
+    true,
+  );
+  window.addEventListener(
+    'pointerdown',
+    () => {
+      conTeclado = false;
+    },
+    true,
+  );
+}
+
+const Minimizar = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <path d="M4.5 10.5h7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
+const Maximizar = ({ max }) => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    {max ? (
+      <>
+        <rect x="4" y="6" width="6" height="6" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M6.5 4H12v5.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      </>
+    ) : (
+      <rect x="4.5" y="4.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    )}
+  </svg>
+);
+const Cerrar = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <path d="m5 5 6 6M11 5l-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
+
+// Una ventana con barra de cabecera al estilo libadwaita: el título al centro y los botones
+// a la derecha. Se arrastra por la cabecera; mientras se arrastra se mueve escribiendo el
+// estilo directo y la posición se guarda al soltar, para no re-renderizar el escritorio entero.
+export default function Ventana({ v, activa, movil, acciones, tono = 'claro', children }) {
+  const ref = useRef(null);
+  const arrastre = useRef(null);
+
+  useEffect(() => {
+    if (activa && !v.min && ref.current && !ref.current.contains(document.activeElement)) {
+      const auto = ref.current.querySelector(conTeclado ? '[data-autofoco]' : '[data-autofoco="siempre"]');
+      (auto || ref.current).focus({ preventScroll: true });
+    }
+  }, [activa, v.min]);
+
+  const empezar = (e) => {
+    if (movil || v.max || e.button !== 0 || e.target.closest('button')) return;
+    arrastre.current = { dx: e.clientX - v.x, dy: e.clientY - v.y, x: v.x, y: v.y };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    ref.current.classList.add('arrastrando');
+  };
+
+  const mover = (e) => {
+    const a = arrastre.current;
+    if (!a) return;
+    // La cabecera nunca queda fuera de alcance.
+    a.x = Math.min(Math.max(e.clientX - a.dx, 80 - v.w), window.innerWidth - 80);
+    a.y = Math.min(Math.max(e.clientY - a.dy, ALTO_BARRA + 4), window.innerHeight - 60);
+    ref.current.style.left = `${a.x}px`;
+    ref.current.style.top = `${a.y}px`;
+  };
+
+  const soltar = () => {
+    const a = arrastre.current;
+    if (!a) return;
+    arrastre.current = null;
+    ref.current.classList.remove('arrastrando');
+    acciones.mover(v.id, a.x, a.y);
+  };
+
+  const estilo = movil || v.max ? { zIndex: v.z } : { zIndex: v.z, left: v.x, top: v.y, width: v.w, height: v.h || undefined };
+
+  const clases = [
+    'ventana',
+    `ventana--${tono}`,
+    activa ? 'activa' : '',
+    v.min ? 'minimizada' : '',
+    v.max ? 'maximizada' : '',
+    v.tarjeta ? 'ventana--tarjeta' : '',
+    v.h ? '' : 'ventana--auto',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <section
+      ref={ref}
+      className={clases}
+      style={estilo}
+      role="dialog"
+      aria-label={v.titulo}
+      aria-hidden={v.min || undefined}
+      tabIndex={-1}
+      onPointerDownCapture={() => acciones.enfocar(v.id)}
+    >
+      <header
+        className="ventana-barra"
+        onPointerDown={empezar}
+        onPointerMove={mover}
+        onPointerUp={soltar}
+        onPointerCancel={soltar}
+        onDoubleClick={(e) => !movil && !e.target.closest('button') && acciones.maximizar(v.id)}
+      >
+        <h2 className="ventana-titulo">{v.titulo}</h2>
+        <div className="ventana-controles">
+          <button type="button" aria-label={`Minimizar ${v.titulo}`} onClick={() => acciones.minimizar(v.id)}>
+            <Minimizar />
+          </button>
+          {!movil && (
+            <button type="button" aria-label={v.max ? `Restaurar ${v.titulo}` : `Maximizar ${v.titulo}`} onClick={() => acciones.maximizar(v.id)}>
+              <Maximizar max={v.max} />
+            </button>
+          )}
+          <button type="button" aria-label={`Cerrar ${v.titulo}`} onClick={() => acciones.cerrar(v.id)}>
+            <Cerrar />
+          </button>
+        </div>
+      </header>
+      <div className="ventana-cuerpo">{children}</div>
+    </section>
+  );
+}

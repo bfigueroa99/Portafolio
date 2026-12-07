@@ -1,27 +1,49 @@
-# Portafolio Épico
+# La compu de Benjamin
 
-Sitio web personal creado con React y Vite, basado en la información del currículum PDF de Benjamin Figueroa Guzman.
+Mi portafolio: un escritorio Linux, al estilo de GNOME en Ubuntu, con ventanas, dock, terminal y mis proyectos,
+sobre la cordillera de Santiago. La luz de la escena sigue la hora real de Santiago: amanecer, día, arrebol y noche.
+
+![El escritorio al arrebol: la bienvenida y la Terminal con fastfetch sobre la cordillera](public/og.png)
+
+En vivo: <https://portafolio-f99-s-projects.vercel.app>
+
+## Qué hay adentro
+
+| App | Qué muestra |
+|---|---|
+| Bienvenida | Quién soy en dos líneas y los atajos a lo demás |
+| Archivos | Los proyectos como carpetas de `~/proyectos`, al estilo de Nautilus, y en «Otras ubicaciones» mis repos públicos de GitHub, traídos en vivo |
+| Terminal | Bash: `help`, `fastfetch`, `ls -l`, `open supermcp`, `cat skillsf99`, `escena noche`, `reboot`… con Tab y el historial con ↑ ↓ |
+| Notas | Cómo trabajo y en qué estoy ahora |
+| Acerca de | Bio, experiencia, formación y stack |
+| Correo | Arma un correo y lo abre en tu programa de correo; el sitio no guarda nada |
+
+Arranca con el registro de systemd. La barra negra de arriba tiene Actividades (también con la tecla Super), el
+reloj de Santiago con el calendario y los avisos, y los ajustes rápidos para fijar la luz a mano o reiniciar. El
+dock va a la izquierda, como en Ubuntu, y en el teléfono baja. Al entrar, un aviso trae la última actividad
+pública en GitHub.
 
 ## Comandos
 
-- `npm install` - Instala dependencias
-- `npm run dev` - Inicia el servidor de desarrollo
-- `npm run build` - Genera la versión de producción
-- `npm run preview` - Previsualiza la build de producción
+- `npm install`: instala las dependencias
+- `npm run dev`: servidor de desarrollo
+- `npm run build`: la versión de producción en `dist/`
+- `npm run preview`: sirve la build para probarla
 
-## Personalización
+## Dónde cambiar las cosas
 
-1. Abre `src/App.jsx`
-2. Revisa los datos de la sección `experienceList`, `projectCards` y `educationList`.
-3. Ajusta tu nombre, correo, proyectos y contenido según lo necesites.
+- **Textos, experiencia, formación, proyectos y notas**: `src/datos.js`. Todo lo que dice el sitio sale de ahí.
+- **La escena**: `src/Escena.jsx`. La cordillera, la ciudad y los árboles se generan con una semilla fija; los
+  colores de cada fase están en `PALETAS`.
+- **La hora y las fases**: `src/hora.js`. El amanecer y la puesta se calculan en UTC para no depender del horario
+  de verano chileno.
+- **La barra, el dock, Actividades y el arranque**: `src/App.jsx` y `src/Sistema.jsx`; las ventanas, en
+  `src/Ventana.jsx`; los íconos, al estilo de Adwaita, en `src/Iconos.jsx`.
+- **Miniaturas de los proyectos**: `src/Vistas.jsx`. Son dibujos en SVG, porque dos de los proyectos son privados y
+  otros dos son trabajo para terceros.
+- **Imagen para compartir**: `public/og.png` (1200 × 630).
 
-## Datos usados del PDF
-
-- Nombre: Benjamin Figueroa Guzman
-- Cargo: Ingeniero de Software
-- Email: bfigueroag99@gmail.com
-- Teléfono: +56 9 5682 0650
-- Ubicación: Santiago, Chile
-- Principales tecnologías: C, C++, Python, Ruby on Rails, JavaScript, TypeScript, React, Node.js, PostgreSQL, Docker, Git
-- Experiencia destacada: Brunell.io, Media Master, Lippinet
-- Educación: Universidad de los Andes, Kaplan UK, Instituto Chileno Británico
+Sin 3D ni más dependencias que React: corre en cualquier navegador y en el teléfono, y respeta
+`prefers-reduced-motion`. La idea de un portafolio que es un escritorio viene de [maxttito.dev](https://maxttito.dev),
+el de Max Ttito ([ander0code](https://github.com/ander0code)); aquí el escritorio es Linux, y la escena, los dibujos y
+el código son propios.
