@@ -1,9 +1,12 @@
 /* La compu de Benjamin, al estilo de GNOME en Ubuntu: barra negra arriba, dock a la izquierda
    y ventanas opacas de libadwaita. Dos temas que siguen a la escena: claro de día y al
-   amanecer, oscuro con el arrebol y de noche. El acento es el lima del favicon. */
+   amanecer, oscuro con el arrebol y de noche. El acento es el azul de GNOME: --acento para
+   fondos (con texto blanco encima) y --acento-claro para texto o trazos sobre fondo oscuro. */
 
 :root {
-  --acento: #d8ff3e;
+  --acento: #3584e4;
+  --acento-fuerte: #1c71d8;
+  --acento-claro: #62a0ea;
   --fuente: 'Inter', 'Adwaita Sans', 'Cantarell', system-ui, sans-serif;
   --fuente-titulo: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   --fuente-mono: 'JetBrains Mono', 'Adwaita Mono', 'Ubuntu Mono', ui-monospace, monospace;
@@ -34,8 +37,8 @@
   --chip-fuerte: rgba(0, 0, 6, 0.1);
   --control: rgba(0, 0, 6, 0.08);
   --control-hover: rgba(0, 0, 6, 0.14);
-  --primario: #1e1e22;
-  --primario-tinta: #fafafb;
+  --primario: var(--acento-fuerte);
+  --primario-tinta: #ffffff;
   --foco: rgba(28, 113, 216, 0.6);
   --papel: #ffffff;
   --sombra: 0 0 0 1px rgba(0, 0, 6, 0.14), 0 2px 8px 2px rgba(0, 0, 6, 0.14), 0 6px 28px 8px rgba(0, 0, 6, 0.1);
@@ -55,9 +58,9 @@
   --chip-fuerte: rgba(255, 255, 255, 0.12);
   --control: rgba(255, 255, 255, 0.1);
   --control-hover: rgba(255, 255, 255, 0.16);
-  --primario: var(--acento);
-  --primario-tinta: #101214;
-  --foco: rgba(216, 255, 62, 0.6);
+  --primario: var(--acento-fuerte);
+  --primario-tinta: #ffffff;
+  --foco: rgba(98, 160, 234, 0.7);
   --papel: #1d1d20;
   --sombra: 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 8px 2px rgba(0, 0, 0, 0.3), 0 6px 28px 8px rgba(0, 0, 0, 0.3);
 }
@@ -99,7 +102,7 @@ a {
 
 ::selection {
   background: var(--acento);
-  color: #111;
+  color: #fff;
 }
 
 :focus-visible {
@@ -338,7 +341,8 @@ a {
   transform: scale(0.92);
 }
 
-/* Cuántas ventanas tiene abiertas cada app: puntos al borde, como en el dock de Ubuntu. */
+/* Cuántas ventanas tiene abiertas cada app: puntos al borde, del color del acento, como en
+   el dock de Ubuntu. */
 .dock-puntos {
   position: absolute;
   left: -5px;
@@ -353,7 +357,7 @@ a {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #ff7b39;
+  background: var(--acento-claro);
 }
 
 .dock-nombre {
@@ -619,7 +623,7 @@ a {
   --control: rgba(255, 255, 255, 0.1);
   --control-hover: rgba(255, 255, 255, 0.17);
   --chip-fuerte: rgba(255, 255, 255, 0.12);
-  --foco: rgba(216, 255, 62, 0.6);
+  --foco: rgba(98, 160, 234, 0.7);
 }
 
 /* ------------------------------------------------------------------ piezas comunes */
@@ -657,8 +661,8 @@ a {
 }
 
 .boton--primario:hover {
-  background: var(--acento);
-  color: #111;
+  background: #1a5fb4;
+  color: #fff;
 }
 
 .boton--chico {
@@ -1121,28 +1125,28 @@ kbd {
   word-break: break-word;
 }
 
-/* Los colores del PS1 de Ubuntu sobre la paleta Tango: verde y azul en negrita. */
+/* El PS1 de Ubuntu en negrita, con el azul del acento en vez del verde de siempre. */
 .t-prompt {
   white-space: nowrap;
 }
 
 .t-usuario {
-  color: #8ae234;
+  color: var(--acento-claro);
   font-weight: 700;
 }
 
 .t-ruta {
-  color: #729fcf;
+  color: #99c1f1;
   font-weight: 700;
 }
 
 .t-dir {
-  color: #729fcf;
+  color: var(--acento-claro);
   font-weight: 700;
 }
 
 .t-clave {
-  color: var(--acento);
+  color: var(--acento-claro);
   font-weight: 700;
 }
 
@@ -1296,7 +1300,7 @@ kbd {
   display: grid;
   place-items: center;
   background: #17191d;
-  color: var(--acento);
+  color: var(--acento-claro);
   font-family: var(--fuente-mono);
   font-weight: 700;
   font-size: 34px;
@@ -1717,7 +1721,7 @@ kbd {
 
 .cal-mes td.hoy {
   position: relative;
-  color: #111;
+  color: #fff;
   font-weight: 800;
 }
 
@@ -1838,11 +1842,11 @@ button.pastilla:hover {
 
 .pastilla.activa {
   background: var(--acento);
-  color: #111;
+  color: #fff;
 }
 
 button.pastilla.activa:hover {
-  background: #e4ff74;
+  background: #4a90e8;
 }
 
 .ajustes-rotulo {
@@ -1876,7 +1880,7 @@ button.pastilla.activa:hover {
 }
 
 .ajustes-fases button.activa {
-  box-shadow: inset 0 0 0 2px var(--acento);
+  box-shadow: inset 0 0 0 2px var(--acento-claro);
 }
 
 .ajustes-nota {
@@ -1935,7 +1939,7 @@ button.pastilla.activa:hover {
 }
 
 .actividades-buscar:focus-within {
-  box-shadow: inset 0 0 0 2px rgba(216, 255, 62, 0.7);
+  box-shadow: inset 0 0 0 2px rgba(98, 160, 234, 0.85);
 }
 
 .actividades-buscar input {
@@ -2057,7 +2061,7 @@ button.pastilla.activa:hover {
 .previa--terminal span:nth-child(1) {
   width: 60%;
   height: 5px;
-  background: #8ae234;
+  background: var(--acento-claro);
 }
 
 .previa--vista {
@@ -2275,7 +2279,7 @@ button.pastilla.activa:hover {
 }
 
 .arranque-ok {
-  color: #8ae234;
+  color: var(--acento-claro);
   font-weight: 700;
 }
 

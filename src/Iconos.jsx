@@ -12,7 +12,7 @@ export const IconoInicio = () => (
     <circle cx="32" cy="33" r="27" fill="#1e1e22" />
     <circle cx="32" cy="31" r="27" fill="#2d2d33" />
     <circle cx="32" cy="31" r="26.5" fill="none" stroke="rgba(255,255,255,.12)" />
-    <text x="32" y="43" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="32" fill="#d8ff3e">
+    <text x="32" y="43" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="32" fill="#62a0ea">
       B
     </text>
   </Svg>
@@ -33,7 +33,7 @@ export const IconoTerminal = () => (
     <rect x="5" y="8" width="54" height="44" rx="8" fill="#5e5c64" />
     <rect x="8" y="11" width="48" height="38" rx="5.5" fill="#1e1e22" />
     <path d="M16 23l7 5.5-7 5.5" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M27 36h11" stroke="#d8ff3e" strokeWidth="3.2" strokeLinecap="round" />
+    <path d="M27 36h11" stroke="#62a0ea" strokeWidth="3.2" strokeLinecap="round" />
   </Svg>
 );
 

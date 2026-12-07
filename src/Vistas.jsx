@@ -25,12 +25,12 @@ const Cabecera = ({ titulo, fondo = '#1d1d20', tinta = '#ffffff' }) => (
   </g>
 );
 
-// El prompt de bash en Ubuntu: usuario y máquina en verde, la ruta en azul.
+// El prompt de bash en Ubuntu, con el azul del acento en vez del verde.
 const Prompt = ({ y, orden }) => (
   <text x="16" y={y}>
-    <tspan fill="#8ae234" fontWeight="700">benjamin@santiago</tspan>
+    <tspan fill="#62a0ea" fontWeight="700">benjamin@santiago</tspan>
     <tspan fill="#ffffff">:</tspan>
-    <tspan fill="#729fcf" fontWeight="700">~</tspan>
+    <tspan fill="#99c1f1" fontWeight="700">~</tspan>
     <tspan fill="#ffffff">$ {orden}</tspan>
   </text>
 );
@@ -50,7 +50,7 @@ function Supermcp() {
         <Prompt y={46} orden="supermcp status" />
         {filas.map(([ok, n, t, h], i) => (
           <g key={n} transform={`translate(0 ${66 + i * 17})`}>
-            <text x="16" fill="#8ae234">{ok}</text>
+            <text x="16" fill="#62a0ea">{ok}</text>
             <text x="30" fill="#e9ebee">{n}</text>
             <text x="92" fill="#9a9996">{t}</text>
             <text x="148" fill="#d3d7cf">{h}</text>
@@ -84,7 +84,7 @@ function Skillsf99() {
       {areas.map((a, i) => (
         <g key={a} transform={`translate(${16 + i * 60} 40)`}>
           <rect width="54" height="17" rx="8.5" fill={i === 0 ? '#1b1d21' : '#e6e4dc'} />
-          <text x="27" y="12" textAnchor="middle" fontFamily={sans} fontSize="9" fill={i === 0 ? '#d8ff3e' : '#4b4e55'}>
+          <text x="27" y="12" textAnchor="middle" fontFamily={sans} fontSize="9" fill={i === 0 ? '#62a0ea' : '#4b4e55'}>
             {a}
           </text>
         </g>
@@ -122,14 +122,14 @@ function Brunell() {
       </g>
       <rect x="40" y="70" width="34" height="80" rx="3" fill="#3b4a58" />
       <rect x="124" y="96" width="62" height="40" rx="5" fill="#3b4a58" />
-      <g fill="none" stroke="#d8ff3e" strokeWidth="1.6">
+      <g fill="none" stroke="#62a0ea" strokeWidth="1.6">
         <rect x="36" y="64" width="42" height="90" />
         <rect x="120" y="90" width="70" height="50" />
       </g>
       <g fontFamily={mono} fontSize="8.5">
-        <rect x="36" y="54" width="62" height="11" fill="#d8ff3e" />
+        <rect x="36" y="54" width="62" height="11" fill="#62a0ea" />
         <text x="39" y="62" fill="#101418">persona 0.94</text>
-        <rect x="120" y="80" width="50" height="11" fill="#d8ff3e" />
+        <rect x="120" y="80" width="50" height="11" fill="#62a0ea" />
         <text x="123" y="88" fill="#101418">auto 0.88</text>
         <circle cx="22" cy="22" r="3.5" fill="#ff5f57" className="titila" />
         <text x="30" y="25" fill="#e9ebee">EN VIVO</text>
@@ -139,7 +139,7 @@ function Brunell() {
         Eventos por hora
       </text>
       {[38, 62, 48, 80, 104, 72, 90].map((h, i) => (
-        <rect key={i} x={224 + i * 11} y={150 - h} width="7" height={h} rx="2" fill={i === 4 ? '#d8ff3e' : '#4f6170'} />
+        <rect key={i} x={224 + i * 11} y={150 - h} width="7" height={h} rx="2" fill={i === 4 ? '#62a0ea' : '#4f6170'} />
       ))}
       <text x="224" y="172" fontFamily={mono} fontSize="9" fill="#7d8590">
         Django · YOLO
@@ -205,12 +205,12 @@ function Portafolio() {
       ))}
       <rect x="46" y="56" width="80" height="9" rx="2" fill="#1e1e22" />
       <rect x="46" y="70" width="50" height="5" rx="2" fill="#8a8d93" />
-      <rect x="46" y="90" width="34" height="12" rx="6" fill="#1e1e22" />
+      <rect x="46" y="90" width="34" height="12" rx="6" fill="#1c71d8" />
       <rect x="180" y="50" width="112" height="74" rx="6" fill="#1d1d20" />
       {[266, 274, 282].map((x) => (
         <circle key={x} cx={x} cy="57" r="2.4" fill="rgba(255,255,255,.18)" />
       ))}
-      <text x="188" y="78" fontFamily={mono} fontSize="8.5" fill="#8ae234" fontWeight="700">
+      <text x="188" y="78" fontFamily={mono} fontSize="8.5" fill="#62a0ea" fontWeight="700">
         benjamin
         <tspan fill="#fff" fontWeight="400">:~$ help</tspan>
       </text>
