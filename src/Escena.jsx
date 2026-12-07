@@ -3,34 +3,61 @@ import { useEffect, useMemo, useRef } from 'react';
 // El fondo del escritorio: Santiago mirando al oriente, hacia la cordillera de los Andes.
 // Todo es SVG generado con una semilla fija, así la escena es la misma en cada visita y no
 // necesita WebGL: corre igual en un teléfono viejo que en un navegador con el 3D apagado.
+// La profundidad sale de la perspectiva aérea: cada capa más lejana es más clara y se funde con
+// el cielo, y las caras de los cerros que no miran al sol van en sombra.
 
 const ANCHO = 1600;
 const ALTO = 1000;
 
+// La escena se recorta con `slice`: una pantalla ancha pierde el cielo de arriba (en 1600×780 se
+// ve desde y≈220) y un teléfono pierde los costados (se ve x≈570–1030). La luna, los pájaros y
+// las nubes van donde se ven en los dos.
+const LUNA = { x: 655, y: 305 };
+
 const PALETAS = {
   amanecer: {
-    cieloA: '#2f3b72', cieloB: '#8d7fb3', cieloC: '#f6b088', resplandor: 0.95,
-    lejos: '#4a4772', nieve: '#d3c6e4', medio: '#37355a', bruma: '#f2b598', brumaO: 0.4,
-    ciudad: '#2b2944', cerro: '#27253c', frente: '#1b1a2c', nube: '#f3b39f', nubeO: 0.8,
-    luces: 0.45, estrellas: 0.2, luna: 0,
+    cieloA: '#2b3672', cieloB: '#9283b9', cieloC: '#ffbe94', resplandor: 1, halo: 0,
+    fondo: '#8a80ad', fondoB: '#b59bb5', fondoNieve: '#dccbe8',
+    lejos: '#4a4677', lejosB: '#7a6995', nieve: '#e8d2ea', sombra: '#1d1840', sombraO: 0.36,
+    medio: '#383659', medioB: '#6c5c82', bruma: '#f5b99d', brumaO: 0.42,
+    ciudad: '#2c2a46', ciudadB: '#45405f', lado: 0.2,
+    cerro: '#272540', cerroLuz: '#37344f', cerroCopa: '#1f1d34', cerroBrillo: '#46405f',
+    frente: '#1b1a2d', frenteAtras: '#2a2843', frenteBrillo: '#3d3757',
+    nube: '#ffd2bc', nubeSombra: '#c08fab', nubeO: 0.85,
+    luces: 0.45, estrellas: 0.2, luna: 0, brillo: 0.08, aves: 0.55,
   },
   dia: {
-    cieloA: '#3a78bf', cieloB: '#80b2de', cieloC: '#dbe7ee', resplandor: 0,
-    lejos: '#7a87a1', nieve: '#f6f9fc', medio: '#66736d', bruma: '#ddd5c4', brumaO: 0.5,
-    ciudad: '#576070', cerro: '#53664a', frente: '#394a35', nube: '#ffffff', nubeO: 0.92,
-    luces: 0, estrellas: 0, luna: 0,
+    cieloA: '#2a6cbf', cieloB: '#69a5df', cieloC: '#d2e6f3', resplandor: 0, halo: 0.55,
+    fondo: '#9fb3d3', fondoB: '#c3d3e6', fondoNieve: '#eef4fb',
+    lejos: '#6c7fa6', lejosB: '#9aabc8', nieve: '#ffffff', sombra: '#1f3470', sombraO: 0.3,
+    medio: '#557272', medioB: '#8ea9ab', bruma: '#d4e4f0', brumaO: 0.4,
+    ciudad: '#58657c', ciudadB: '#7d8aa0', lado: 0.16,
+    cerro: '#45603f', cerroLuz: '#6b8b52', cerroCopa: '#36502f', cerroBrillo: '#7fa060',
+    frente: '#2c452c', frenteAtras: '#4b6a44', frenteBrillo: '#5f8248',
+    nube: '#ffffff', nubeSombra: '#cfdeee', nubeO: 0.95,
+    luces: 0, estrellas: 0, luna: 0, brillo: 0, aves: 0.7,
   },
   atardecer: {
-    cieloA: '#28336a', cieloB: '#76659f', cieloC: '#ee987b', resplandor: 0.35,
-    lejos: '#a86f8a', nieve: '#ffc7b6', medio: '#584262', bruma: '#ef9f88', brumaO: 0.38,
-    ciudad: '#33293f', cerro: '#2e2539', frente: '#1f1929', nube: '#f4a892', nubeO: 0.85,
-    luces: 0.6, estrellas: 0.12, luna: 0.3,
+    cieloA: '#26326b', cieloB: '#7a69a6', cieloC: '#f39d7f', resplandor: 0.35, halo: 0,
+    fondo: '#b08aab', fondoB: '#d39f9f', fondoNieve: '#ffd9cb',
+    lejos: '#9d6a8e', lejosB: '#c98c99', nieve: '#ffcdb9', sombra: '#46285c', sombraO: 0.36,
+    medio: '#56415f', medioB: '#8a6478', bruma: '#f1a68c', brumaO: 0.36,
+    ciudad: '#32283f', ciudadB: '#4c3a52', lado: 0.2,
+    cerro: '#2d2439', cerroLuz: '#433450', cerroCopa: '#241d2f', cerroBrillo: '#58415e',
+    frente: '#1e1828', frenteAtras: '#2e2539', frenteBrillo: '#4a3752',
+    nube: '#ffc3a8', nubeSombra: '#b47894', nubeO: 0.9,
+    luces: 0.6, estrellas: 0.12, luna: 0.3, brillo: 0.12, aves: 0.5,
   },
   noche: {
-    cieloA: '#060b1e', cieloB: '#0f1a3a', cieloC: '#243259', resplandor: 0,
-    lejos: '#1a2341', nieve: '#7f8db9', medio: '#121931', bruma: '#3a4a7a', brumaO: 0.3,
-    ciudad: '#0d1325', cerro: '#0b101f', frente: '#070b15', nube: '#2b375e', nubeO: 0.55,
-    luces: 1, estrellas: 1, luna: 1,
+    cieloA: '#050a1c', cieloB: '#0d1736', cieloC: '#223058', resplandor: 0, halo: 0,
+    fondo: '#1c2546', fondoB: '#212c50', fondoNieve: '#4d5a86',
+    lejos: '#17203e', lejosB: '#1d2849', nieve: '#7f8eba', sombra: '#03061a', sombraO: 0.5,
+    medio: '#101830', medioB: '#17213c', bruma: '#3a4a7a', brumaO: 0.3,
+    ciudad: '#0c1224', ciudadB: '#121a30', lado: 0.25,
+    cerro: '#0a0f1e', cerroLuz: '#101729', cerroCopa: '#070b16', cerroBrillo: '#151d33',
+    frente: '#060a14', frenteAtras: '#0b1120', frenteBrillo: '#111a2e',
+    nube: '#2c3860', nubeSombra: '#1c2547', nubeO: 0.6,
+    luces: 1, estrellas: 1, luna: 1, brillo: 0.22, aves: 0,
   },
 };
 
@@ -44,6 +71,8 @@ function semilla(s) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+const f = (n) => n.toFixed(1);
 
 // Desplazamiento del punto medio entre puntos de control: picos grandes donde uno los pone y
 // quebradas chicas entre medio, que es como se ve la cordillera desde el valle.
@@ -64,8 +93,11 @@ function cresta(rand, control, amplitud, niveles) {
   return pts;
 }
 
-const linea = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('');
-const relleno = (pts) => `${linea(pts)}L${ANCHO + 40} ${ALTO}L-40 ${ALTO}Z`;
+const linea = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${f(p.x)} ${f(p.y)}`).join('');
+// Los rellenos bajan más allá del borde: con el paralaje cada capa se corre unos píxeles, y no
+// puede quedar una franja vacía abajo ni a los lados.
+const BAJO = ALTO + 40;
+const relleno = (pts) => `${linea(pts)}L${ANCHO + 40} ${BAJO}L-40 ${BAJO}Z`;
 
 // La nieve: la misma cresta, y de vuelta por un borde más bajo solo donde el cerro pasa la
 // línea de nieve. El borde se suaviza con sus vecinos; si no, copia cada quebrada de la cresta
@@ -89,14 +121,135 @@ function nieve(rand, pts, lineaNieve, factor) {
   });
   return `${linea(pts)}${abajo
     .reverse()
-    .map((p) => `L${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+    .map((p) => `L${f(p.x)} ${f(p.y)}`)
     .join('')}Z`;
+}
+
+// Las caras en sombra. Desde cada cumbre baja una arista hasta el pie, y lo que queda entre esa
+// arista y la ladera de la derecha va oscuro: la luz entra desde el poniente, a la espalda de
+// quien mira, y esas laderas le dan la espalda. Como la sombra se pinta encima de la nieve, la
+// nieve en sombra queda azulada en vez de blanca. Se pinta con un degradado que se apaga hacia
+// abajo, donde la bruma ya se come el contraste.
+function sombras(rand, pts, pie, ventana, caidaMinima) {
+  const cumbres = [];
+  for (let i = 1; i < pts.length - 1; i += 1) {
+    let es = true;
+    for (let k = Math.max(0, i - ventana); k <= Math.min(pts.length - 1, i + ventana); k += 1) {
+      if (pts[k].y < pts[i].y) {
+        es = false;
+        break;
+      }
+    }
+    if (es) cumbres.push(i);
+  }
+  let d = '';
+  cumbres.forEach((i, n) => {
+    const fin = n + 1 < cumbres.length ? cumbres[n + 1] : pts.length - 1;
+    let j = i + 1;
+    for (let k = i + 1; k < fin; k += 1) if (pts[k].y > pts[j].y) j = k;
+    if (pts[j].y - pts[i].y < caidaMinima) return;
+    const cima = pts[i];
+    const valle = pts[j];
+    // La cara es una cuña: baja de la cumbre y de la quebrada hasta juntarse más abajo, a una
+    // hondura que depende de cuánto relieve tiene el cerro. Si bajaran derecho hasta el pie,
+    // cada cara sería una franja vertical, como un rayo de luz.
+    const relieve = valle.y - cima.y;
+    const punta = {
+      x: cima.x + (valle.x - cima.x) * (0.3 + rand() * 0.3),
+      y: Math.min(pie, valle.y + relieve * (0.9 + rand() * 0.7) + 30),
+    };
+    const pasos = 6;
+    const arista = [];
+    for (let s = 1; s < pasos; s += 1) {
+      const t = s / pasos;
+      arista.push({
+        x: cima.x + (punta.x - cima.x) * t + (rand() - 0.5) * 10 * t,
+        y: cima.y + (punta.y - cima.y) * t,
+      });
+    }
+    d += `M${f(cima.x)} ${f(cima.y)}`;
+    for (let k = i + 1; k <= j; k += 1) d += `L${f(pts[k].x)} ${f(pts[k].y)}`;
+    d += `L${f(punta.x)} ${f(punta.y)}`;
+    for (let s = arista.length - 1; s >= 0; s -= 1) d += `L${f(arista[s].x)} ${f(arista[s].y)}`;
+    d += 'Z';
+  });
+  return d;
 }
 
 // Los círculos van en el mismo sentido que los rectángulos (horario): con la regla nonzero,
 // dos figuras en sentidos opuestos que se tocan dejan un hueco donde se cruzan.
 const circulo = (cx, cy, r) =>
-  `M${(cx - r).toFixed(1)} ${cy.toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 1 ${(2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 1 ${(-2 * r).toFixed(1)} 0`;
+  `M${f(cx - r)} ${f(cy)}a${f(r)} ${f(r)} 0 1 1 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 1 ${f(-2 * r)} 0`;
+
+// Un cúmulo de base plana: una fila de lomos sobre una línea recta, más alta al medio. La parte
+// iluminada es la misma silueta con la base más arriba y ondulada; abajo asoma la sombra.
+function cumulo(rand, cx, cy, ancho, alto) {
+  const n = 5 + Math.floor(rand() * 3);
+  const arriba = [];
+  for (let k = 0; k <= n; k += 1) {
+    const t = k / n;
+    const borde = k === 0 || k === n;
+    arriba.push({
+      x: cx - ancho / 2 + ancho * t + (borde ? 0 : (rand() - 0.5) * (ancho / n) * 0.4),
+      y: borde ? cy : cy - Math.sin(t * Math.PI) ** 0.75 * alto * (0.7 + rand() * 0.3),
+    });
+  }
+  const radios = arriba.map((b, i) => (i ? Math.hypot(b.x - arriba[i - 1].x, b.y - arriba[i - 1].y) * (0.56 + rand() * 0.14) : 0));
+  const lomos = (pts) =>
+    pts
+      .slice(1)
+      .map((b, i) => `A${f(radios[i + 1])} ${f(radios[i + 1])} 0 0 1 ${f(b.x)} ${f(b.y)}`)
+      .join('');
+
+  const sombra = `M${f(arriba[0].x)} ${f(cy)}${lomos(arriba)}Z`;
+
+  const baseLuz = cy - alto * 0.3;
+  const luz = arriba.map((p, k) => (k === 0 || k === n ? { x: p.x + (k ? -1 : 1) * ancho * 0.04, y: baseLuz } : p));
+  let d = `M${f(luz[0].x)} ${f(baseLuz)}${lomos(luz)}`;
+  const tramos = 3;
+  const paso = (luz[n].x - luz[0].x) / tramos;
+  for (let k = 1; k <= tramos; k += 1) {
+    const x = luz[n].x - paso * k;
+    const r = paso * (0.7 + rand() * 0.15);
+    d += `A${f(r)} ${f(r)} 0 0 1 ${f(x)} ${f(baseLuz)}`;
+  }
+  return { sombra, luz: `${d}Z` };
+}
+
+// El San Cristóbal, en tramos de Bézier: con ellos se dibuja y se sabe a qué altura está la
+// ladera en cada x para sembrarle árboles. Baja hasta detrás de los árboles del frente para no
+// terminar en un corte vertical.
+const TRAMOS_CERRO = [
+  [[-40, 770], [110, 700], [220, 640], [330, 646]],
+  [[330, 646], [440, 652], [540, 712], [640, 790]],
+  [[640, 790], [700, 836], [770, 900], [860, 968]],
+];
+const CERRO = `M-40 ${BAJO}L-40 770${TRAMOS_CERRO.map(([, a, b, c]) => `C${a.join(' ')} ${b.join(' ')} ${c.join(' ')}`).join('')}L860 ${BAJO}Z`;
+
+function laderaCerro() {
+  const pts = [];
+  TRAMOS_CERRO.forEach(([p0, p1, p2, p3]) => {
+    for (let s = 0; s <= 40; s += 1) {
+      const t = s / 40;
+      const u = 1 - t;
+      const c = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+      pts.push({
+        x: c[0] * p0[0] + c[1] * p1[0] + c[2] * p2[0] + c[3] * p3[0],
+        y: c[0] * p0[1] + c[1] * p1[1] + c[2] * p2[1] + c[3] * p3[1],
+      });
+    }
+  });
+  return (x) => {
+    for (let i = 1; i < pts.length; i += 1) {
+      if (pts[i].x >= x) {
+        const a = pts[i - 1];
+        const b = pts[i];
+        return a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x || 1);
+      }
+    }
+    return pts[pts.length - 1].y;
+  };
+}
 
 function construir() {
   const rand = semilla(1973);
@@ -115,7 +268,7 @@ function construir() {
   );
 
   // Edificios: un barrio bajo a lo ancho y una torre alta casi al centro, para que el
-  // recorte vertical del teléfono la siga mostrando.
+  // recorte vertical del teléfono la siga mostrando. Cada uno tiene un costado en sombra.
   const edificios = [];
   let x = 360;
   while (x < 1560) {
@@ -127,13 +280,18 @@ function construir() {
   }
   const base = 852;
   let cuerpos = '';
+  let lados = '';
   let ventanas = '';
   edificios.forEach(({ x: bx, w, h, remate, antena }) => {
     cuerpos += `M${bx} ${base}V${base - h}h${w}V${base}Z`;
+    const ancho = Math.round(w * 0.34);
+    lados += `M${bx + w - ancho} ${base}V${base - h}h${ancho}V${base}Z`;
     if (remate) {
       const rw = Math.round(w * 0.6);
       const rx = bx + Math.round((w - rw) / 2);
       cuerpos += `M${rx} ${base - h + 1}V${base - h - 14}h${rw}V${base - h + 1}Z`;
+      const rl = Math.round(rw * 0.34);
+      lados += `M${rx + rw - rl} ${base - h + 1}V${base - h - 14}h${rl}V${base - h + 1}Z`;
     }
     if (antena) cuerpos += `M${bx + Math.round(w / 2) - 1} ${base - h - (remate ? 13 : 0)}v-20h2v20Z`;
     for (let wy = base - h + 8; wy < base - 8; wy += 12) {
@@ -145,57 +303,143 @@ function construir() {
   // La torre: angosta arriba, con su corona abierta.
   const tx = 930;
   const torre = `M${tx - 26} ${base}L${tx - 20} 430L${tx - 12} 404L${tx - 12} 386L${tx - 8} 404L${tx + 8} 404L${tx + 12} 386L${tx + 12} 404L${tx + 20} 430L${tx + 26} ${base}Z`;
+  lados += `M${tx + 4} 404L${tx + 8} 404L${tx + 12} 386L${tx + 12} 404L${tx + 20} 430L${tx + 26} ${base}L${tx + 6} ${base}Z`;
   for (let wy = 446; wy < base - 10; wy += 9) {
     const ancho = 18 + ((wy - 430) / (base - 430)) * 12;
     for (let wx = tx - ancho; wx < tx + ancho - 3; wx += 7) {
-      if (rand() < 0.42) ventanas += `M${wx.toFixed(1)} ${wy}h3v3.6h-3Z`;
+      if (rand() < 0.42) ventanas += `M${f(wx)} ${wy}h3v3.6h-3Z`;
     }
   }
 
-  let arboles = '';
-  for (let ax = -30; ax < ANCHO + 40; ax += 18 + rand() * 26) {
-    const r = 18 + rand() * 34;
-    arboles += circulo(ax, 920 + rand() * 40 - r * 0.25, r);
+  // Desde aquí, todo lo nuevo sale de otra semilla: así la cordillera y la ciudad de arriba
+  // quedan iguales a las de antes.
+  const r2 = semilla(2026);
+
+  // Una fila de cumbres más lejana, pálida, que asoma por las quebradas de la principal.
+  const fondo = cresta(
+    r2,
+    [[-40, 470], [140, 376], [300, 420], [500, 344], [640, 410], [860, 326], [990, 396], [1160, 378], [1430, 314], [1640, 384]],
+    50,
+    5,
+  );
+
+  // Dos filas de árboles al frente: la de atrás más clara por la distancia; la de adelante,
+  // oscura. El borde que les da el sol es la misma silueta corrida arriba a la izquierda,
+  // pintada antes y más clara: asoma solo por el contorno.
+  let atras = '';
+  for (let ax = -30; ax < ANCHO + 40; ax += 16 + r2() * 20) {
+    const r = 14 + r2() * 22;
+    atras += circulo(ax, 900 + r2() * 24 - r * 0.2, r);
   }
-  let arbolesCerro = '';
-  for (let ax = 20; ax < 600; ax += 14 + rand() * 18) {
-    const altura = ax < 330 ? 760 - (ax / 330) * 100 : 660 + ((ax - 330) / 270) * 140;
-    arbolesCerro += circulo(ax, altura + 22 + rand() * 30, 8 + rand() * 12);
+  let copas = '';
+  for (let ax = -30; ax < ANCHO + 40; ax += 20 + r2() * 26) {
+    const r = 18 + r2() * 34;
+    copas += circulo(ax, 930 + r2() * 36 - r * 0.25, r);
   }
 
-  const estrellas = Array.from({ length: 110 }, () => ({
-    x: rand() * ANCHO,
-    y: rand() * 520,
-    r: 0.5 + rand() * 1.3,
-    o: 0.35 + rand() * 0.65,
-    titila: rand() < 0.18,
+  // El cerro: la ladera de arriba con lomos de árboles, y por dentro filas de copas que siguen
+  // la ladera, de arriba hacia abajo. Cada fila tapa la parte baja de la anterior, así de cada
+  // una se ve solo el borde de arriba, con su luz, como un bosque visto de lejos.
+  const altura = laderaCerro();
+  let lomos = '';
+  for (let cx = -30; cx < 850; cx += 9 + r2() * 8) {
+    if (cx > 306 && cx < 354) continue; // la Virgen queda despejada
+    const r = 6 + r2() * 6;
+    lomos += circulo(cx, altura(cx) + r * 0.55, r);
+  }
+  const filasCerro = [];
+  for (let k = 0; k < 14; k += 1) {
+    let d = '';
+    for (let cx = -30 + r2() * 10; cx < 860; cx += 11 + r2() * 7) {
+      const r = 10 + r2() * 5;
+      const cy = altura(cx) + 14 + k * 20 + (r2() - 0.5) * 8;
+      if (cy - r < 940) d += circulo(cx, cy, r);
+    }
+    filasCerro.push(d);
+  }
+
+  const estrellas = Array.from({ length: 120 }, () => ({
+    x: r2() * ANCHO,
+    y: r2() * 540,
+    r: 0.5 + r2() * 1.3,
+    o: 0.35 + r2() * 0.65,
+    titila: r2() < 0.18,
   }));
 
-  const nubes = [0, 1, 2, 3].map((i) => {
-    const cx = 120 + i * 420 + rand() * 160;
-    const cy = 120 + rand() * 200;
-    const s = 0.7 + rand() * 0.7;
-    let d = '';
-    for (let k = 0; k < 5; k += 1) {
-      d += circulo(cx + (k - 2) * 34 * s, cy - Math.sin((k / 4) * Math.PI) * 22 * s, (26 + rand() * 18) * s);
-    }
-    d += `M${cx - 90 * s} ${cy}h${180 * s}v${22 * s}h${-180 * s}Z`;
-    // Cada nube cruza el cielo entero: sale por la izquierda y vuelve a entrar sin aparecer de golpe.
-    return { d, desde: -(cx + 140 * s), hasta: ANCHO - cx + 140 * s, dur: 170 + rand() * 120, retraso: -rand() * 260 };
+  // Cada nube cruza el cielo entero: sale por la izquierda y vuelve a entrar sin aparecer de golpe.
+  const viaje = (cx, ancho, dur) => ({
+    desde: -(cx + ancho / 2 + 30),
+    hasta: ANCHO - cx + ancho / 2 + 30,
+    dur,
+    retraso: -r2() * dur,
   });
+  const nubes = [
+    [230, 352, 240, 62],
+    [640, 318, 170, 46],
+    [1050, 344, 290, 74],
+    [1420, 330, 200, 54],
+    [880, 214, 150, 40],
+  ].map(([cx, cy, ancho, alto]) => ({ ...cumulo(r2, cx, cy, ancho, alto), ...viaje(cx, ancho, 190 + r2() * 110) }));
+  // Unos pájaros lejos, sobre el cerro: se ven en la pantalla ancha y no estorban en el teléfono.
+  const aves = [[432, 300, 1], [458, 290, 0.8], [478, 308, 0.9], [404, 318, 0.7], [520, 284, 0.6]]
+    .map(([ax, ay, s]) => `M${f(ax - 8 * s)} ${f(ay - 2 * s)}q${f(4 * s)} ${f(-4 * s)} ${f(8 * s)} ${f(2 * s)}q${f(4 * s)} ${f(-6 * s)} ${f(8 * s)} ${f(-2 * s)}`)
+    .join('');
 
   return {
+    fondo: relleno(fondo),
+    nieveFondo: nieve(r2, fondo, 380, 0.5),
+    sombraFondo: sombras(r2, fondo, 640, 12, 24),
     lejos: relleno(lejos),
-    nieveLejos: nieve(rand, lejos, 410, 0.42),
+    nieveLejos: nieve(r2, lejos, 410, 0.42),
+    sombraLejos: sombras(r2, lejos, 720, 12, 30),
     medio: relleno(medio),
+    sombraMedio: sombras(r2, medio, 820, 16, 10),
     cuerpos,
+    lados,
     torre,
     ventanas,
-    arboles: `${arboles}M-40 960H${ANCHO + 40}V${ALTO}H-40Z`,
-    arbolesCerro,
+    atras,
+    copas,
+    // El suelo va aparte: si fuera con las copas, su copia clara asomaría como una raya.
+    suelo: `M-40 944H${ANCHO + 40}V${BAJO}H-40Z`,
+    lomos,
+    filasCerro,
     estrellas,
     nubes,
+    aves,
   };
+}
+
+const Degradado = ({ id, y1, y2, a, b }) => (
+  <linearGradient id={id} x1="0" y1={y1} x2="0" y2={y2} gradientUnits="userSpaceOnUse">
+    <stop offset="0" style={{ stopColor: a }} />
+    <stop offset="1" style={{ stopColor: b }} />
+  </linearGradient>
+);
+
+// La sombra entera arriba y apagada hacia el pie, donde la bruma ya se come el contraste.
+const Sombra = ({ id, y1, y2, color }) => (
+  <linearGradient id={id} x1="0" y1={y1} x2="0" y2={y2} gradientUnits="userSpaceOnUse">
+    <stop offset="0" style={{ stopColor: color }} stopOpacity="1" />
+    <stop offset="0.55" style={{ stopColor: color }} stopOpacity="0.55" />
+    <stop offset="1" style={{ stopColor: color }} stopOpacity="0" />
+  </linearGradient>
+);
+
+// Cada capa es su propio SVG, todos con el mismo encuadre. Así el navegador las pinta por
+// separado: el paralaje las corre como imágenes ya pintadas, sin volver a pintar las 2.500
+// copas del cerro en cada cuadro.
+function Capa({ children, alMontar, clase = '' }) {
+  return (
+    <svg
+      ref={alMontar}
+      className={`escena-capa ${clase}`}
+      viewBox={`0 0 ${ANCHO} ${ALTO}`}
+      preserveAspectRatio="xMidYMax slice"
+    >
+      {children}
+    </svg>
+  );
 }
 
 export default function Escena({ fase, avance }) {
@@ -222,7 +466,7 @@ export default function Escena({ fase, avance }) {
       x += (tx - x) * 0.08;
       y += (ty - y) * 0.08;
       capas.current.forEach((el, i) => {
-        if (el) el.setAttribute('transform', `translate(${(-x * (i + 1) * 7).toFixed(2)} ${(-y * (i + 1) * 3).toFixed(2)})`);
+        if (el) el.style.transform = `translate3d(${(-x * (i + 1) * 7).toFixed(2)}px, ${(-y * (i + 1) * 3).toFixed(2)}px, 0)`;
       });
       raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(paso) : 0;
     };
@@ -240,119 +484,167 @@ export default function Escena({ fase, avance }) {
   const capa = (i) => (el) => {
     capas.current[i] = el;
   };
+  const moviendo = (n) => ({
+    '--desde': `${n.desde.toFixed(0)}px`,
+    '--hasta': `${n.hasta.toFixed(0)}px`,
+    animationDuration: `${n.dur.toFixed(0)}s`,
+    animationDelay: `${n.retraso.toFixed(0)}s`,
+  });
 
   return (
-    <svg
-      className="escena"
-      viewBox={`0 0 ${ANCHO} ${ALTO}`}
-      preserveAspectRatio="xMidYMax slice"
-      aria-hidden="true"
-      data-fase={fase}
-    >
-      <defs>
-        <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="700" gradientUnits="userSpaceOnUse">
-          <stop offset="0" style={{ stopColor: p.cieloA }} />
-          <stop offset="0.55" style={{ stopColor: p.cieloB }} />
-          <stop offset="1" style={{ stopColor: p.cieloC }} />
-        </linearGradient>
-        <radialGradient id="resplandor" cx="1180" cy="520" r="520" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ffd9a6" stopOpacity="0.9" />
-          <stop offset="0.45" stopColor="#f7a982" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#f7a982" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="bruma" x1="0" y1="560" x2="0" y2="880" gradientUnits="userSpaceOnUse">
-          <stop offset="0" style={{ stopColor: p.bruma }} stopOpacity="0" />
-          <stop offset="0.55" style={{ stopColor: p.bruma }} stopOpacity="1" />
-          <stop offset="1" style={{ stopColor: p.bruma }} stopOpacity="0" />
-        </linearGradient>
-        <radialGradient id="halo-luna" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#dfe6ff" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#dfe6ff" stopOpacity="0" />
-        </radialGradient>
-        <mask id="menguante">
-          <rect x="0" y="0" width={ANCHO} height={ALTO} fill="#fff" />
-          <circle cx="1062" cy="138" r="30" fill="#000" />
-        </mask>
-      </defs>
+    <div className="escena" aria-hidden="true" data-fase={fase}>
+      <Capa>
+        <defs>
+          <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="700" gradientUnits="userSpaceOnUse">
+            <stop offset="0" style={{ stopColor: p.cieloA }} />
+            <stop offset="0.55" style={{ stopColor: p.cieloB }} />
+            <stop offset="1" style={{ stopColor: p.cieloC }} />
+          </linearGradient>
+          <radialGradient id="resplandor" cx="1180" cy="520" r="520" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#ffd9a6" stopOpacity="0.9" />
+            <stop offset="0.45" stopColor="#f7a982" stopOpacity="0.35" />
+            <stop offset="1" stopColor="#f7a982" stopOpacity="0" />
+          </radialGradient>
+          {/* De día el sol anda fuera del cuadro, arriba: aclara esa esquina del cielo. */}
+          <radialGradient id="halo-sol" cx="1300" cy="150" r="760" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#fffbea" stopOpacity="0.9" />
+            <stop offset="0.35" stopColor="#fff6dc" stopOpacity="0.35" />
+            <stop offset="1" stopColor="#fff6dc" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="halo-luna" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stopColor="#dfe6ff" stopOpacity="0.35" />
+            <stop offset="1" stopColor="#dfe6ff" stopOpacity="0" />
+          </radialGradient>
+          <mask id="menguante">
+            <rect x="0" y="0" width={ANCHO} height={ALTO} fill="#fff" />
+            <circle cx={LUNA.x + 20} cy={LUNA.y - 10} r="30" fill="#000" />
+          </mask>
+        </defs>
 
-      <rect width={ANCHO} height={ALTO} fill="url(#cielo)" />
-      <rect width={ANCHO} height={ALTO} fill="url(#resplandor)" style={{ opacity: p.resplandor }} />
+        <rect x="-40" y="-40" width={ANCHO + 80} height={ALTO + 80} fill="url(#cielo)" />
+        <rect width={ANCHO} height={ALTO} fill="url(#halo-sol)" style={{ opacity: p.halo }} />
+        <rect width={ANCHO} height={ALTO} fill="url(#resplandor)" style={{ opacity: p.resplandor }} />
 
-      <g className="escena-estrellas" style={{ opacity: p.estrellas }}>
-        {g.estrellas.map((s, i) => (
-          <circle
-            key={i}
-            cx={s.x}
-            cy={s.y}
-            r={s.r}
-            fill="#fff"
-            opacity={s.o}
-            className={s.titila ? 'titila' : undefined}
-            style={s.titila ? { animationDelay: `${(i % 7) * 0.6}s` } : undefined}
-          />
-        ))}
-      </g>
+        <g className="escena-estrellas" style={{ opacity: p.estrellas }}>
+          {g.estrellas.map((s, i) => (
+            <circle
+              key={i}
+              cx={s.x}
+              cy={s.y}
+              r={s.r}
+              fill="#fff"
+              opacity={s.o}
+              className={s.titila ? 'titila' : undefined}
+              style={s.titila ? { animationDelay: `${(i % 7) * 0.6}s` } : undefined}
+            />
+          ))}
+        </g>
 
-      <g style={{ opacity: p.luna }}>
-        <circle cx="1042" cy="148" r="90" fill="url(#halo-luna)" />
-        <circle cx="1042" cy="148" r="30" fill="#eef1ff" mask="url(#menguante)" />
-      </g>
+        <g style={{ opacity: p.luna }}>
+          <circle cx={LUNA.x} cy={LUNA.y} r="90" fill="url(#halo-luna)" />
+          <circle cx={LUNA.x} cy={LUNA.y} r="30" fill="#eef1ff" mask="url(#menguante)" />
+        </g>
 
-      <circle
-        cx="1180"
-        cy={solY}
-        r="46"
-        className="escena-sol"
-        style={{ opacity: solVisible ? 1 : 0 }}
-      />
+        <circle cx="1180" cy={solY} r="46" className="escena-sol" style={{ opacity: solVisible ? 1 : 0 }} />
+      </Capa>
 
-      <g className="escena-nubes" style={{ opacity: p.nubeO }}>
-        {g.nubes.map((n, i) => (
-          <path
-            key={i}
-            d={n.d}
-            style={{
-              fill: p.nube,
-              '--desde': `${n.desde.toFixed(0)}px`,
-              '--hasta': `${n.hasta.toFixed(0)}px`,
-              animationDuration: `${n.dur.toFixed(0)}s`,
-              animationDelay: `${n.retraso.toFixed(0)}s`,
-            }}
-          />
-        ))}
-      </g>
+      <Capa>
+        <g className="escena-nubes" style={{ opacity: p.nubeO }}>
+          {g.nubes.map((n, i) => (
+            <g key={i} className="escena-nube" style={moviendo(n)}>
+              <path d={n.sombra} style={{ fill: p.nubeSombra }} />
+              <path d={n.luz} style={{ fill: p.nube }} />
+            </g>
+          ))}
+        </g>
+        <path
+          d={g.aves}
+          fill="none"
+          stroke="#1f2a44"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{ opacity: p.aves }}
+        />
+      </Capa>
 
-      <g ref={capa(0)}>
-        <path d={g.lejos} style={{ fill: p.lejos }} />
+      <Capa alMontar={capa(0)} clase="escena-capa--paralaje">
+        <defs>
+          <Degradado id="g-fondo" y1="300" y2="560" a={p.fondo} b={p.fondoB} />
+          <Degradado id="g-lejos" y1="270" y2="640" a={p.lejos} b={p.lejosB} />
+          <Sombra id="s-fondo" y1="300" y2="560" color={p.sombra} />
+          <Sombra id="s-lejos" y1="270" y2="640" color={p.sombra} />
+        </defs>
+        <path d={g.fondo} fill="url(#g-fondo)" />
+        <path d={g.nieveFondo} style={{ fill: p.fondoNieve }} />
+        <path d={g.sombraFondo} fill="url(#s-fondo)" style={{ opacity: p.sombraO * 0.55 }} />
+        <path d={g.lejos} fill="url(#g-lejos)" />
         <path d={g.nieveLejos} style={{ fill: p.nieve }} />
-      </g>
-      <g ref={capa(1)}>
-        <path d={g.medio} style={{ fill: p.medio }} />
-      </g>
+        <path d={g.sombraLejos} fill="url(#s-lejos)" style={{ opacity: p.sombraO }} />
+      </Capa>
 
-      <rect x="0" y="560" width={ANCHO} height="320" fill="url(#bruma)" style={{ opacity: p.brumaO }} />
+      <Capa alMontar={capa(1)} clase="escena-capa--paralaje">
+        <defs>
+          <Degradado id="g-medio" y1="590" y2="820" a={p.medio} b={p.medioB} />
+          <Sombra id="s-medio" y1="580" y2="760" color={p.sombra} />
+          <linearGradient id="bruma" x1="0" y1="560" x2="0" y2="880" gradientUnits="userSpaceOnUse">
+            <stop offset="0" style={{ stopColor: p.bruma }} stopOpacity="0" />
+            <stop offset="0.55" style={{ stopColor: p.bruma }} stopOpacity="1" />
+            <stop offset="1" style={{ stopColor: p.bruma }} stopOpacity="0" />
+          </linearGradient>
+          {/* El resplandor de las luces de la ciudad sobre la bruma, de noche. */}
+          <radialGradient id="brillo-ciudad" cx="960" cy="860" r="680" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#ffb070" stopOpacity="1" />
+            <stop offset="0.5" stopColor="#ff9a6a" stopOpacity="0.35" />
+            <stop offset="1" stopColor="#ff9a6a" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <path d={g.medio} fill="url(#g-medio)" />
+        <path d={g.sombraMedio} fill="url(#s-medio)" style={{ opacity: p.sombraO * 0.5 }} />
+        <rect x="-40" y="560" width={ANCHO + 80} height="320" fill="url(#bruma)" style={{ opacity: p.brumaO }} />
+        <rect x="-40" y="300" width={ANCHO + 80} height="740" fill="url(#brillo-ciudad)" style={{ opacity: p.brillo }} />
+      </Capa>
 
-      <g ref={capa(2)}>
-        <path d={g.cuerpos} style={{ fill: p.ciudad }} />
-        <path d={g.torre} style={{ fill: p.ciudad }} />
+      <Capa alMontar={capa(2)} clase="escena-capa--paralaje">
+        <defs>
+          <Degradado id="g-ciudad" y1="390" y2="860" a={p.ciudad} b={p.ciudadB} />
+        </defs>
+        <path d={g.cuerpos} fill="url(#g-ciudad)" />
+        <path d={g.torre} fill="url(#g-ciudad)" />
+        <path d={g.lados} style={{ fill: '#000', opacity: p.lado }} />
         <path d={g.ventanas} className="escena-reflejos" style={{ opacity: 1 - p.luces }} />
         <path d={g.ventanas} className="escena-ventanas" style={{ opacity: p.luces }} />
         <circle cx="930" cy="382" r="3" className="escena-baliza" style={{ opacity: p.luces }} />
-      </g>
+      </Capa>
 
-      <g ref={capa(3)}>
-        <path
-          d="M-40 1000L-40 770C110 700 220 640 330 646C440 652 530 708 660 800L660 1000Z"
-          style={{ fill: p.cerro }}
-        />
-        <path d={g.arbolesCerro} style={{ fill: p.frente }} opacity="0.55" />
+      <Capa alMontar={capa(3)} clase="escena-capa--paralaje">
+        <defs>
+          <Degradado id="g-cerro" y1="640" y2="930" a={p.cerroLuz} b={p.cerro} />
+          <clipPath id="forma-cerro">
+            <path d={CERRO} />
+          </clipPath>
+        </defs>
+        <path d={g.lomos} fill="url(#g-cerro)" />
+        <path d={CERRO} fill="url(#g-cerro)" />
+        <g clipPath="url(#forma-cerro)">
+          {g.filasCerro.map((d, k) => (
+            <g key={k}>
+              <path d={d} transform="translate(-1.8 -2.4)" style={{ fill: p.cerroBrillo }} />
+              <path d={d} transform="translate(1.6 1.8)" style={{ fill: p.cerroCopa }} />
+              <path d={d} fill="url(#g-cerro)" />
+            </g>
+          ))}
+        </g>
         {/* La Virgen del San Cristóbal, chiquita, arriba del cerro. */}
         <g style={{ fill: fase === 'noche' ? '#f3f0e6' : p.frente }}>
           <path d="M326 646v-12h8v12ZM328.5 634v-11.5h3v11.5Z" />
           <circle cx="330" cy="620" r="2.2" />
         </g>
-        <path d={g.arboles} style={{ fill: p.frente }} />
-      </g>
-    </svg>
+        <path d={g.atras} transform="translate(-2 -2.6)" style={{ fill: p.frenteBrillo, opacity: 0.7 }} />
+        <path d={g.atras} style={{ fill: p.frenteAtras }} />
+        <path d={g.copas} transform="translate(-2.6 -3.4)" style={{ fill: p.frenteBrillo }} />
+        <path d={`${g.copas}${g.suelo}`} style={{ fill: p.frente }} />
+      </Capa>
+    </div>
   );
 }

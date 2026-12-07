@@ -34,7 +34,8 @@ pública en GitHub.
 
 - **Textos, experiencia, formación, proyectos y notas**: `src/datos.js`. Todo lo que dice el sitio sale de ahí.
 - **La escena**: `src/Escena.jsx`. La cordillera, la ciudad y los árboles se generan con una semilla fija; los
-  colores de cada fase están en `PALETAS`.
+  colores de cada fase están en `PALETAS`. Cada plano (cielo, cordillera, precordillera, ciudad y cerro) es su
+  propio SVG, para que el paralaje del mouse los corra sin volver a pintarlos.
 - **La hora y las fases**: `src/hora.js`. El amanecer y la puesta se calculan en UTC para no depender del horario
   de verano chileno.
 - **La barra, el dock, Actividades y el arranque**: `src/App.jsx` y `src/Sistema.jsx`; las ventanas, en
