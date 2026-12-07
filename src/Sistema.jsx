@@ -1,0 +1,410 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { diaSantiago, fechaLargaSantiago, FASES, FRASE_FASE, horaSantiago, NOMBRE_FASE } from './hora.js';
+import { Apagar, Bateria, Campana, Carpeta, IconoFase, Lupa, Red } from './Iconos.jsx';
+import Vista from './Vistas.jsx';
+
+// Las piezas de GNOME que rodean a las ventanas: el arranque, los avisos, el calendario,
+// los ajustes rápidos y la vista de Actividades.
+
+// ---------------------------------------------------------------------------------------
+// El arranque, como el registro de systemd. Una tecla o un clic lo saltan.
+export function Arranque({ alTerminar, fase, quieto }) {
+  const lineas = useMemo(
+    () => [
+      ['ok', 'Montado /home/benjamin/proyectos.'],
+      ['ok', 'Iniciado reloj.service: hora de Santiago (America/Santiago).'],
+      ['ok', 'Iniciado cordillera.service: nieve en las cumbres.'],
+      ['ok', `Iniciado ciudad.service: ${fase === 'noche' ? 'luces prendidas' : fase === 'dia' ? 'día despejado' : 'cielo de colores'}.`],
+      ['ok', 'Iniciado github.service: conectado a api.github.com.'],
+      ['ok', 'Alcanzado el objetivo graphical.target: escritorio gráfico.'],
+      ['', 'Iniciando GNOME Shell en tty1…'],
+    ],
+    [fase],
+  );
+  const [n, setN] = useState(quieto ? lineas.length : 0);
+
+  useEffect(() => {
+    if (n > lineas.length + 2) {
+      alTerminar();
+      return undefined;
+    }
+    const t = setTimeout(() => setN((x) => x + 1), quieto ? 700 : n === 0 ? 260 : 120);
+    return () => clearTimeout(t);
+  }, [n, lineas.length, alTerminar, quieto]);
+
+  useEffect(() => {
+    const saltar = (e) => !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key) && alTerminar();
+    // Se escucha un poco después: el Enter de `reboot` todavía va en camino y lo saltaría.
+    const t = setTimeout(() => window.addEventListener('keydown', saltar), 300);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('keydown', saltar);
+    };
+  }, [alTerminar]);
+
+  return (
+    <button type="button" className="arranque" onClick={alTerminar} aria-label="Saltar el arranque">
+      <span className="arranque-cabeza">Cordillera GNU/Linux 6.12.0-andes (tty1)</span>
+      {lineas.slice(0, n).map(([estado, texto]) => (
+        <span key={texto} className="arranque-linea">
+          {estado ? (
+            <>
+              [<span className="arranque-ok">{'  OK  '}</span>]{' '}
+            </>
+          ) : (
+            '         '
+          )}
+          {texto}
+        </span>
+      ))}
+      <span className="arranque-cursor" aria-hidden="true" />
+      <span className="arranque-saltar">Una tecla o un clic para saltar</span>
+    </button>
+  );
+}
+
+// ---------------------------------------------------------------------------------------
+export function Aviso({ a, cerrar }) {
+  useEffect(() => {
+    const t = setTimeout(() => cerrar(a.id), a.dura || 9000);
+    return () => clearTimeout(t);
+  }, [a, cerrar]);
+  const Icono = a.icono;
+  return (
+    <div className="aviso" role="status" onClick={(e) => !e.target.closest('button') && cerrar(a.id)}>
+      <span className="aviso-icono">
+        <Icono />
+      </span>
+      <div className="aviso-texto">
+        <p className="aviso-cabeza">
+          <strong>{a.titulo}</strong>
+          <span>{a.cuando}</span>
+        </p>
+        <p>{a.texto}</p>
+      </div>
+      <button type="button" className="aviso-cerrar" onClick={() => cerrar(a.id)} aria-label={`Cerrar el aviso de ${a.titulo}`}>
+        ×
+      </button>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------------------
+// El calendario de la barra: avisos a la izquierda, el mes a la derecha.
+const DIAS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const mayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const fmtMes = new Intl.DateTimeFormat('es-CL', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+
+export function Calendario({ ahora, fase, notis, limpiar }) {
+  const { anio, mes, dia } = diaSantiago(ahora);
+  const larga = fechaLargaSantiago(ahora);
+  const semanas = useMemo(() => {
+    const desfase = (new Date(Date.UTC(anio, mes, 1)).getUTCDay() + 6) % 7;
+    const total = new Date(Date.UTC(anio, mes + 1, 0)).getUTCDate();
+    const celdas = [...Array(desfase).fill(null), ...Array.from({ length: total }, (_, i) => i + 1)];
+    while (celdas.length % 7) celdas.push(null);
+    return Array.from({ length: celdas.length / 7 }, (_, i) => celdas.slice(i * 7, i * 7 + 7));
+  }, [anio, mes]);
+
+  return (
+    <div className="popover calendario" role="dialog" aria-label="Calendario y avisos">
+      <section className="cal-avisos" aria-label="Avisos">
+        {notis.length ? (
+          <>
+            <ul>
+              {notis.map((a) => {
+                const Icono = a.icono;
+                return (
+                  <li key={a.id} className="cal-aviso">
+                    <span className="aviso-icono">
+                      <Icono />
+                    </span>
+                    <span>
+                      <strong>{a.titulo}</strong>
+                      <span>{a.texto}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <button type="button" className="boton boton--chico" onClick={limpiar}>
+              Limpiar
+            </button>
+          </>
+        ) : (
+          <p className="cal-vacio">
+            <Campana />
+            No hay avisos
+          </p>
+        )}
+      </section>
+      <section className="cal-lado">
+        <p className="cal-dia">{larga.diaSemana}</p>
+        <p className="cal-fecha">{larga.fecha}</p>
+        <table className="cal-mes">
+          <caption>{mayuscula(fmtMes.format(new Date(Date.UTC(anio, mes, 1))))}</caption>
+          <thead>
+            <tr>
+              {DIAS.map((d, i) => (
+                <th key={i} scope="col">
+                  {d}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {semanas.map((s, i) => (
+              <tr key={i}>
+                {s.map((d, j) => (
+                  <td key={j} className={d === dia ? 'hoy' : j > 4 ? 'finde' : undefined} aria-current={d === dia ? 'date' : undefined}>
+                    {d || ''}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="cal-tarjeta">
+          <p>
+            <strong>Santiago</strong>
+            <span>{horaSantiago(ahora)}</span>
+          </p>
+          <p>
+            <IconoFase fase={fase} /> {NOMBRE_FASE[fase]}. {FRASE_FASE[fase]}
+          </p>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------------------
+// Los ajustes rápidos: la luz de la escena y reiniciar.
+export function AjustesRapidos({ fase, faseManual, setFaseManual, reiniciar }) {
+  return (
+    <div className="popover ajustes" role="dialog" aria-label="Ajustes rápidos">
+      <div className="ajustes-cabeza">
+        <span className="ajustes-bateria">
+          <Bateria /> 100 %
+        </span>
+        <button type="button" className="boton-redondo" onClick={reiniciar} aria-label="Reiniciar" title="Reiniciar">
+          <Apagar />
+        </button>
+      </div>
+      <div className="ajustes-pastillas">
+        <span className="pastilla activa">
+          <Red />
+          <span>
+            <strong>Cableada</strong>
+            <small>Conectada</small>
+          </span>
+        </span>
+        <button
+          type="button"
+          className={`pastilla ${faseManual ? '' : 'activa'}`}
+          aria-pressed={!faseManual}
+          onClick={() => setFaseManual(faseManual ? null : fase)}
+        >
+          <IconoFase fase={fase} />
+          <span>
+            <strong>Luz automática</strong>
+            <small>{faseManual ? 'Fijada a mano' : 'Sigue a Santiago'}</small>
+          </span>
+        </button>
+      </div>
+      <p className="ajustes-rotulo" id="ajustes-luz">
+        Luz de la escena
+      </p>
+      <div className="ajustes-fases" role="group" aria-labelledby="ajustes-luz">
+        {FASES.map((f) => (
+          <button key={f} type="button" className={fase === f ? 'activa' : ''} aria-pressed={fase === f} onClick={() => setFaseManual(f)}>
+            <IconoFase fase={f} />
+            {NOMBRE_FASE[f]}
+          </button>
+        ))}
+      </div>
+      <p className="ajustes-nota">{faseManual ? 'La luz quedó fija. Luz automática la devuelve a la hora real.' : FRASE_FASE[fase]}</p>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------------------
+// Lo que se alcanza a ver de cada ventana en Actividades.
+function Previa({ v, todos }) {
+  if (v.app === 'proyecto') {
+    const p = todos.find((q) => q.slug === v.datos);
+    return <span className="previa previa--vista">{p && <Vista proyecto={p} />}</span>;
+  }
+  if (v.app === 'terminal') {
+    return (
+      <span className="previa previa--terminal">
+        <span />
+        <span />
+        <span />
+      </span>
+    );
+  }
+  return (
+    <span className={`previa previa--${v.app}`}>
+      <span />
+      <span />
+      <span />
+      <span />
+    </span>
+  );
+}
+
+// ---------------------------------------------------------------------------------------
+// Actividades: las ventanas abiertas, la grilla de apps y la búsqueda, como en GNOME.
+export function Actividades({ apps, enlaces, ventanas, iconoDe, todos, abrir, abrirProyecto, cerrarVentana, cerrar }) {
+  const [q, setQ] = useState('');
+  const campo = useRef(null);
+  const filtro = q.trim().toLowerCase();
+
+  useEffect(() => {
+    campo.current?.focus({ preventScroll: true });
+  }, []);
+
+  const coincide = (texto) => texto.toLowerCase().includes(filtro);
+  const appsVisibles = apps.filter((a) => !filtro || coincide(`${a.nombre} ${a.claves || ''}`));
+  const enlacesVisibles = enlaces.filter((e) => !filtro || coincide(e.titulo));
+  const proyectos = filtro ? todos.filter((p) => coincide(`${p.nombre} ${p.linea} ${p.etiqueta}`)).slice(0, 6) : [];
+
+  const elegirApp = (id) => {
+    abrir(id);
+    cerrar();
+  };
+  const elegirProyecto = (slug) => {
+    abrirProyecto(slug);
+    cerrar();
+  };
+
+  const tecla = (e) => {
+    if (e.key === 'Escape' && q) {
+      // Primero se borra la búsqueda; el siguiente Esc cierra Actividades.
+      e.stopPropagation();
+      setQ('');
+    } else if (e.key === 'Enter' && filtro) {
+      e.preventDefault();
+      if (appsVisibles[0]) elegirApp(appsVisibles[0].id);
+      else if (proyectos[0]) elegirProyecto(proyectos[0].slug);
+      else if (enlacesVisibles[0]) {
+        window.open(enlacesVisibles[0].href, '_blank', 'noopener');
+        cerrar();
+      }
+    }
+  };
+
+  // Como en GNOME, las minimizadas no salen aquí: vuelven desde el dock.
+  const abiertas = ventanas.filter((v) => !v.min);
+  const nada = filtro && !appsVisibles.length && !proyectos.length && !enlacesVisibles.length;
+
+  return (
+    <div className="actividades" role="dialog" aria-label="Actividades" onClick={(e) => e.target === e.currentTarget && cerrar()}>
+      <label className="actividades-buscar">
+        <Lupa />
+        <input
+          ref={campo}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={tecla}
+          placeholder="Escriba para buscar"
+          aria-label="Buscar apps y proyectos"
+          autoComplete="off"
+          spellCheck="false"
+        />
+      </label>
+
+      {!filtro && abiertas.length > 0 && (
+        <ul className="actividades-ventanas" aria-label="Ventanas abiertas">
+          {abiertas.map((v) => {
+            const Icono = iconoDe(v.app);
+            return (
+              <li key={v.id}>
+                <button
+                  type="button"
+                  className="miniatura"
+                  onClick={() => {
+                    abrir(v.app, { id: v.id });
+                    cerrar();
+                  }}
+                >
+                  <span
+                    className={`miniatura-ventana ${v.app === 'terminal' ? 'miniatura-ventana--oscura' : ''}`}
+                    style={{ aspectRatio: `${v.w} / ${Math.min(Math.max(v.h || 360, v.w * 0.5), v.w * 0.8)}` }}
+                    aria-hidden="true"
+                  >
+                    <span className="miniatura-barra">
+                      <span />
+                    </span>
+                    <Previa v={v} todos={todos} />
+                  </span>
+                  <span className="miniatura-icono">
+                    <Icono />
+                  </span>
+                  <span className="miniatura-titulo">{v.titulo}</span>
+                </button>
+                <button type="button" className="miniatura-cerrar" onClick={() => cerrarVentana(v.id)} aria-label={`Cerrar ${v.titulo}`}>
+                  ×
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {nada ? (
+        <p className="actividades-vacio">No hay resultados para «{q.trim()}».</p>
+      ) : (
+        <div className="actividades-resultados">
+          {(appsVisibles.length > 0 || enlacesVisibles.length > 0) && (
+            <ul className="actividades-apps" aria-label="Aplicaciones">
+              {appsVisibles.map((a) => {
+                const Icono = a.icono;
+                return (
+                  <li key={a.id}>
+                    <button type="button" className="app-grilla" onClick={() => elegirApp(a.id)}>
+                      <Icono />
+                      <span>{a.nombre}</span>
+                    </button>
+                  </li>
+                );
+              })}
+              {enlacesVisibles.map((e) => {
+                const Icono = e.icono;
+                return (
+                  <li key={e.id}>
+                    <a className="app-grilla" href={e.href} target="_blank" rel="noreferrer" onClick={cerrar}>
+                      <Icono />
+                      <span>{e.titulo}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {proyectos.length > 0 && (
+            <section className="actividades-proyectos" aria-label="Proyectos">
+              <p className="actividades-rotulo">Archivos · ~/proyectos</p>
+              <ul>
+                {proyectos.map((p) => (
+                  <li key={p.slug}>
+                    <button type="button" onClick={() => elegirProyecto(p.slug)}>
+                      <span className="actividades-carpeta">
+                        <Carpeta emblema={p.codigo ? undefined : 'candado'} />
+                      </span>
+                      <span>
+                        <strong>{p.nombre}</strong>
+                        <span>{p.linea}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

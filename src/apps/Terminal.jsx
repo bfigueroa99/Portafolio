@@ -2,10 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { enlaces, experiencia, perfil, stack } from '../datos.js';
 import { fechaSantiago, horaSantiago, NOMBRE_FASE } from '../hora.js';
 
-const PROMPT = 'benjamin@santiago ~ %';
+// Una terminal de Linux con bash. Los mensajes de error copian los de bash, sudo y apt en
+// español, para que quien usa Linux los reconozca.
+
+const Prompt = () => (
+  <span className="t-prompt">
+    <span className="t-usuario">benjamin@santiago</span>:<span className="t-ruta">~</span>$
+  </span>
+);
 
 const APPS_ABRIBLES = {
   proyectos: 'proyectos',
+  archivos: 'proyectos',
   notas: 'notas',
   correo: 'contacto',
   contacto: 'contacto',
@@ -17,45 +25,109 @@ const APPS_ABRIBLES = {
 
 const COMANDOS = [
   ['help', 'esta ayuda'],
-  ['whoami', 'quién soy'],
-  ['ls [github]', 'mis proyectos (o mis repos públicos)'],
+  ['fastfetch', 'el resumen, como en todo escritorio Linux que se respete'],
+  ['ls [-l] [github]', 'mis proyectos (o mis repos públicos)'],
   ['open <nombre>', 'abre un proyecto o una app (notas, correo, acerca…)'],
   ['cat <proyecto>', 'la ficha de un proyecto, aquí mismo'],
+  ['whoami', 'quién soy'],
   ['stack', 'con qué trabajo'],
   ['experiencia', 'dónde he trabajado'],
   ['contacto', 'cómo escribirme'],
   ['escena <fase>', 'amanecer, dia, arrebol, noche o auto'],
   ['date', 'la hora en Santiago'],
-  ['clear', 'limpia la pantalla'],
+  ['reboot', 'reinicia la compu'],
+  ['clear', 'limpia la pantalla (o Ctrl+L)'],
   ['exit', 'cierra la Terminal'],
 ];
 
 const ALIAS = {
   ayuda: 'help',
   '?': 'help',
-  quien: 'whoami',
-  quiensoy: 'whoami',
-  proyectos: 'ls',
+  neofetch: 'fastfetch',
+  screenfetch: 'fastfetch',
   dir: 'ls',
+  ll: 'ls',
+  proyectos: 'ls',
   abrir: 'open',
+  'xdg-open': 'open',
   ver: 'cat',
+  less: 'cat',
   fecha: 'date',
   hora: 'date',
   limpiar: 'clear',
-  cls: 'clear',
   salir: 'exit',
+  logout: 'exit',
   correo: 'contacto',
   mail: 'contacto',
+  'apt-get': 'apt',
+  dnf: 'apt',
+  pacman: 'apt',
+  shutdown: 'reboot',
+  poweroff: 'reboot',
+  nano: 'vim',
+  vi: 'vim',
+  nvim: 'vim',
+  emacs: 'vim',
 };
 
-const pad = (s, n) => s + ' '.repeat(Math.max(1, n - s.length));
+const pad = (s, n) => s + ' '.repeat(Math.max(1, n - [...s].length));
 
 const FASE_DE = { amanecer: 'amanecer', dia: 'dia', día: 'dia', arrebol: 'atardecer', atardecer: 'atardecer', noche: 'noche', auto: null };
+
+// La cordillera en ASCII, para fastfetch. Todas las filas miden lo mismo.
+const ARTE = [
+  '             /\\                 ',
+  '            /^^\\       /\\       ',
+  '     /\\    /    \\     /^^\\      ',
+  '    /^^\\  /      \\   /    \\     ',
+  '   /    \\/        \\ /      \\    ',
+  '  /      \\    /\\   V        \\   ',
+  ' /        \\  /  \\            \\  ',
+  '/__________\\/____\\____________\\ ',
+  '                                ',
+  '          · Santiago ·          ',
+  '                                ',
+  '                                ',
+];
+
+// La paleta Tango, la de siempre en las terminales de GNOME.
+const COLORES = ['#2e3436', '#cc0000', '#4e9a06', '#c4a000', '#3465a4', '#75507b', '#06989a', '#d3d7cf'];
+
+function fastfetch(ctx) {
+  const minutos = Math.max(1, Math.round(performance.now() / 60000));
+  const repos = ctx.proyectos.filter((p) => p.repo).length;
+  const destacados = ctx.proyectos.length - repos;
+  const dato = (clave, valor) => [[clave, 't-clave'], [`: ${valor}`, '']];
+  const info = [
+    [['benjamin', 't-clave'], ['@', ''], ['santiago', 't-clave']],
+    [['─────────────────', '']],
+    dato('SO', 'Cordillera GNU/Linux x86_64'),
+    dato('Kernel', '6.12.0-andes'),
+    dato('Uptime', `${minutos} min`),
+    dato('Shell', 'bash 5.2'),
+    dato('Escritorio', 'GNOME, hecho a mano en React'),
+    dato('Luz', `${NOMBRE_FASE[ctx.fase].toLowerCase()}${ctx.faseManual ? '' : ' (automática)'}`),
+    dato('Proyectos', `${destacados} destacados${repos ? `, ${repos} en github.com` : ''}`),
+    dato('Correo', perfil.correo),
+    null,
+    'colores',
+  ];
+  // En una pantalla angosta no cabe la cordillera al lado: va solo el texto.
+  const arte = ctx.angosta ? info.map(() => '') : ARTE;
+  return arte.map((dibujo, i) => {
+    const fila = info[i];
+    const base = ctx.angosta ? [] : [[dibujo, 't-arte'], ['  ', '']];
+    if (fila === 'colores') return { partes: base, colores: true };
+    return { partes: [...base, ...(fila || [])] };
+  });
+}
 
 function ejecutar(texto, ctx) {
   const [crudo, ...args] = texto.trim().split(/\s+/);
   const cmd = ALIAS[crudo?.toLowerCase()] || crudo?.toLowerCase();
-  const arg = args.join(' ').toLowerCase();
+  const banderas = args.filter((a) => a.startsWith('-'));
+  const resto = args.filter((a) => !a.startsWith('-'));
+  const arg = resto.join(' ').toLowerCase().replace(/\/$/, '');
   const buscar = (q) => ctx.proyectos.find((p) => p.slug === q || p.nombre.toLowerCase() === q);
 
   switch (cmd) {
@@ -64,40 +136,68 @@ function ejecutar(texto, ctx) {
       return [];
     case 'help':
       return [
-        'Lo que sé hacer:',
-        ...COMANDOS.map(([c, d]) => `  ${pad(c, 16)}${d}`),
+        'GNU bash, versión 5.2. Lo que sé hacer:',
         '',
-        'Tab completa, ↑ y ↓ recorren el historial.',
+        ...COMANDOS.map(([c, d]) => `  ${pad(c, 20)}${d}`),
+        '',
+        { tenue: 'Tab completa, ↑ y ↓ recorren el historial, Ctrl+C corta la línea.' },
       ];
+    case 'fastfetch':
+      return fastfetch(ctx);
     case 'whoami':
-      return [`${perfil.nombre}`, `${perfil.cargo} · ${perfil.ciudad}`, '', perfil.frase];
+      return ['benjamin', { tenue: `${perfil.nombre}, ${perfil.cargo.toLowerCase()} en ${perfil.ciudad}. Prueba fastfetch.` }];
     case 'ls': {
       const github = arg === 'github';
+      const largo = banderas.some((b) => b.includes('l')) || crudo === 'll';
       const lista = ctx.proyectos.filter((p) => Boolean(p.repo) === github);
-      if (!lista.length) return [github ? 'GitHub no contestó todavía. Prueba en un rato.' : 'Nada por aquí.'];
-      const ancho = Math.max(...lista.map((p) => p.slug.length)) + 3;
+      if (!lista.length) {
+        return [github ? { tenue: 'github.com no contestó todavía. Prueba en un rato.' } : 'Nada por aquí.'];
+      }
+      if (largo) {
+        return [
+          `total ${lista.length * 4}`,
+          ...lista.map((p) => ({
+            partes: [
+              // Sin permiso de lectura para otros: así se ve un repo privado. La fecha va como
+              // con --time-style=+%Y, que es lo que se sabe de cada proyecto.
+              [`${p.codigo ? 'drwxr-xr-x' : 'drwx------'} 2 benjamin benjamin 4096 ${String(p.anio || '').slice(0, 4).padEnd(4)} `, ''],
+              [p.slug, 't-dir'],
+            ],
+          })),
+        ];
+      }
       return [
-        ...lista.map((p) => `${pad(p.slug, ancho)}${p.codigo ? '  ' : '🔒'} ${p.linea}`),
-        '',
-        github ? 'open <nombre> abre la ficha.' : 'open <nombre> abre la ficha. 🔒: el código no es público. ls github: mis repos públicos.',
+        { partes: lista.flatMap((p) => [[p.slug, 't-dir'], ['  ', '']]) },
+        {
+          tenue: github
+            ? 'open <nombre> abre la ficha.'
+            : 'open <nombre> abre la ficha. ls -l dice cuáles son privados; ls github, mis repos públicos.',
+        },
       ];
     }
+    case 'cd':
+      if (!arg || arg === '~') return [];
+      return buscar(arg)
+        ? [{ tenue: `Aquí las carpetas se abren: open ${buscar(arg).slug}` }]
+        : [{ error: `bash: cd: ${resto.join(' ')}: No existe el archivo o el directorio` }];
+    case 'pwd':
+      return ['/home/benjamin'];
     case 'open':
     case 'cat': {
-      if (!arg) return [{ error: `uso: ${cmd} <nombre>. Prueba ls.` }];
+      if (!arg) return [{ error: `${crudo}: falta un operando. Prueba ls.` }];
       if (cmd === 'open' && APPS_ABRIBLES[arg]) {
         ctx.abrir(APPS_ABRIBLES[arg]);
-        return [`Abriendo ${arg}…`];
+        return [];
       }
       const p = buscar(arg);
-      if (!p) return [{ error: `no encuentro «${args.join(' ')}». Prueba ls.` }];
+      if (!p) return [{ error: `${crudo}: ${resto.join(' ')}: No existe el archivo o el directorio` }];
       if (cmd === 'open') {
         ctx.abrirProyecto(p.slug);
-        return [`Abriendo ${p.nombre}…`];
+        return [];
       }
       return [
-        `# ${p.nombre}`,
-        `${p.etiqueta} · ${p.anio}`,
+        { partes: [[`# ${p.nombre}`, 't-clave']] },
+        { tenue: `${p.etiqueta} · ${p.anio}` },
         '',
         p.linea,
         '',
@@ -108,55 +208,107 @@ function ejecutar(texto, ctx) {
       ].filter((l, i, a) => l !== '' || a[i - 1] !== '');
     }
     case 'stack':
-      return stack.map((g) => `${pad(g.grupo, 14)}${g.items.join(' · ')}`);
+      return stack.map((g) => ({ partes: [[pad(g.grupo, 14), 't-clave'], [g.items.join(' · '), '']] }));
     case 'experiencia':
-      return experiencia.flatMap((e) => [`${pad(e.periodo, 12)}${e.cargo} en ${e.lugar}`]);
+      return experiencia.map((e) => ({ partes: [[pad(e.periodo, 12), 't-tenue'], [`${e.cargo} en ${e.lugar}`, '']] }));
     case 'contacto':
       return [
         `correo    ${perfil.correo}`,
         `github    ${enlaces.github}`,
         `linkedin  ${enlaces.linkedin}`,
         '',
-        'open correo te deja escribirme desde aquí.',
+        { tenue: 'open correo te deja escribirme desde aquí.' },
       ];
     case 'date':
-      return [`${fechaSantiago()} · ${horaSantiago()} en Santiago`];
+      return [`${fechaSantiago()} ${horaSantiago()} (hora de Santiago)`];
+    case 'uname':
+      return [banderas.length ? 'Linux santiago 6.12.0-andes #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux' : 'Linux'];
     case 'escena': {
       if (!(arg in FASE_DE)) {
-        return [`Ahora: ${NOMBRE_FASE[ctx.fase].toLowerCase()}${ctx.faseManual ? '' : ' (automática)'}.`, 'uso: escena amanecer | dia | arrebol | noche | auto'];
+        return [
+          `Ahora: ${NOMBRE_FASE[ctx.fase].toLowerCase()}${ctx.faseManual ? '' : ' (automática)'}.`,
+          'uso: escena amanecer | dia | arrebol | noche | auto',
+        ];
       }
       ctx.setFase(FASE_DE[arg]);
-      return [FASE_DE[arg] ? `Listo: ${NOMBRE_FASE[FASE_DE[arg]].toLowerCase()} sobre la cordillera.` : 'Listo: la escena vuelve a seguir la hora de Santiago.'];
+      return [
+        FASE_DE[arg]
+          ? `Listo: ${NOMBRE_FASE[FASE_DE[arg]].toLowerCase()} sobre la cordillera.`
+          : 'Listo: la luz vuelve a seguir la hora de Santiago.',
+      ];
     }
     case 'clear':
       return 'limpiar';
     case 'exit':
       ctx.cerrar();
       return [];
+    case 'reboot':
+      ctx.reiniciar();
+      return [];
+    case 'history':
+      return ctx.historial.map((h, i) => `  ${String(i + 1).padStart(3)}  ${h}`);
     case 'echo':
       return [args.join(' ')];
-    case 'pwd':
-      return ['/Users/benjamin'];
     case 'sudo':
       return [
-        { error: 'benjamin no está en el archivo sudoers.' },
-        'Además, aquí nada que escriba corre sin aprobación. Así trabaja supermcp.',
+        '[sudo] contraseña para benjamin:',
+        { error: 'benjamin no está en el archivo sudoers. Se informará de este incidente.' },
+        { tenue: 'Además, aquí nada que escriba corre sin aprobación. Así trabaja supermcp.' },
+      ];
+    case 'apt':
+      return [
+        { error: 'E: No se pudo abrir el fichero de bloqueo «/var/lib/dpkg/lock-frontend» - open (13: Permiso denegado)' },
+        { error: 'E: No se pudo obtener el bloqueo de la interfaz de dpkg, ¿es usted superusuario?' },
       ];
     case 'rm':
       return [{ error: 'rm: mejor no. Esta compu no tiene papelera.' }];
+    case 'man':
+      return arg
+        ? [{ error: `No hay ninguna entrada de manual para ${arg}. Prueba help.` }]
+        : ['¿Qué página del manual desea? Por ejemplo, «man help».'];
+    case 'vim':
+      return [{ tenue: 'Aquí no hay nada que editar. (Y para salir de vim: Esc, :q y Enter.)' }];
     case 'hola':
     case 'hi':
     case 'hello':
       return ['¡Hola! Escribe help para ver qué hay por aquí.'];
     default:
-      return [{ error: `no conozco «${crudo}». Prueba help.` }];
+      return [{ error: `bash: ${crudo}: orden no encontrada` }];
   }
+}
+
+function Linea({ l }) {
+  if (typeof l === 'string') return <p>{l || '\u00a0'}</p>;
+  if (l.error) return <p className="t-error">{l.error}</p>;
+  if (l.tenue) return <p className="t-tenue">{l.tenue}</p>;
+  if (l.entrada !== undefined) {
+    return (
+      <p>
+        <Prompt /> {l.entrada}
+      </p>
+    );
+  }
+  return (
+    <p>
+      {l.partes.map(([t, c], i) => (
+        <span key={i} className={c || undefined}>
+          {t}
+        </span>
+      ))}
+      {l.colores &&
+        COLORES.map((c) => (
+          <span key={c} className="t-color" style={{ background: c }}>
+            {'   '}
+          </span>
+        ))}
+    </p>
+  );
 }
 
 export default function Terminal({ ctx }) {
   const [lineas, setLineas] = useState(() => [
-    `Último ingreso: ${fechaSantiago()} ${horaSantiago()} en la consola`,
-    'Escribe help para ver lo que sé hacer.',
+    { tenue: `Último inicio de sesión: ${fechaSantiago()} ${horaSantiago()} en tty1` },
+    'Escribe help para ver lo que sé hacer, o fastfetch para el resumen.',
   ]);
   const [entrada, setEntrada] = useState('');
   const historial = useRef([]);
@@ -173,7 +325,8 @@ export default function Terminal({ ctx }) {
     setEntrada('');
     if (texto.trim()) historial.current.push(texto);
     posicion.current = historial.current.length;
-    const salida = ejecutar(texto, ctx);
+    const angosta = (campo.current?.closest('.terminal')?.clientWidth || 800) < 560;
+    const salida = ejecutar(texto, { ...ctx, historial: historial.current, angosta });
     if (salida === 'limpiar') {
       setLineas([]);
       return;
@@ -186,7 +339,7 @@ export default function Terminal({ ctx }) {
     const ultima = partes[partes.length - 1].toLowerCase();
     const opciones =
       partes.length === 1
-        ? [...COMANDOS.map(([c]) => c.split(' ')[0]), 'escena', 'echo']
+        ? [...COMANDOS.map(([c]) => c.split(' ')[0]), 'uname', 'history', 'cd', 'echo', 'sudo']
         : partes[0] === 'escena'
           ? Object.keys(FASE_DE)
           : [...ctx.proyectos.map((p) => p.slug), ...(partes[0] === 'open' ? Object.keys(APPS_ABRIBLES) : [])];
@@ -218,15 +371,18 @@ export default function Terminal({ ctx }) {
         posicion.current += 1;
         setEntrada(historial.current[posicion.current] || '');
       }
-    } else if (e.key === 'l' && e.ctrlKey) {
+    } else if (e.key.toLowerCase() === 'l' && e.ctrlKey) {
       e.preventDefault();
       setLineas([]);
-    } else if (e.key === 'Escape') {
+    } else if (e.key.toLowerCase() === 'c' && e.ctrlKey && window.getSelection()?.isCollapsed !== false) {
+      // Ctrl+C sin texto seleccionado corta la línea, como en bash; con selección, copia.
+      e.preventDefault();
+      setLineas((l) => [...l, { entrada: `${entrada}^C` }]);
+      setEntrada('');
+    } else if (e.key === 'Escape' && entrada) {
       // Esc cierra la ventana activa; aquí solo si la línea está vacía, para no perder lo escrito.
-      if (entrada) {
-        e.stopPropagation();
-        setEntrada('');
-      }
+      e.stopPropagation();
+      setEntrada('');
     }
   };
 
@@ -234,18 +390,12 @@ export default function Terminal({ ctx }) {
     // Un clic en cualquier parte devuelve el foco al campo, salvo que uno esté seleccionando texto.
     <div className="terminal" onClick={() => window.getSelection()?.isCollapsed && campo.current?.focus()}>
       <div className="terminal-salida" role="log" aria-live="polite">
-        {lineas.map((l, i) => {
-          if (typeof l === 'string') return <p key={i}>{l || ' '}</p>;
-          if (l.error) return <p key={i} className="terminal-error">{l.error}</p>;
-          return (
-            <p key={i}>
-              <span className="terminal-prompt">{PROMPT}</span> {l.entrada}
-            </p>
-          );
-        })}
+        {lineas.map((l, i) => (
+          <Linea key={i} l={l} />
+        ))}
         <div className="terminal-linea" ref={fin}>
-          <label htmlFor="terminal-entrada" className="terminal-prompt">
-            {PROMPT}
+          <label htmlFor="terminal-entrada">
+            <Prompt />
           </label>
           <input
             id="terminal-entrada"
@@ -258,7 +408,7 @@ export default function Terminal({ ctx }) {
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck="false"
-            aria-label="Comando"
+            aria-label="Orden"
           />
         </div>
       </div>

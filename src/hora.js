@@ -95,3 +95,17 @@ export function haceCuanto(iso) {
   const m = Math.round(d / 30);
   return m === 1 ? 'hace 1 mes' : `hace ${m} meses`;
 }
+
+// El día de hoy en Santiago, en números, para el calendario de la barra.
+const fmtPartes = new Intl.DateTimeFormat('en-US', { timeZone: ZONA, year: 'numeric', month: 'numeric', day: 'numeric' });
+const fmtDiaSemana = new Intl.DateTimeFormat('es-CL', { timeZone: ZONA, weekday: 'long' });
+const fmtFechaLarga = new Intl.DateTimeFormat('es-CL', { timeZone: ZONA, day: 'numeric', month: 'long', year: 'numeric' });
+
+export function diaSantiago(fecha = new Date()) {
+  const p = Object.fromEntries(fmtPartes.formatToParts(fecha).map((x) => [x.type, x.value]));
+  return { anio: Number(p.year), mes: Number(p.month) - 1, dia: Number(p.day) };
+}
+
+export function fechaLargaSantiago(fecha = new Date()) {
+  return { diaSemana: fmtDiaSemana.format(fecha), fecha: fmtFechaLarga.format(fecha) };
+}

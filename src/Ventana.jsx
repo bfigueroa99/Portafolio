@@ -1,30 +1,61 @@
 import { useEffect, useRef } from 'react';
 
-export const ALTO_BARRA = 28;
-export const ALTO_DOCK = 88;
+export const ALTO_BARRA = 32;
+// En el escritorio el dock va a la izquierda (como en Ubuntu); en el teléfono, abajo.
+export const ANCHO_DOCK = 68;
+export const ALTO_DOCK_MOVIL = 72;
 
 // Si la última interacción fue con el teclado, el foco entra al primer control de la ventana;
 // con mouse o dedo se queda en la ventana misma, sin anillo de foco que nadie pidió.
 let conTeclado = false;
 if (typeof window !== 'undefined') {
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') conTeclado = true;
-  }, true);
-  window.addEventListener('pointerdown', () => {
-    conTeclado = false;
-  }, true);
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') conTeclado = true;
+    },
+    true,
+  );
+  window.addEventListener(
+    'pointerdown',
+    () => {
+      conTeclado = false;
+    },
+    true,
+  );
 }
 
-// Una ventana del escritorio. Se arrastra por la barra de título; mientras se arrastra se
-// mueve escribiendo el estilo directo y la posición se guarda al soltar, para no
-// re-renderizar el escritorio entero en cada píxel.
+const Minimizar = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <path d="M4.5 10.5h7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
+const Maximizar = ({ max }) => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    {max ? (
+      <>
+        <rect x="4" y="6" width="6" height="6" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M6.5 4H12v5.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      </>
+    ) : (
+      <rect x="4.5" y="4.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    )}
+  </svg>
+);
+const Cerrar = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <path d="m5 5 6 6M11 5l-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
+
+// Una ventana con barra de cabecera al estilo libadwaita: el título al centro y los botones
+// a la derecha. Se arrastra por la cabecera; mientras se arrastra se mueve escribiendo el
+// estilo directo y la posición se guarda al soltar, para no re-renderizar el escritorio entero.
 export default function Ventana({ v, activa, movil, acciones, tono = 'claro', children }) {
   const ref = useRef(null);
   const arrastre = useRef(null);
 
   useEffect(() => {
-    // Al quedar al frente, el foco entra a la ventana (si no estaba ya adentro): así el
-    // teclado sigue a lo que uno está mirando.
     if (activa && !v.min && ref.current && !ref.current.contains(document.activeElement)) {
       const auto = ref.current.querySelector(conTeclado ? '[data-autofoco]' : '[data-autofoco="siempre"]');
       (auto || ref.current).focus({ preventScroll: true });
@@ -33,20 +64,17 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
 
   const empezar = (e) => {
     if (movil || v.max || e.button !== 0 || e.target.closest('button')) return;
-    const el = ref.current;
     arrastre.current = { dx: e.clientX - v.x, dy: e.clientY - v.y, x: v.x, y: v.y };
     e.currentTarget.setPointerCapture(e.pointerId);
-    el.classList.add('arrastrando');
+    ref.current.classList.add('arrastrando');
   };
 
   const mover = (e) => {
     const a = arrastre.current;
     if (!a) return;
-    const ancho = window.innerWidth;
-    const alto = window.innerHeight;
-    // La barra de título nunca queda fuera de alcance.
-    a.x = Math.min(Math.max(e.clientX - a.dx, 80 - v.w), ancho - 80);
-    a.y = Math.min(Math.max(e.clientY - a.dy, ALTO_BARRA + 4), alto - ALTO_DOCK - 30);
+    // La cabecera nunca queda fuera de alcance.
+    a.x = Math.min(Math.max(e.clientX - a.dx, 80 - v.w), window.innerWidth - 80);
+    a.y = Math.min(Math.max(e.clientY - a.dy, ALTO_BARRA + 4), window.innerHeight - 60);
     ref.current.style.left = `${a.x}px`;
     ref.current.style.top = `${a.y}px`;
   };
@@ -92,18 +120,20 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
         onPointerCancel={soltar}
         onDoubleClick={(e) => !movil && !e.target.closest('button') && acciones.maximizar(v.id)}
       >
-        <div className="semaforo">
-          <button type="button" className="sem sem--cerrar" aria-label={`Cerrar ${v.titulo}`} onClick={() => acciones.cerrar(v.id)} />
-          <button type="button" className="sem sem--min" aria-label={`Minimizar ${v.titulo}`} onClick={() => acciones.minimizar(v.id)} />
-          <button
-            type="button"
-            className="sem sem--max"
-            aria-label={v.max ? `Restaurar ${v.titulo}` : `Maximizar ${v.titulo}`}
-            onClick={() => acciones.maximizar(v.id)}
-            disabled={movil}
-          />
-        </div>
         <h2 className="ventana-titulo">{v.titulo}</h2>
+        <div className="ventana-controles">
+          <button type="button" aria-label={`Minimizar ${v.titulo}`} onClick={() => acciones.minimizar(v.id)}>
+            <Minimizar />
+          </button>
+          {!movil && (
+            <button type="button" aria-label={v.max ? `Restaurar ${v.titulo}` : `Maximizar ${v.titulo}`} onClick={() => acciones.maximizar(v.id)}>
+              <Maximizar max={v.max} />
+            </button>
+          )}
+          <button type="button" aria-label={`Cerrar ${v.titulo}`} onClick={() => acciones.cerrar(v.id)}>
+            <Cerrar />
+          </button>
+        </div>
       </header>
       <div className="ventana-cuerpo">{children}</div>
     </section>

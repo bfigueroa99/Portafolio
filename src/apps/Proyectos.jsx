@@ -1,53 +1,145 @@
 import { useState } from 'react';
-import { categorias } from '../datos.js';
+import { categorias, perfil } from '../datos.js';
 import Vista from '../Vistas.jsx';
-import { Candado } from '../Iconos.jsx';
+import { Adelante, Atras, Candado, CarpetaSimbolica, Estrella, Globo, Inicio, Lupa } from '../Iconos.jsx';
+
+// Archivos, al estilo de Nautilus: lugares a la izquierda, barra de ruta arriba y la grilla.
+// Cada categoría es una carpeta de ~/proyectos; los repos públicos viven en github.com.
+const RUTA = {
+  destacados: ['proyectos', 'destacados'],
+  agentes: ['proyectos', 'ia-agentes'],
+  fullstack: ['proyectos', 'full-stack'],
+  frontend: ['proyectos', 'frontend'],
+  github: [`github.com/${perfil.github}`],
+};
+
+const ICONO = { destacados: Estrella, github: Globo };
 
 export default function Proyectos({ todos, cargandoGithub, abrirProyecto }) {
-  const [cat, setCat] = useState('destacados');
+  const [historia, setHistoria] = useState({ pila: ['destacados'], i: 0 });
+  const [buscando, setBuscando] = useState(false);
+  const [q, setQ] = useState('');
+  const cat = historia.pila[historia.i];
+
+  const ir = (id) => {
+    if (id === cat) return;
+    setHistoria((h) => ({ pila: [...h.pila.slice(0, h.i + 1), id], i: h.i + 1 }));
+  };
+  const moverHistoria = (d) => setHistoria((h) => ({ ...h, i: Math.min(Math.max(0, h.i + d), h.pila.length - 1) }));
+
   const de = (id) => (id === 'destacados' ? todos.filter((p) => !p.repo) : todos.filter((p) => p.categoria === id));
-  const cuenta = (id) => de(id).length;
-  const visibles = de(cat);
-  const actual = categorias.find((c) => c.id === cat);
+  const filtro = q.trim().toLowerCase();
+  const visibles = de(cat).filter((p) => !filtro || `${p.nombre} ${p.linea}`.toLowerCase().includes(filtro));
+  const local = categorias.filter((c) => c.id !== 'github');
 
   return (
     <div className="finder">
-      <nav className="finder-lado" aria-label="Tipos de proyecto">
-        <p className="finder-rotulo">Proyectos</p>
-        {categorias.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            className={`finder-cat ${cat === c.id ? 'activa' : ''}`}
-            aria-pressed={cat === c.id}
-            onClick={() => setCat(c.id)}
-          >
-            <span>{c.nombre}</span>
-            <span className="finder-cuenta">{c.id === 'github' && cargandoGithub ? '…' : cuenta(c.id)}</span>
-          </button>
-        ))}
+      <nav className="finder-lado" aria-label="Lugares">
+        <p className="finder-rotulo">
+          <Inicio /> ~/proyectos
+        </p>
+        {local.map((c) => {
+          const Icono = ICONO[c.id] || CarpetaSimbolica;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              className={`finder-cat ${cat === c.id ? 'activa' : ''}`}
+              aria-pressed={cat === c.id}
+              onClick={() => ir(c.id)}
+            >
+              <Icono />
+              <span>{c.nombre}</span>
+              <span className="finder-cuenta">{de(c.id).length}</span>
+            </button>
+          );
+        })}
+        <p className="finder-rotulo finder-rotulo--otro">Otras ubicaciones</p>
+        <button
+          type="button"
+          className={`finder-cat ${cat === 'github' ? 'activa' : ''}`}
+          aria-pressed={cat === 'github'}
+          onClick={() => ir('github')}
+        >
+          <Globo />
+          <span>github.com</span>
+          <span className="finder-cuenta">{cargandoGithub ? '…' : de('github').length}</span>
+        </button>
       </nav>
+
       <div className="finder-contenido">
-        <div className="finder-cabecera">
-          <h3>{actual?.nombre}</h3>
-          <span>{visibles.length === 1 ? '1 proyecto' : `${visibles.length} proyectos`}</span>
+        <div className="finder-herramientas">
+          <div className="finder-nav">
+            <button type="button" className="boton-icono" aria-label="Atrás" disabled={historia.i === 0} onClick={() => moverHistoria(-1)}>
+              <Atras />
+            </button>
+            <button
+              type="button"
+              className="boton-icono"
+              aria-label="Adelante"
+              disabled={historia.i === historia.pila.length - 1}
+              onClick={() => moverHistoria(1)}
+            >
+              <Adelante />
+            </button>
+          </div>
+          {buscando ? (
+            <input
+              className="finder-busqueda"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Buscar en esta carpeta"
+              aria-label="Buscar en esta carpeta"
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.stopPropagation();
+                  setBuscando(false);
+                  setQ('');
+                }
+              }}
+            />
+          ) : (
+            <ol className="finder-ruta" aria-label="Ruta">
+              {cat !== 'github' && (
+                <li>
+                  <Inicio />
+                </li>
+              )}
+              {RUTA[cat].map((parte, i, todasLasPartes) => (
+                <li key={parte} aria-current={i === todasLasPartes.length - 1 ? 'location' : undefined}>
+                  {parte}
+                </li>
+              ))}
+            </ol>
+          )}
+          <button
+            type="button"
+            className={`boton-icono ${buscando ? 'activo' : ''}`}
+            aria-label="Buscar"
+            aria-pressed={buscando}
+            onClick={() => {
+              setBuscando((b) => !b);
+              setQ('');
+            }}
+          >
+            <Lupa />
+          </button>
         </div>
+
         {visibles.length === 0 ? (
           <p className="finder-vacio">
-            {cat === 'github' && cargandoGithub
-              ? 'Preguntándole a GitHub…'
-              : 'GitHub no contestó. Mis repos públicos están en github.com/bfigueroa99.'}
+            {filtro
+              ? 'Nada coincide con la búsqueda.'
+              : cat === 'github' && cargandoGithub
+                ? 'Conectando con github.com…'
+                : `GitHub no contestó. Mis repos públicos están en github.com/${perfil.github}.`}
           </p>
         ) : (
           <ul className="finder-grilla">
             {visibles.map((p, i) => (
               <li key={p.slug}>
-                <button
-                  type="button"
-                  className="tarjeta"
-                  onClick={() => abrirProyecto(p.slug)}
-                  data-autofoco={i === 0 || undefined}
-                >
+                <button type="button" className="tarjeta" onClick={() => abrirProyecto(p.slug)} data-autofoco={i === 0 || undefined}>
                   <span className="tarjeta-vista">
                     <Vista proyecto={p} />
                   </span>

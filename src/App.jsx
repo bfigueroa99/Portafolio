@@ -1,27 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Escena from './Escena.jsx';
-import Ventana, { ALTO_BARRA, ALTO_DOCK } from './Ventana.jsx';
-import Vista from './Vistas.jsx';
+import Ventana, { ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK } from './Ventana.jsx';
+import { Actividades, AjustesRapidos, Arranque, Aviso, Calendario } from './Sistema.jsx';
 import { enlaces, perfil, proyectos as curados, reposConFicha } from './datos.js';
+import { faseSolar, fechaSantiago, FRASE_FASE, haceCuanto, horaSantiago, NOMBRE_FASE, useReloj } from './hora.js';
 import {
-  faseSolar,
-  fechaSantiago,
-  FRASE_FASE,
-  haceCuanto,
-  horaSantiago,
-  NOMBRE_FASE,
-  useReloj,
-} from './hora.js';
-import {
+  Bateria,
+  Carpeta,
   IconoAcerca,
+  IconoAplicaciones,
+  IconoArchivos,
   IconoCorreo,
   IconoFase,
   IconoGithub,
   IconoInicio,
   IconoLinkedin,
   IconoNotas,
-  IconoProyectos,
   IconoTerminal,
+  Red,
+  Volumen,
 } from './Iconos.jsx';
 import Inicio from './apps/Inicio.jsx';
 import Proyectos from './apps/Proyectos.jsx';
@@ -31,13 +28,14 @@ import Notas from './apps/Notas.jsx';
 import Acerca from './apps/Acerca.jsx';
 import Correo from './apps/Correo.jsx';
 
+// `nombre` es el de la app (dock y Actividades); `titulo`, el de su ventana.
 const APPS = {
-  inicio: { titulo: 'Bienvenida', icono: IconoInicio, w: 420, h: null, tarjeta: true },
-  proyectos: { titulo: 'Proyectos', icono: IconoProyectos, w: 900, h: 580 },
-  terminal: { titulo: 'Terminal', icono: IconoTerminal, w: 660, h: 420, tono: 'terminal' },
-  notas: { titulo: 'Notas', icono: IconoNotas, w: 760, h: 520 },
-  acerca: { titulo: 'Acerca de Benjamin', icono: IconoAcerca, w: 640, h: 620 },
-  contacto: { titulo: 'Correo', icono: IconoCorreo, w: 560, h: 560 },
+  inicio: { nombre: 'Bienvenida', titulo: 'Bienvenida', icono: IconoInicio, w: 420, h: null, tarjeta: true, claves: 'inicio hola' },
+  proyectos: { nombre: 'Archivos', titulo: 'Proyectos', icono: IconoArchivos, w: 920, h: 580, claves: 'proyectos nautilus carpetas' },
+  terminal: { nombre: 'Terminal', titulo: 'benjamin@santiago: ~', icono: IconoTerminal, w: 680, h: 440, tono: 'terminal', claves: 'bash consola shell' },
+  notas: { nombre: 'Notas', titulo: 'Notas', icono: IconoNotas, w: 760, h: 520, claves: 'texto como trabajo' },
+  acerca: { nombre: 'Acerca de mí', titulo: 'Acerca de Benjamin', icono: IconoAcerca, w: 640, h: 620, claves: 'sobre mi cv experiencia' },
+  contacto: { nombre: 'Correo', titulo: 'Correo nuevo', icono: IconoCorreo, w: 560, h: 560, claves: 'contacto mail escribir' },
 };
 
 const DOCK = ['inicio', 'proyectos', 'terminal', 'notas', 'acerca', 'contacto'];
@@ -45,8 +43,11 @@ const DOCK_ENLACES = [
   { id: 'github', titulo: 'GitHub', icono: IconoGithub, href: enlaces.github },
   { id: 'linkedin', titulo: 'LinkedIn', icono: IconoLinkedin, href: enlaces.linkedin },
 ];
+const LISTA_APPS = DOCK.map((id) => ({ id, ...APPS[id] }));
+// La ficha de un proyecto es un documento de Archivos: comparte su ícono y su punto en el dock.
+const grupoDe = (app) => (app === 'proyecto' ? 'proyectos' : app);
+const iconoDe = (app) => APPS[grupoDe(app)]?.icono || IconoArchivos;
 
-const CICLO_FASES = [null, 'amanecer', 'dia', 'atardecer', 'noche'];
 // Con la escena fijada a mano, el sol se pone donde se ve bien para esa fase.
 const AVANCE_MANUAL = { amanecer: 0.165, dia: 0.24, atardecer: 0.98, noche: 1.3 };
 
@@ -134,54 +135,6 @@ function aProyecto(repo) {
 }
 
 // ---------------------------------------------------------------------------------------
-function Arranque({ alTerminar }) {
-  const pasos = ['Mirando la hora en Santiago', 'Despejando la cordillera', 'Prendiendo la ciudad', 'Ordenando el escritorio'];
-  const [paso, setPaso] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setPaso((p) => p + 1), 340);
-    return () => clearInterval(t);
-  }, []);
-  useEffect(() => {
-    if (paso >= pasos.length) alTerminar();
-  }, [paso, pasos.length, alTerminar]);
-  return (
-    <button type="button" className="arranque" onClick={alTerminar} aria-label="Saltar el arranque">
-      <span className="arranque-logo">B</span>
-      <span className="arranque-texto">Encendiendo la compu de {perfil.nombrePila}</span>
-      <span className="arranque-barra">
-        <span style={{ width: `${Math.min(100, (paso / pasos.length) * 100)}%` }} />
-      </span>
-      <span className="arranque-paso">{pasos[Math.min(paso, pasos.length - 1)]}</span>
-    </button>
-  );
-}
-
-function Aviso({ a, cerrar }) {
-  useEffect(() => {
-    const t = setTimeout(() => cerrar(a.id), a.dura || 11000);
-    return () => clearTimeout(t);
-  }, [a, cerrar]);
-  const Icono = a.icono;
-  return (
-    <div className="aviso" role="status" onClick={(e) => e.target === e.currentTarget && cerrar(a.id)}>
-      <span className="aviso-icono">
-        <Icono />
-      </span>
-      <div className="aviso-texto">
-        <p className="aviso-cabeza">
-          <strong>{a.titulo}</strong>
-          <span>{a.cuando}</span>
-        </p>
-        <p>{a.texto}</p>
-      </div>
-      <button type="button" className="aviso-cerrar" onClick={() => cerrar(a.id)} aria-label={`Cerrar el aviso de ${a.titulo}`}>
-        ×
-      </button>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------------------
 export default function App() {
   const ahora = useReloj();
   const [faseManual, setFaseManual] = useState(null);
@@ -200,20 +153,20 @@ export default function App() {
   const [movil, setMovil] = useState(esMovil);
   const [ventanas, setVentanas] = useState([]);
   const [avisos, setAvisos] = useState([]);
+  const [notis, setNotis] = useState([]);
+  // Lo que se despliega sobre el escritorio: 'actividades', 'calendario' o 'ajustes'.
+  const [menu, setMenu] = useState(null);
   const zTope = useRef(10);
   const github = useGithub();
 
   const todos = useMemo(() => {
-    const repos = github.repos
-      .filter((r) => !r.fork && !reposConFicha.has(r.name.toLowerCase()))
-      .map(aProyecto);
+    const repos = github.repos.filter((r) => !r.fork && !reposConFicha.has(r.name.toLowerCase())).map(aProyecto);
     return [...curados, ...repos];
   }, [github.repos]);
 
   useEffect(() => {
     document.documentElement.dataset.tema = tema;
     document.documentElement.dataset.fase = fase;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'claro' ? '#dbe7ee' : '#0b1020');
   }, [tema, fase]);
 
   useEffect(() => {
@@ -221,6 +174,12 @@ export default function App() {
     window.addEventListener('resize', medir);
     return () => window.removeEventListener('resize', medir);
   }, []);
+
+  const alternar = useCallback((m) => setMenu((actual) => (actual === m ? null : m)), []);
+  // Como en GNOME, al desplegar algo los avisos se guardan: siguen en el calendario.
+  useEffect(() => {
+    if (menu) setAvisos([]);
+  }, [menu]);
 
   // ----- ventanas ------------------------------------------------------------------------
   const abrir = useCallback((app, extra = {}) => {
@@ -232,19 +191,23 @@ export default function App() {
       const base = APPS[app] || {};
       const ancho = window.innerWidth;
       const alto = window.innerHeight;
-      const w = Math.min(extra.w || base.w, ancho - 32);
-      const hMax = alto - ALTO_BARRA - ALTO_DOCK - 24;
+      const enTelefono = esMovil();
+      // El dock ocupa la izquierda en el escritorio y abajo en el teléfono.
+      const izq = enTelefono ? 0 : ANCHO_DOCK;
+      const abajo = enTelefono ? ALTO_DOCK_MOVIL : 0;
+      const w = Math.min(extra.w || base.w, ancho - izq - 32);
+      const hMax = alto - ALTO_BARRA - abajo - 24;
       const h = base.h === null ? null : Math.min(extra.h || base.h, hMax);
       const abiertas = vs.filter((v) => !v.min).length;
-      const desfase = (abiertas % 6) * 26;
-      let x = Math.round((ancho - w) / 2 + desfase - 60);
+      const desfase = (abiertas % 6) * 28;
+      let x = Math.round(izq + (ancho - izq - w) / 2 + desfase - 60);
       let y = Math.round(ALTO_BARRA + Math.max(16, (hMax - (h || 380)) / 2) + desfase - 20);
       if (app === 'inicio') {
-        x = Math.round(Math.max(24, ancho * 0.07));
+        x = izq + Math.round(Math.max(24, (ancho - izq) * 0.06));
         y = ALTO_BARRA + Math.round(Math.max(24, alto * 0.1));
       }
-      x = Math.min(Math.max(8, x), Math.max(8, ancho - w - 8));
-      y = Math.max(ALTO_BARRA + 8, Math.min(y, alto - ALTO_DOCK - (h || 420) - 12));
+      x = Math.min(Math.max(izq + 8, x), Math.max(izq + 8, ancho - w - 8));
+      y = Math.max(ALTO_BARRA + 8, Math.min(y, alto - abajo - (h || 420) - 12));
       return [
         ...vs,
         {
@@ -295,22 +258,44 @@ export default function App() {
   const visibles = ventanas.filter((v) => !v.min);
   const activa = visibles.reduce((a, v) => (!a || v.z > a.z ? v : a), null);
 
-  // Esc cierra la ventana de adelante.
+  // Esc cierra primero lo desplegado y después la ventana de adelante.
   useEffect(() => {
     const tecla = (e) => {
-      if (e.key !== 'Escape' || !activa) return;
-      acciones.cerrar(activa.id);
+      if (e.key !== 'Escape') return;
+      if (menu) setMenu(null);
+      else if (activa) acciones.cerrar(activa.id);
     };
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
-  }, [activa, acciones]);
+  }, [menu, activa, acciones]);
+
+  // La tecla Super sola (sin combinarla con otra) abre y cierra Actividades, como en GNOME.
+  useEffect(() => {
+    let sola = false;
+    const esSuper = (e) => e.key === 'Meta' || e.key === 'OS';
+    const baja = (e) => {
+      sola = esSuper(e);
+    };
+    const sube = (e) => {
+      if (esSuper(e) && sola && encendida) alternar('actividades');
+      sola = false;
+    };
+    window.addEventListener('keydown', baja);
+    window.addEventListener('keyup', sube);
+    return () => {
+      window.removeEventListener('keydown', baja);
+      window.removeEventListener('keyup', sube);
+    };
+  }, [alternar, encendida]);
 
   // ----- avisos ------------------------------------------------------------------------
   const cerrarAviso = useCallback((id) => setAvisos((as) => as.filter((a) => a.id !== id)), []);
-  const avisar = useCallback(
-    (a) => setAvisos((as) => [...as.filter((x) => x.id !== a.id), esMovil() ? { ...a, dura: 6000 } : a].slice(esMovil() ? -1 : -3)),
-    [],
-  );
+  const avisar = useCallback((a) => {
+    // En el teléfono, uno a la vez y por menos tiempo: tapan lo que uno está leyendo.
+    const telefono = esMovil();
+    setAvisos((as) => [...as.filter((x) => x.id !== a.id), telefono ? { ...a, dura: 6000 } : a].slice(telefono ? -1 : -2));
+    setNotis((ns) => [a, ...ns.filter((x) => x.id !== a.id)]);
+  }, []);
 
   const terminarArranque = useCallback(() => {
     setEncendida(true);
@@ -322,6 +307,14 @@ export default function App() {
   }, []);
 
   const yaSaludo = useRef(false);
+  const reiniciar = useCallback(() => {
+    setMenu(null);
+    setVentanas([]);
+    setAvisos([]);
+    yaSaludo.current = false;
+    setEncendida(false);
+  }, []);
+
   useEffect(() => {
     if (!encendida || yaSaludo.current) return undefined;
     yaSaludo.current = true;
@@ -364,6 +357,7 @@ export default function App() {
     abrir,
     abrirProyecto,
     setFase: setFaseManual,
+    reiniciar,
     cerrar: () => acciones.cerrar('terminal'),
   };
 
@@ -388,51 +382,51 @@ export default function App() {
     }
   };
 
-  const siguienteFase = () => {
-    const i = CICLO_FASES.indexOf(faseManual);
-    setFaseManual(CICLO_FASES[(i + 1) % CICLO_FASES.length]);
+  const abrirDesdeDock = (id) => {
+    setMenu(null);
+    abrir(id);
   };
 
-  const nombreActiva = activa ? activa.titulo : 'Escritorio';
-
   return (
-    <div className="compu" data-movil={movil || undefined}>
+    <div className="compu" data-movil={movil || undefined} data-menu={menu || undefined}>
       <Escena fase={fase} avance={avance} />
 
       <header className="barra">
-        <button type="button" className="barra-logo" onClick={() => abrir('inicio')} aria-label="Abrir la bienvenida">
-          B
+        <button
+          type="button"
+          className={`barra-boton barra-actividades ${menu === 'actividades' ? 'abierta' : ''}`}
+          onClick={() => alternar('actividades')}
+          aria-label="Actividades"
+          aria-expanded={menu === 'actividades'}
+        >
+          <span className="barra-espacio activo" />
+          <span className="barra-espacio" />
+          <span className="barra-espacio" />
         </button>
-        <strong className="barra-app">{nombreActiva}</strong>
-        <nav className="barra-menu" aria-label="Principal">
-          <button type="button" onClick={() => abrir('proyectos')}>
-            Proyectos
-          </button>
-          <button type="button" onClick={() => abrir('acerca')}>
-            Sobre mí
-          </button>
-          <button type="button" onClick={() => abrir('contacto')}>
-            Contacto
-          </button>
-        </nav>
-        <div className="barra-derecha">
-          <button
-            type="button"
-            className="barra-fase"
-            onClick={siguienteFase}
-            title="Cambiar la luz de la escena"
-            aria-label={`Escena: ${NOMBRE_FASE[fase]}${faseManual ? '' : ', automática'}. Cambiar`}
-          >
-            <IconoFase fase={fase} />
-            <span>
-              {NOMBRE_FASE[fase]}
-              {faseManual ? '' : ' · auto'}
-            </span>
-          </button>
-          <time className="barra-hora" dateTime={ahora.toISOString()}>
-            <span className="barra-fecha">{fechaSantiago(ahora)}</span> {horaSantiago(ahora)}
-          </time>
-        </div>
+        <button
+          type="button"
+          className={`barra-boton barra-reloj ${menu === 'calendario' ? 'abierta' : ''}`}
+          onClick={() => alternar('calendario')}
+          aria-expanded={menu === 'calendario'}
+          aria-label={`${fechaSantiago(ahora)}, ${horaSantiago(ahora)} en Santiago. Calendario y avisos`}
+        >
+          <span className="barra-fecha">{fechaSantiago(ahora)}</span>
+          <time dateTime={ahora.toISOString()}>{horaSantiago(ahora)}</time>
+          {notis.length > 0 && menu !== 'calendario' && <span className="barra-pendiente" aria-hidden="true" />}
+        </button>
+        <button
+          type="button"
+          className={`barra-boton barra-estado ${menu === 'ajustes' ? 'abierta' : ''}`}
+          onClick={() => alternar('ajustes')}
+          aria-expanded={menu === 'ajustes'}
+          aria-label={`Ajustes rápidos. Luz: ${NOMBRE_FASE[fase]}${faseManual ? '' : ', automática'}`}
+          title="Luz de la escena y reiniciar"
+        >
+          <IconoFase fase={fase} />
+          <Red />
+          <Volumen />
+          <Bateria />
+        </button>
       </header>
 
       {!movil && (
@@ -440,8 +434,8 @@ export default function App() {
           {curados.map((p) => (
             <li key={p.slug}>
               <button type="button" className="icono-escritorio" onClick={() => abrirProyecto(p.slug)}>
-                <span className="icono-escritorio-vista">
-                  <Vista proyecto={p} />
+                <span className="icono-escritorio-carpeta">
+                  <Carpeta emblema={p.codigo ? (p.sitio ? 'red' : undefined) : 'candado'} />
                 </span>
                 <span className="icono-escritorio-nombre">{p.nombre}</span>
               </button>
@@ -458,23 +452,55 @@ export default function App() {
         ))}
       </main>
 
-      <div className={`avisos ${movil ? '' : 'avisos--con-iconos'}`} aria-live="polite">
+      {(menu === 'calendario' || menu === 'ajustes') && <div className="velo" onPointerDown={() => setMenu(null)} aria-hidden="true" />}
+      {menu === 'calendario' && <Calendario ahora={ahora} fase={fase} notis={notis} limpiar={() => setNotis([])} />}
+      {menu === 'ajustes' && (
+        <AjustesRapidos fase={fase} faseManual={faseManual} setFaseManual={setFaseManual} reiniciar={reiniciar} />
+      )}
+      {menu === 'actividades' && (
+        <Actividades
+          apps={LISTA_APPS}
+          enlaces={DOCK_ENLACES}
+          ventanas={ventanas}
+          iconoDe={iconoDe}
+          todos={todos}
+          abrir={abrir}
+          abrirProyecto={abrirProyecto}
+          cerrarVentana={acciones.cerrar}
+          cerrar={() => setMenu(null)}
+        />
+      )}
+
+      <div className="avisos" aria-live="polite">
         {avisos.map((a) => (
           <Aviso key={a.id} a={a} cerrar={cerrarAviso} />
         ))}
       </div>
 
-      <nav className="dock" aria-label="Apps">
+      <nav className="dock" aria-label="Dock">
         {DOCK.map((id) => {
           const Icono = APPS[id].icono;
-          const abierta = ventanas.some((v) => v.app === id);
+          const suyas = ventanas.filter((v) => grupoDe(v.app) === id);
+          const alFrente = activa && grupoDe(activa.app) === id && !menu;
           return (
-            <button key={id} type="button" className="dock-app" onClick={() => abrir(id)} aria-label={APPS[id].titulo}>
+            <button
+              key={id}
+              type="button"
+              className={`dock-app ${alFrente ? 'al-frente' : ''}`}
+              onClick={() => abrirDesdeDock(id)}
+              aria-label={APPS[id].nombre}
+            >
               <Icono />
               <span className="dock-nombre" aria-hidden="true">
-                {APPS[id].titulo}
+                {APPS[id].nombre}
               </span>
-              {abierta && <span className="dock-punto" aria-hidden="true" />}
+              {suyas.length > 0 && (
+                <span className="dock-puntos" aria-hidden="true">
+                  {suyas.slice(0, 4).map((v) => (
+                    <span key={v.id} />
+                  ))}
+                </span>
+              )}
             </button>
           );
         })}
@@ -482,7 +508,7 @@ export default function App() {
         {DOCK_ENLACES.map((d) => {
           const Icono = d.icono;
           return (
-            <a key={d.id} className="dock-app" href={d.href} target="_blank" rel="noreferrer" aria-label={`${d.titulo} (se abre en otra pestaña)`}>
+            <a key={d.id} className="dock-app dock-enlace" href={d.href} target="_blank" rel="noreferrer" aria-label={`${d.titulo} (se abre en otra pestaña)`}>
               <Icono />
               <span className="dock-nombre" aria-hidden="true">
                 {d.titulo}
@@ -490,9 +516,21 @@ export default function App() {
             </a>
           );
         })}
+        <button
+          type="button"
+          className={`dock-app dock-grilla ${menu === 'actividades' ? 'al-frente' : ''}`}
+          onClick={() => alternar('actividades')}
+          aria-label="Mostrar aplicaciones"
+          aria-expanded={menu === 'actividades'}
+        >
+          <IconoAplicaciones />
+          <span className="dock-nombre" aria-hidden="true">
+            Mostrar aplicaciones
+          </span>
+        </button>
       </nav>
 
-      {!encendida && <Arranque alTerminar={terminarArranque} />}
+      {!encendida && <Arranque alTerminar={terminarArranque} fase={fase} quieto={sinMovimiento()} />}
     </div>
   );
 }

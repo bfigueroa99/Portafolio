@@ -11,6 +11,30 @@ const Marco = ({ fondo, children, etiqueta }) => (
 const mono = 'JetBrains Mono, ui-monospace, monospace';
 const sans = 'Inter, system-ui, sans-serif';
 
+// La cabecera de una ventana de GNOME: el título al centro y los botones a la derecha.
+const Cabecera = ({ titulo, fondo = '#1d1d20', tinta = '#ffffff' }) => (
+  <g>
+    <rect x="0" y="0" width="320" height="24" fill={fondo} />
+    <text x="160" y="15.5" textAnchor="middle" fontFamily={sans} fontSize="9" fontWeight="700" fill={tinta}>
+      {titulo}
+    </text>
+    {[276, 292, 308].map((x) => (
+      <circle key={x} cx={x} cy="12" r="5.5" fill={tinta} opacity=".14" />
+    ))}
+    <path d="M273.5 13.5h5M289.5 9.5h5v5h-5ZM305.8 9.8l4.4 4.4M310.2 9.8l-4.4 4.4" stroke={tinta} strokeWidth="1.1" fill="none" opacity=".8" />
+  </g>
+);
+
+// El prompt de bash en Ubuntu: usuario y máquina en verde, la ruta en azul.
+const Prompt = ({ y, orden }) => (
+  <text x="16" y={y}>
+    <tspan fill="#8ae234" fontWeight="700">benjamin@santiago</tspan>
+    <tspan fill="#ffffff">:</tspan>
+    <tspan fill="#729fcf" fontWeight="700">~</tspan>
+    <tspan fill="#ffffff">$ {orden}</tspan>
+  </text>
+);
+
 function Supermcp() {
   const filas = [
     ['✓', 'fs', 'stdio', '16 herramientas'],
@@ -20,25 +44,21 @@ function Supermcp() {
     ['✓', 'gimp', 'stdio', '40 herramientas'],
   ];
   return (
-    <Marco fondo="#0d0f12" etiqueta="supermcp status: cinco conectores en verde">
-      <rect x="0" y="0" width="320" height="20" fill="#191c21" />
-      <circle cx="12" cy="10" r="3.5" fill="#ff5f57" />
-      <circle cx="24" cy="10" r="3.5" fill="#febc2e" />
-      <circle cx="36" cy="10" r="3.5" fill="#28c840" />
+    <Marco fondo="#1d1d20" etiqueta="supermcp status: cinco conectores en verde">
+      <Cabecera titulo="benjamin@santiago: ~" />
       <g fontFamily={mono} fontSize="10.5">
-        <text x="16" y="44" fill="#d8ff3e">$</text>
-        <text x="28" y="44" fill="#e9ebee">supermcp status</text>
+        <Prompt y={46} orden="supermcp status" />
         {filas.map(([ok, n, t, h], i) => (
           <g key={n} transform={`translate(0 ${66 + i * 17})`}>
-            <text x="16" fill="#3ddc84">{ok}</text>
+            <text x="16" fill="#8ae234">{ok}</text>
             <text x="30" fill="#e9ebee">{n}</text>
-            <text x="92" fill="#7d8590">{t}</text>
-            <text x="148" fill="#b9c0ca">{h}</text>
+            <text x="92" fill="#9a9996">{t}</text>
+            <text x="148" fill="#d3d7cf">{h}</text>
           </g>
         ))}
-        <text x="16" y="168" fill="#7d8590">guardia: nada escribe sin aprobación</text>
-        <text x="16" y="186" fill="#d8ff3e">$</text>
-        <rect x="28" y="178" width="7" height="11" fill="#d8ff3e" className="cursor" />
+        <text x="16" y="166" fill="#9a9996">guardia: nada escribe sin aprobación</text>
+        <Prompt y={186} />
+        <rect x="148" y="177" width="7" height="12" fill="#ffffff" className="cursor" />
       </g>
     </Marco>
   );
@@ -169,21 +189,33 @@ function Portafolio() {
       <path d="M104 86 112 78 120 88ZM206 68 214 60 224 72ZM170 90 176 84 182 92Z" fill="#ffc7b6" />
       <path d="M0 150 60 138 130 146 200 136 260 144 320 138V200H0Z" fill="#584262" />
       <path d="M150 170V96l4-6 4 6v74Z" fill="#33293f" />
-      <rect x="0" y="0" width="320" height="10" fill="rgba(255,255,255,.55)" />
-      <rect x="30" y="34" width="120" height="78" rx="7" fill="rgba(246,245,241,.92)" />
-      <circle cx="40" cy="42" r="2.5" fill="#ff5f57" />
-      <circle cx="48" cy="42" r="2.5" fill="#febc2e" />
-      <circle cx="56" cy="42" r="2.5" fill="#28c840" />
-      <rect x="40" y="56" width="80" height="9" rx="2" fill="#1b1d21" />
-      <rect x="40" y="70" width="50" height="5" rx="2" fill="#8a8d93" />
-      <rect x="40" y="88" width="34" height="12" rx="6" fill="#1b1d21" />
-      <rect x="180" y="50" width="110" height="74" rx="7" fill="#0d0f12" />
-      <text x="190" y="72" fontFamily={mono} fontSize="9" fill="#d8ff3e">
-        $ help
+      {/* La barra negra de GNOME arriba y el dock de Ubuntu a la izquierda. */}
+      <rect x="0" y="0" width="320" height="9" fill="#000" />
+      <rect x="4" y="3.2" width="9" height="2.6" rx="1.3" fill="#fff" />
+      <rect x="152" y="3.2" width="16" height="2.6" rx="1.3" fill="#fff" opacity=".85" />
+      <rect x="0" y="9" width="22" height="191" fill="rgba(18,18,22,.78)" />
+      {['#2d2d33', '#3584e4', '#5e5c64', '#ffffff', '#3584e4', '#f6f5f4'].map((c, i) => (
+        <rect key={i} x="5" y={16 + i * 17} width="12" height="12" rx={i === 0 || i === 4 ? 6 : 3} fill={c} />
+      ))}
+      <rect x="36" y="34" width="116" height="80" rx="6" fill="#fafafb" />
+      <rect x="36" y="34" width="116" height="12" rx="6" fill="#ebebed" />
+      <rect x="36" y="40" width="116" height="6" fill="#ebebed" />
+      {[132, 140, 148].map((x) => (
+        <circle key={x} cx={x - 6} cy="40" r="2.6" fill="#d5d5d8" />
+      ))}
+      <rect x="46" y="56" width="80" height="9" rx="2" fill="#1e1e22" />
+      <rect x="46" y="70" width="50" height="5" rx="2" fill="#8a8d93" />
+      <rect x="46" y="90" width="34" height="12" rx="6" fill="#1e1e22" />
+      <rect x="180" y="50" width="112" height="74" rx="6" fill="#1d1d20" />
+      {[266, 274, 282].map((x) => (
+        <circle key={x} cx={x} cy="57" r="2.4" fill="rgba(255,255,255,.18)" />
+      ))}
+      <text x="188" y="78" fontFamily={mono} fontSize="8.5" fill="#8ae234" fontWeight="700">
+        benjamin
+        <tspan fill="#fff" fontWeight="400">:~$ help</tspan>
       </text>
-      <rect x="96" y="176" width="128" height="18" rx="7" fill="rgba(255,255,255,.4)" />
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <rect key={i} x={102 + i * 20} y="179" width="12" height="12" rx="3" fill={['#1b1d21', '#2b7de0', '#121317', '#f7d35c', '#1f9d6b', '#2f6fe4'][i]} />
+      {[290, 290, 290].map((x, i) => (
+        <rect key={i} x={x} y={18 + i * 26} width="20" height="16" rx="2" fill="#62a0ea" opacity=".95" />
       ))}
     </Marco>
   );
