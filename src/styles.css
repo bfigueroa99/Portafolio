@@ -159,7 +159,7 @@ a {
 .escena circle,
 .escena g,
 .escena stop {
-  transition: fill 1.8s ease, opacity 1.8s ease, stop-color 1.8s ease;
+  transition: fill 1.8s ease, stroke 1.8s ease, opacity 1.8s ease, stop-color 1.8s ease;
 }
 
 .escena-sol {
