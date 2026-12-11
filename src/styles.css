@@ -1442,6 +1442,11 @@ kbd {
   font-size: 14px;
 }
 
+.correo-campo .correo-para:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 3px;
+}
+
 .correo-mensaje {
   flex: 1;
   display: flex;
