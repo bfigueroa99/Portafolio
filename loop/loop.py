@@ -232,10 +232,12 @@ def sesion_actual() -> str:
 
 def cambios_ajenos_desde(fecha: str, cwd: Path | None = None) -> bool:
     r = git("log", "--format=%s", f"--since={fecha}T00:00:00Z", f"origin/{INTEGRACION}", cwd=cwd)
-    for s in r.stdout.splitlines():
-        if not re.match(r"^(Loop \d+|loop \d+|Merge )", s):
-            return True
-    return False
+    return any(not es_del_loop(s) for s in r.stdout.splitlines())
+
+
+def es_del_loop(asunto: str) -> bool:
+    """Un commit del loop: los de sus iteraciones y el merge de una rama loop/N. El merge de otra rama es ajeno."""
+    return bool(re.match(r"^(Loop \d+|loop \d+)\b", asunto) or re.match(r"^Merge (pull request #\d+ from \S+/)?(branch ')?loop/\d+\b", asunto))
 
 
 def calcular_turno(a) -> tuple[str, str, list[str]]:
@@ -459,7 +461,9 @@ def paso_frontera() -> tuple[str, str]:
 
 
 def ruta_sello() -> Path:
-    return Path(git("rev-parse", "--git-path", "loop-sello").stdout.strip() or ".git/loop-sello").resolve() if (RAIZ / ".git").exists() else RAIZ / ".git" / "loop-sello"
+    """El sello vive en el directorio git del worktree (no se commitea), resuelto desde RAIZ y no desde el cwd."""
+    r = git("rev-parse", "--git-path", "loop-sello")
+    return (RAIZ / (r.stdout.strip() or ".git/loop-sello")).resolve()
 
 
 def cmd_puerta(a) -> int:

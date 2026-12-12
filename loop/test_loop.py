@@ -112,6 +112,13 @@ class Turno(unittest.TestCase):
         self.assertNotEqual(loop.elegir_modo(ents, [], [], True)[0], "REPOSO")
         self.assertNotEqual(loop.elegir_modo(ents, [], [{"number": 2, "title": "t"}], False)[0], "REPOSO")
 
+    def test_merge_ajeno_despierta_el_reposo(self):
+        self.assertTrue(loop.es_del_loop("Loop 4 · PULIDO: el dock en el teléfono (#20)"))
+        self.assertTrue(loop.es_del_loop("Merge pull request #20 from bfigueroa99/loop/4"))
+        self.assertTrue(loop.es_del_loop("loop 5: reclamo"))
+        self.assertFalse(loop.es_del_loop("Merge pull request #9 from bfigueroa99/dot/terminal-entrada"))
+        self.assertFalse(loop.es_del_loop("Cambia el correo de contacto"))
+
     def test_pedidos_solo_de_confianza_y_sin_freno(self):
         issues = [
             {"number": 1, "title": "a", "author_association": "NONE", "labels": []},
