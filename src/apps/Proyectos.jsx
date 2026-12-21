@@ -145,13 +145,24 @@ export default function Proyectos({ todos, cargandoGithub, abrirProyecto }) {
                   </span>
                   <span className="tarjeta-nombre">
                     {p.nombre}
-                    {!p.codigo && <Candado />}
+                    {!p.codigo && (
+                      <>
+                        <Candado />
+                        <span className="visualmente-oculto"> (código no público)</span>
+                      </>
+                    )}
                   </span>
                   <span className="tarjeta-linea">{p.linea}</span>
                 </button>
               </li>
             ))}
           </ul>
+        )}
+        {visibles.some((p) => !p.codigo) && (
+          // Qué pasa al abrir una carpeta con candado, antes de abrirla (#17, POR-7).
+          <p className="finder-leyenda">
+            <Candado /> Con candado: el código no es público. La ficha cuenta de qué se trata.
+          </p>
         )}
       </div>
     </div>

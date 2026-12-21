@@ -101,3 +101,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #17
 - PR: #26
 - Siguiente: #17 POR-6 (tarjetas compactas de Proyectos en el teléfono) y POR-7 (línea en fichas privadas); Escape en «Correo nuevo» pierde lo escrito.
+
+## Loop 10 · PEDIDO · 2026-12-21
+- Qué: la carpeta de Proyectos explica el candado («el código no es público»), la tarjeta lo anuncia al lector de pantalla y las fichas marcadas con `demo: true` (supermcp, skillsf99) traen «Pedir una demo», un correo con el asunto puesto.
+- Por qué: issue #17, POR-7 del estudio de UX: los proyectos con candado no decían qué esperar.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 15/base 15, build ok, secretos, frontera); Playwright en 1440 × 900 y 390 × 844: leyenda en Destacados, «(código no público)» en las tarjetas, demo solo en supermcp y skillsf99 con su mailto; capturas revisadas; sin errores.
+- Rinde: producto
+- Skills: ux-copy (la leyenda y el botón), browser-qa, verification-before-completion
+- Revisión: subagente (corregido: «código privado» no era cierto para Brunell.io ni Media Master, y la demo se ofrecía en un trabajo de cliente)
+- Issues: Refs #17
+- PR: #27
+- Siguiente: #17 POR-6 (tarjetas compactas en el teléfono); que el dueño diga si Brunell.io y Media Master ofrecen demo; Escape en «Correo nuevo» pierde lo escrito.
