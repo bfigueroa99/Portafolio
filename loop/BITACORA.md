@@ -57,3 +57,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #12, Refs #11
 - PR: #22
 - Siguiente: #12 queda resuelto entero; vuelve la escalera de modos (CONTENIDO tiene la mayor deuda).
+
+## Loop 6 · PEDIDO · 2026-12-21
+- Qué: los avisos al entrar ya no tapan la barra de título ni los controles de las ventanas: en el escritorio salen abajo a la derecha y duran 7 s; en el teléfono siguen arriba, y con una ventana abierta van directo al calendario.
+- Por qué: issue #14 (POR-1 del estudio de UX).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 11/base 11, build ok, secretos, frontera); Playwright midiendo el cruce de avisos con las barras y los botones de las ventanas: antes tapaba controles en 390 y 1440; después, 0 en 390, 760, 1024 y 1440; capturas revisadas; sin errores.
+- Rinde: producto
+- Skills: browser-qa (medición en Playwright en cinco anchos), verification-before-completion
+- Revisión: subagente (un defecto corregido: abajo, en el teléfono, tapaba los botones de la tarjeta de Bienvenida)
+- Issues: Refs #14
+- PR: #23
+- Siguiente: #15 (arranque de consola de 3 a 5 s) y #16 (Escape no cierra la ventana enfocada).
