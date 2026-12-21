@@ -7,21 +7,21 @@ cordillera de Santiago) de a una iteración por turno:
 - se usa bien en el teléfono, con teclado y con lector de pantalla, y carga liviano;
 - cada cambio llega a `dev` con su puerta en verde, y el release lo promueve el dueño.
 
-Lo creó la rotación de turnos-loops el 2026-12-12 con la guía `crear-loop` de skillsf99. Las decisiones marcadas
-**(provisional)** las tomó la rotación sin el dueño, a partir del README y la historia del repo, y esperan su
-respuesta en el issue `loop:necesita-humano` de la creación. El turno lo dispara la rotación (§«La tarea
+Lo creó la rotación de turnos-loops el 2026-12-12 con la guía `crear-loop` de skillsf99. Las decisiones que tomó
+sin el dueño las confirmó él en el issue #12: `dev` es la integración, `master` el release que promueve él (y el que
+despliega Vercel), y `package-lock.json` va versionado. El turno lo dispara la rotación (§«La tarea
 programada»); este loop no tiene tarea propia.
 
 ## 1. Directiva vigente
 
-**(provisional)** Pulir y mantener lo que hay antes de sumar cosas nuevas:
+Pulir y mantener lo que hay antes de sumar cosas nuevas:
 
 1. **Verdad del contenido**: `src/datos.js` dice lo que es cierto hoy (proyectos, enlaces, fechas, cifras). Una
    cifra que envejece (repos, estrellas, edades) sale de una fuente en vivo o de un cálculo, no escrita a mano.
 2. **Uso real**: teléfono, teclado, lector de pantalla y `prefers-reduced-motion`.
 3. **Calidad**: pruebas de la lógica pura (`src/hora.js`, la terminal, los datos) y una build liviana.
 
-**Nunca se toca sin un issue del dueño (provisional)**: la idea (un escritorio Linux al estilo de GNOME sobre la
+**Nunca se toca sin un issue del dueño**: la idea (un escritorio Linux al estilo de GNOME sobre la
 cordillera de Santiago), la paleta y el acento azul, sumar dependencias de ejecución (hoy solo React), datos
 personales que no estén ya en el repo (correo, teléfono, dirección), `tmp.pdf`, `public/og.png` y el despliegue
 (`package.json` → `deploy`, la rama `gh-pages`, Vercel). Todo el texto del sitio va en español de Chile, en el tono
@@ -81,8 +81,8 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
   bitácora, y `cierre` lo comprueba.
 - **Trinquete**: subir la base de pruebas va en el mismo commit que suma las pruebas.
 - **Lo que no corrió falla**: no hay SKIP. Sin `test/`, el paso `pruebas` vale solo mientras la base sea 0.
-- `package-lock.json` está en `.gitignore` **(provisional, pregunta al dueño)**: la build no es reproducible al bit,
-  así que una build roja recién salida de `dev` puede ser una dependencia nueva, y se dice así.
+- `package-lock.json` va versionado (el dueño, issue #12): `npm install` lo respeta y la build es reproducible. Una
+  build roja recién salida de `dev` es del código o del lock, no de una dependencia que cambió sola.
 
 ## 5. Por modo
 
