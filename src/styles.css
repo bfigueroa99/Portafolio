@@ -1518,13 +1518,13 @@ kbd {
 
 /* ------------------------------------------------------------------ avisos (banners de GNOME) */
 
+/* Abajo a la derecha: arriba tapaban la barra de título y los controles de las ventanas (#14). */
 .avisos {
   position: fixed;
-  top: calc(var(--alto-barra) + 8px);
-  left: 50%;
+  right: 12px;
+  bottom: calc(var(--alto-dock) + 12px);
   z-index: 6000;
-  width: min(420px, calc(100vw - 16px));
-  transform: translateX(-50%);
+  width: min(380px, calc(100vw - 16px));
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1550,7 +1550,7 @@ kbd {
 @keyframes entrar-aviso {
   from {
     opacity: 0;
-    transform: translateY(-16px);
+    transform: translateY(16px);
   }
 }
 
@@ -2330,6 +2330,11 @@ button.pastilla.activa:hover {
   :root {
     --ancho-dock: 0px;
     --alto-dock: 72px;
+  }
+
+  .avisos {
+    right: 8px;
+    bottom: calc(var(--alto-dock) + 8px);
   }
 
   .barra-fecha {

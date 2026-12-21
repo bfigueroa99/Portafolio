@@ -67,7 +67,7 @@ export function Arranque({ alTerminar, fase, quieto }) {
 // ---------------------------------------------------------------------------------------
 export function Aviso({ a, cerrar }) {
   useEffect(() => {
-    const t = setTimeout(() => cerrar(a.id), a.dura || 9000);
+    const t = setTimeout(() => cerrar(a.id), a.dura || 7000);
     return () => clearTimeout(t);
   }, [a, cerrar]);
   const Icono = a.icono;
