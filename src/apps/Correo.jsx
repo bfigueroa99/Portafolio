@@ -29,7 +29,8 @@ export default function Correo() {
       if (intento !== ultimoIntento.current) return;
       setCopia('manual');
       direccion.current?.focus();
-      direccion.current?.select();
+      // En iOS select() no marca nada en un campo de solo lectura; setSelectionRange sí.
+      direccion.current?.setSelectionRange(0, perfil.correo.length);
     }
   };
 
@@ -39,7 +40,14 @@ export default function Correo() {
     <div className="correo">
       <div className="correo-campo">
         <label className="correo-rotulo" htmlFor="correo-para">Para</label>
-        <input id="correo-para" className="correo-para" ref={direccion} value={perfil.correo} readOnly />
+        <input
+          id="correo-para"
+          className="correo-para"
+          ref={direccion}
+          value={perfil.correo}
+          readOnly
+          onBlur={() => setCopia((c) => (c === 'manual' ? null : c))}
+        />
         <button type="button" className="boton boton--chico" onClick={copiar} aria-live="polite">
           <Copiar /> {copia === 'ok' ? 'Copiado' : 'Copiar'}
         </button>
@@ -59,7 +67,7 @@ export default function Correo() {
       <div className="correo-pie">
         <p role="status">
           {copia === 'manual'
-            ? 'Copia la dirección seleccionada con Ctrl+C o ⌘+C.'
+            ? 'Copia la dirección seleccionada con Ctrl+C, ⌘+C o manteniéndola presionada.'
             : 'El botón abre tu programa de correo con el mensaje listo. Aquí no se guarda nada.'}
         </p>
         <a className="boton boton--primario" href={href}>
