@@ -35,3 +35,7 @@ test('listas legítimamente vacías sí son cacheables; una respuesta no lista n
   assert.equal(datosGithub(ok([]), ok([])).guardar, true);
   assert.equal(datosGithub(ok({ message: 'error' }), ok([])).guardar, false);
 });
+
+test('una caché que no es JSON se descarta sin lanzar', () => {
+  assert.equal(leerCacheGithub('{roto', ahora), null);
+});

@@ -6,7 +6,12 @@ const esEvento = (evento) =>
   evento === null || (typeof evento?.texto === 'string' && typeof evento?.cuando === 'string');
 
 export function leerCacheGithub(texto, ahora = Date.now()) {
-  const guardado = JSON.parse(texto || 'null');
+  let guardado;
+  try {
+    guardado = JSON.parse(texto || 'null');
+  } catch {
+    return null;
+  }
   const edad = ahora - guardado?.cuando;
   const datos = guardado?.datos;
   if (
