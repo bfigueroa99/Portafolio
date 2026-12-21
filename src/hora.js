@@ -83,16 +83,18 @@ export function useReloj() {
   return ahora;
 }
 
-export function haceCuanto(iso) {
-  const seg = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+export function haceCuanto(iso, ahora = Date.now()) {
+  const fecha = typeof iso === 'string' ? Date.parse(iso) : NaN;
+  if (!Number.isFinite(fecha)) return 'fecha desconocida';
+  const seg = Math.max(0, (ahora - fecha) / 1000);
   if (seg < 60) return 'ahora';
-  const min = Math.round(seg / 60);
+  const min = Math.floor(seg / 60);
   if (min < 60) return `hace ${min} min`;
-  const h = Math.round(min / 60);
+  const h = Math.floor(min / 60);
   if (h < 24) return h === 1 ? 'hace 1 hora' : `hace ${h} horas`;
-  const d = Math.round(h / 24);
+  const d = Math.floor(h / 24);
   if (d < 30) return d === 1 ? 'ayer' : `hace ${d} días`;
-  const m = Math.round(d / 30);
+  const m = Math.floor(d / 30);
   return m === 1 ? 'hace 1 mes' : `hace ${m} meses`;
 }
 
