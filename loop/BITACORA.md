@@ -46,3 +46,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #12, Refs #10
 - PR: #21
 - Siguiente: PR #11 a dev. El zoom de iOS en campos de 14px (Para y Asunto) es de antes: para PULIDO.
+
+## Loop 5 · PEDIDO · 2026-12-21
+- Qué: entra a dev el PR #11: la búsqueda de Actividades encuentra sin tildes (también con tildes descompuestas) y no actúa durante la composición IME (también el Enter de Safari); `textoBuscable` pasa a `src/buscar.js` con pruebas.
+- Por qué: el dueño pidió en #12 (punto 5) que los PR #8 a #11 entren por el loop; este es el último.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 11/base 11, build ok, secretos, frontera declarada); las pruebas de buscar.js fallaron sin el módulo; Playwright en 1440 × 900 y 390 × 844: «acerca de mi» muestra «Acerca de mí», «correo» + Enter abre «Correo nuevo», sin errores.
+- Rinde: producto
+- Skills: test-driven-development (buscar.test.js), browser-qa (Playwright), verification-before-completion
+- Revisión: subagente (sin hallazgos de peso; la ñ se pliega a n a propósito)
+- Issues: Refs #12, Refs #11
+- PR: #22
+- Siguiente: #12 queda resuelto entero; vuelve la escalera de modos (CONTENIDO tiene la mayor deuda).
