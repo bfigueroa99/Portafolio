@@ -276,7 +276,7 @@ export default function App() {
         acciones.cerrar(activa.id);
         if (ultima) {
           requestAnimationFrame(() => {
-            const boton = document.querySelector(`.dock [data-grupo="${grupo}"]`) || document.querySelector('.dock button');
+            const boton = document.querySelector(`.dock [data-grupo="${grupo}"]`) || document.querySelector('.dock .dock-grilla');
             boton?.focus();
           });
         }
