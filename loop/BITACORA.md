@@ -24,3 +24,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #12, Refs #8
 - PR: #19
 - Siguiente: PR #9, #10 y #11 a dev, uno por iteración.
+
+## Loop 3 · PEDIDO · 2026-12-21
+- Qué: entra a dev el PR #9: la Terminal devuelve lo que se escribía al volver del historial, no envía durante la composición IME (también el Enter de Safari, keyCode 229) y Ctrl+C con selección copia; Esc deja el historial al fondo.
+- Por qué: el dueño pidió en #12 (punto 5) que los PR #8 a #11 entren por el loop.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 9/base 9, build ok, secretos, frontera); Playwright con teclado real en 1440 × 900: ↑ → `help`, ↓ → `borrador`, Ctrl+C con selección no borra, sin selección muestra `borrador^C`, sin errores. El IME no se puede simular: revisado en el código.
+- Rinde: producto
+- Skills: browser-qa (teclado en Playwright), verification-before-completion
+- Revisión: subagente (un defecto corregido: Enter de Safari al cerrar el IME; un detalle: Esc no volvía al fondo del historial)
+- Issues: Refs #12, Refs #9
+- PR: #20
+- Siguiente: PR #10 y #11 a dev. Probar Enter con Gboard en Android cuando haya un teléfono a mano.
