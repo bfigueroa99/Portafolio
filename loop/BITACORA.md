@@ -90,3 +90,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #16
 - PR: #25
 - Siguiente: defecto previo que vio la revisión: Escape en «Correo nuevo» cierra la ventana y pierde lo escrito (y no respeta la composición IME). Después, #17.
+
+## Loop 9 · PEDIDO · 2026-12-21
+- Qué: la × de los avisos pasa de 22 a 32 px y tocar el cuerpo del aviso ya no lo cierra; el nombre accesible del reloj empieza con lo que se ve (fecha y hora en el escritorio, la hora en el teléfono).
+- Por qué: issue #17, POR-4 (WCAG 2.5.8) y POR-5 (WCAG 2.5.3) del estudio de UX.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 15/base 15, build ok, secretos, frontera); Playwright en 1440 × 900 y 390 × 844: × de 32 × 32, el aviso sigue tras tocar su cuerpo y la × lo cierra, el nombre del reloj empieza con el texto visible; captura del aviso revisada; sin errores.
+- Rinde: producto
+- Skills: accessibility-review (tamaño de objetivo y nombre accesible), browser-qa, verification-before-completion
+- Revisión: subagente (sin defectos; en el teléfono el nombre ahora empieza por la hora)
+- Issues: Refs #17
+- PR: #26
+- Siguiente: #17 POR-6 (tarjetas compactas de Proyectos en el teléfono) y POR-7 (línea en fichas privadas); Escape en «Correo nuevo» pierde lo escrito.
