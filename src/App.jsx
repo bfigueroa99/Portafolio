@@ -3,6 +3,7 @@ import Escena from './Escena.jsx';
 import Ventana, { ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK } from './Ventana.jsx';
 import { Actividades, AjustesRapidos, Arranque, Aviso, Calendario } from './Sistema.jsx';
 import { enlaces, perfil, proyectos as curados, reposConFicha } from './datos.js';
+import { CLAVE_GITHUB, datosGithub, leerCacheGithub } from './github.js';
 import { faseSolar, fechaSantiago, FRASE_FASE, haceCuanto, horaSantiago, NOMBRE_FASE, useReloj } from './hora.js';
 import {
   Bateria,
@@ -60,11 +61,10 @@ const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 function useGithub() {
   const [estado, setEstado] = useState({ cargando: true, repos: [], evento: null });
   useEffect(() => {
-    const CLAVE = 'gh-v1';
     try {
-      const guardado = JSON.parse(sessionStorage.getItem(CLAVE) || 'null');
-      if (guardado && Date.now() - guardado.cuando < 10 * 60 * 1000) {
-        setEstado({ cargando: false, ...guardado.datos });
+      const guardado = leerCacheGithub(sessionStorage.getItem(CLAVE_GITHUB));
+      if (guardado) {
+        setEstado({ ...guardado, cargando: false });
         return undefined;
       }
     } catch {
@@ -80,14 +80,15 @@ function useGithub() {
       pedir(`users/${perfil.github}/events/public?per_page=20`),
     ]).then(([r, e]) => {
       if (ctrl.signal.aborted) return;
-      const repos = r.status === 'fulfilled' && Array.isArray(r.value) ? r.value : [];
-      const eventos = e.status === 'fulfilled' && Array.isArray(e.value) ? e.value : [];
+      const { repos, eventos, guardar } = datosGithub(r, e);
       const datos = { repos, evento: resumirEvento(eventos) };
       setEstado({ cargando: false, ...datos });
-      try {
-        sessionStorage.setItem(CLAVE, JSON.stringify({ cuando: Date.now(), datos }));
-      } catch {
-        // Igual que arriba: sin caché no pasa nada.
+      if (guardar) {
+        try {
+          sessionStorage.setItem(CLAVE_GITHUB, JSON.stringify({ cuando: Date.now(), datos }));
+        } catch {
+          // Igual que arriba: sin caché no pasa nada.
+        }
       }
     });
     return () => ctrl.abort();
@@ -97,7 +98,8 @@ function useGithub() {
 
 function resumirEvento(eventos) {
   for (const ev of eventos) {
-    const repo = ev.repo?.name?.split('/')[1];
+    if (typeof ev?.repo?.name !== 'string' || typeof ev.created_at !== 'string') continue;
+    const repo = ev.repo.name.split('/')[1];
     if (!repo) continue;
     const texto = {
       PushEvent: `Benjamin hizo push a ${repo}.`,
