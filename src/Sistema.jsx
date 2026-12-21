@@ -72,7 +72,8 @@ export function Aviso({ a, cerrar }) {
   }, [a, cerrar]);
   const Icono = a.icono;
   return (
-    <div className="aviso" role="status" onClick={(e) => !e.target.closest('button') && cerrar(a.id)}>
+    // Solo la × lo cierra: tocar el cuerpo para leerlo no lo hace desaparecer (#17).
+    <div className="aviso" role="status">
       <span className="aviso-icono">
         <Icono />
       </span>
