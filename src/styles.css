@@ -1518,7 +1518,7 @@ kbd {
 
 /* ------------------------------------------------------------------ avisos (banners de GNOME) */
 
-/* Abajo a la derecha: arriba tapaban la barra de título y los controles de las ventanas (#14). */
+/* En el escritorio, abajo a la derecha: arriba tapaban la barra de título y los controles de las ventanas (#14). */
 .avisos {
   position: fixed;
   right: 12px;
@@ -1551,6 +1551,13 @@ kbd {
   from {
     opacity: 0;
     transform: translateY(16px);
+  }
+}
+
+@keyframes bajar-aviso {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
   }
 }
 
@@ -2332,9 +2339,15 @@ button.pastilla.activa:hover {
     --alto-dock: 72px;
   }
 
+  /* En el teléfono, arriba: abajo está la tarjeta de Bienvenida, y una ventana que se abre guarda el aviso. */
   .avisos {
+    top: calc(var(--alto-barra) + 8px);
     right: 8px;
-    bottom: calc(var(--alto-dock) + 8px);
+    bottom: auto;
+  }
+
+  .avisos .aviso {
+    animation-name: bajar-aviso;
   }
 
   .barra-fecha {

@@ -186,6 +186,9 @@ export default function App() {
   // ----- ventanas ------------------------------------------------------------------------
   const abrir = useCallback((app, extra = {}) => {
     const id = extra.id || app;
+    // En el teléfono una ventana llena la pantalla bajo la barra, justo donde sale el aviso:
+    // al abrirla, los avisos se guardan en el calendario, como al desplegar un menú (#14).
+    if (esMovil() && app !== 'inicio') setAvisos([]);
     setVentanas((vs) => {
       zTope.current += 1;
       const ya = vs.find((v) => v.id === id);
@@ -292,11 +295,19 @@ export default function App() {
 
   // ----- avisos ------------------------------------------------------------------------
   const cerrarAviso = useCallback((id) => setAvisos((as) => as.filter((a) => a.id !== id)), []);
+  // En el teléfono, una ventana abierta (que no sea la tarjeta de Bienvenida) llena la pantalla.
+  const ventanaPlena = useRef(false);
+  useEffect(() => {
+    ventanaPlena.current = ventanas.some((v) => !v.min && v.id !== 'inicio');
+  }, [ventanas]);
+
   const avisar = useCallback((a) => {
     // En el teléfono, uno a la vez y por menos tiempo: tapan lo que uno está leyendo.
     const telefono = esMovil();
-    setAvisos((as) => [...as.filter((x) => x.id !== a.id), telefono ? { ...a, dura: 6000 } : a].slice(telefono ? -1 : -2));
     setNotis((ns) => [a, ...ns.filter((x) => x.id !== a.id)]);
+    // Sobre una ventana que llena la pantalla, el aviso va directo al calendario (#14).
+    if (telefono && ventanaPlena.current) return;
+    setAvisos((as) => [...as.filter((x) => x.id !== a.id), telefono ? { ...a, dura: 6000 } : a].slice(telefono ? -1 : -2));
   }, []);
 
   const terminarArranque = useCallback(() => {
