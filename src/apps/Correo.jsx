@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { enlaces, perfil } from '../datos.js';
 import { Copiar, Externo } from '../Iconos.jsx';
 
@@ -7,15 +7,30 @@ import { Copiar, Externo } from '../Iconos.jsx';
 export default function Correo() {
   const [asunto, setAsunto] = useState('');
   const [mensaje, setMensaje] = useState('');
-  const [copiado, setCopiado] = useState(false);
+  const [copia, setCopia] = useState(null);
+  const direccion = useRef(null);
+  const ultimoIntento = useRef(0);
+  const temporizador = useRef(null);
+
+  useEffect(() => () => {
+    ultimoIntento.current += 1;
+    clearTimeout(temporizador.current);
+  }, []);
 
   const copiar = async () => {
+    const intento = ++ultimoIntento.current;
+    clearTimeout(temporizador.current);
     try {
       await navigator.clipboard.writeText(perfil.correo);
-      setCopiado(true);
-      setTimeout(() => setCopiado(false), 1800);
+      if (intento !== ultimoIntento.current) return;
+      setCopia('ok');
+      temporizador.current = setTimeout(() => setCopia(null), 1800);
     } catch {
-      setCopiado(false);
+      if (intento !== ultimoIntento.current) return;
+      setCopia('manual');
+      direccion.current?.focus();
+      // En iOS select() no marca nada en un campo de solo lectura; setSelectionRange sí.
+      direccion.current?.setSelectionRange(0, perfil.correo.length);
     }
   };
 
@@ -24,10 +39,17 @@ export default function Correo() {
   return (
     <div className="correo">
       <div className="correo-campo">
-        <span className="correo-rotulo">Para</span>
-        <span className="correo-para">{perfil.correo}</span>
+        <label className="correo-rotulo" htmlFor="correo-para">Para</label>
+        <input
+          id="correo-para"
+          className="correo-para"
+          ref={direccion}
+          value={perfil.correo}
+          readOnly
+          onBlur={() => setCopia((c) => (c === 'manual' ? null : c))}
+        />
         <button type="button" className="boton boton--chico" onClick={copiar} aria-live="polite">
-          <Copiar /> {copiado ? 'Copiado' : 'Copiar'}
+          <Copiar /> {copia === 'ok' ? 'Copiado' : 'Copiar'}
         </button>
       </div>
       <label className="correo-campo">
@@ -43,7 +65,11 @@ export default function Correo() {
         />
       </label>
       <div className="correo-pie">
-        <p>El botón abre tu programa de correo con el mensaje listo. Aquí no se guarda nada.</p>
+        <p role="status">
+          {copia === 'manual'
+            ? 'Copia la dirección seleccionada con Ctrl+C, ⌘+C o manteniéndola presionada.'
+            : 'El botón abre tu programa de correo con el mensaje listo. Aquí no se guarda nada.'}
+        </p>
         <a className="boton boton--primario" href={href}>
           Escribir el correo
         </a>

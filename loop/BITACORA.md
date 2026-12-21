@@ -35,3 +35,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #12, Refs #9
 - PR: #20
 - Siguiente: PR #10 y #11 a dev. Probar Enter con Gboard en Android cuando haya un teléfono a mano.
+
+## Loop 4 · PEDIDO · 2026-12-21
+- Qué: entra a dev el PR #10: si el navegador niega el portapapeles, «Copiar» selecciona la dirección y el pie explica cómo copiarla; la dirección es un campo de solo lectura con rótulo. El aviso se borra al salir del campo y la selección también funciona en iOS.
+- Por qué: el dueño pidió en #12 (punto 5) que los PR #8 a #11 entren por el loop.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 9/base 9, build ok, secretos, frontera); Playwright: con permiso copia y dice «Copiado»; con writeText rechazado (1440 × 900 y 390 × 844) queda la dirección entera seleccionada y el aviso, que se va al salir del campo y vuelve en un segundo fallo; capturas revisadas; sin errores de página.
+- Rinde: producto
+- Skills: browser-qa (Playwright con portapapeles negado), verification-before-completion
+- Revisión: subagente (sin bloqueos; corregidos: aviso que no se borraba, select() en iOS, texto para pantalla táctil)
+- Issues: Refs #12, Refs #10
+- PR: #21
+- Siguiente: PR #11 a dev. El zoom de iOS en campos de 14px (Para y Asunto) es de antes: para PULIDO.
