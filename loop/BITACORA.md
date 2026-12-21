@@ -79,3 +79,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #15
 - PR: #24
 - Siguiente: #16 (Escape no cierra la ventana enfocada) y #17 (detalles menores).
+
+## Loop 8 · PEDIDO · 2026-12-21
+- Qué: al cerrar con Escape la última ventana, el foco vuelve a su botón del dock (antes caía en la página); Escape ya cerraba la ventana de adelante.
+- Por qué: issue #16 (POR-3 del estudio de UX). Lo de «Escape no cierra» no se reprodujo ni en dev ni en master: cierra salvo cuando borra una búsqueda o la línea de la Terminal, a propósito.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 15/base 15, build ok, secretos, frontera); teclado real en Playwright (1440 × 900 y 390 × 844): Esc, Esc → foco en el botón «Bienvenida» del dock (antes BODY), Enter la reabre y Esc vuelve al dock.
+- Rinde: producto
+- Skills: accessibility-review (foco al cerrar), browser-qa (teclado en Playwright), verification-before-completion
+- Revisión: subagente (sin defectos; respaldo del foco a «Mostrar aplicaciones»)
+- Issues: Refs #16
+- PR: #25
+- Siguiente: defecto previo que vio la revisión: Escape en «Correo nuevo» cierra la ventana y pierde lo escrito (y no respeta la composición IME). Después, #17.

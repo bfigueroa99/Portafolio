@@ -264,16 +264,27 @@ export default function App() {
   const visibles = ventanas.filter((v) => !v.min);
   const activa = visibles.reduce((a, v) => (!a || v.z > a.z ? v : a), null);
 
-  // Esc cierra primero lo desplegado y después la ventana de adelante.
+  // Esc cierra primero lo desplegado y después la ventana de adelante. Si era la última, el foco
+  // vuelve a su botón del dock y no se pierde en la página (#16); si queda otra, la toma esa ventana.
   useEffect(() => {
     const tecla = (e) => {
       if (e.key !== 'Escape') return;
       if (menu) setMenu(null);
-      else if (activa) acciones.cerrar(activa.id);
+      else if (activa) {
+        const ultima = visibles.length === 1;
+        const grupo = grupoDe(activa.app);
+        acciones.cerrar(activa.id);
+        if (ultima) {
+          requestAnimationFrame(() => {
+            const boton = document.querySelector(`.dock [data-grupo="${grupo}"]`) || document.querySelector('.dock .dock-grilla');
+            boton?.focus();
+          });
+        }
+      }
     };
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
-  }, [menu, activa, acciones]);
+  }, [menu, activa, visibles.length, acciones]);
 
   // La tecla Super sola (sin combinarla con otra) abre y cierra Actividades, como en GNOME.
   useEffect(() => {
@@ -504,6 +515,7 @@ export default function App() {
               className={`dock-app ${alFrente ? 'al-frente' : ''}`}
               onClick={() => abrirDesdeDock(id)}
               aria-label={APPS[id].nombre}
+              data-grupo={id}
             >
               <Icono />
               <span className="dock-nombre" aria-hidden="true">
