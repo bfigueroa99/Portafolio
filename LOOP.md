@@ -81,8 +81,8 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
   bitácora, y `cierre` lo comprueba.
 - **Trinquete**: subir la base de pruebas va en el mismo commit que suma las pruebas.
 - **Lo que no corrió falla**: no hay SKIP. Sin `test/`, el paso `pruebas` vale solo mientras la base sea 0.
-- `package-lock.json` va versionado (el dueño, issue #12): `npm install` lo respeta y la build es reproducible. Una
-  build roja recién salida de `dev` es del código o del lock, no de una dependencia que cambió sola.
+- `package-lock.json` va versionado (el dueño, issue #12): las versiones quedan fijas, así que una build roja recién
+  salida de `dev` es del código o del lock. Si `npm install` cambia el lock, ese cambio va en su propio commit.
 
 ## 5. Por modo
 
