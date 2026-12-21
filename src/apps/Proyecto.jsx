@@ -35,8 +35,8 @@ export default function Proyecto({ p }) {
               <Candado /> {p.nota}
             </span>
           )}
-          {!p.codigo && !p.sitio && (
-            <a className="boton" href={`mailto:${perfil.correo}?subject=${encodeURIComponent(`Demo de ${p.nombre}`)}`}>
+          {!p.codigo && p.demo && (
+            <a className="boton" href={`mailto:${perfil.correo}?subject=${encodeURIComponent(`Demo de ${p.nombre}`)}`} data-autofoco>
               Pedir una demo
             </a>
           )}

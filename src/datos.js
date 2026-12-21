@@ -84,6 +84,7 @@ export const categorias = [
 
 // `vista` elige el dibujo de la miniatura (Vistas.jsx). `codigo` vacío quiere decir que el
 // repo es privado o que el trabajo es de un cliente: la ficha lo dice en vez de enlazar a un 404.
+// `demo: true` muestra «Pedir una demo» en la ficha: solo donde Benjamin puede ofrecerla (#17).
 export const proyectos = [
   {
     slug: 'supermcp',
@@ -106,6 +107,7 @@ export const proyectos = [
     hechoCon: ['Python', 'FastMCP', 'MCP 2025-11-25 y 2026-07-28', 'Sandbox Monty', 'uv'],
     codigo: '',
     nota: 'Repositorio privado',
+    demo: true,
   },
   {
     slug: 'skillsf99',
@@ -128,6 +130,7 @@ export const proyectos = [
     hechoCon: ['Python', 'Agent Skills', 'Claude Code', 'Codex'],
     codigo: '',
     nota: 'Repositorio privado',
+    demo: true,
   },
   {
     slug: 'brunell',
