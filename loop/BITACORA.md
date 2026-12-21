@@ -13,3 +13,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #12
 - PR: #18
 - Siguiente: rebasar los PR #8, #9, #10 y #11 a dev (#12, punto 5), uno por iteración con su puerta.
+
+## Loop 2 · PEDIDO · 2026-12-21
+- Qué: entra a dev el PR #8 (rebasado a dev): la caché de GitHub descarta datos inválidos, futuros o ilegibles y no guarda respuestas a medias; «hace cuánto» redondea hacia abajo y dice «fecha desconocida» en vez de NaN.
+- Por qué: el dueño pidió en #12 (punto 5) que los PR #8 a #11 entren por el loop.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 9/base 9, build ok, secretos, frontera declarada); la prueba de JSON ilegible se vio fallar antes del arreglo; Playwright en 390 × 844 y 1440 × 900 sin errores de consola, con el aviso de GitHub cargado.
+- Rinde: producto
+- Skills: test-driven-development (la prueba nueva), browser-qa (humo en Playwright), verification-before-completion
+- Revisión: subagente (sin defectos; un detalle corregido: leerCacheGithub lanzaba con JSON inválido)
+- Issues: Refs #12, Refs #8
+- PR: #19
+- Siguiente: PR #9, #10 y #11 a dev, uno por iteración.
