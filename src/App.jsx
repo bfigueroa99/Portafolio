@@ -434,7 +434,12 @@ export default function App() {
           className={`barra-boton barra-reloj ${menu === 'calendario' ? 'abierta' : ''}`}
           onClick={() => alternar('calendario')}
           aria-expanded={menu === 'calendario'}
-          aria-label={`${fechaSantiago(ahora)}, ${horaSantiago(ahora)} en Santiago. Calendario y avisos`}
+          aria-label={
+            // Empieza con lo que se ve (WCAG 2.5.3): en el teléfono la fecha va oculta y se ve solo la hora.
+            movil
+              ? `${horaSantiago(ahora)}, ${fechaSantiago(ahora)}, Santiago. Calendario y avisos`
+              : `${fechaSantiago(ahora)} ${horaSantiago(ahora)}, Santiago. Calendario y avisos`
+          }
         >
           <span className="barra-fecha">{fechaSantiago(ahora)}</span>
           <time dateTime={ahora.toISOString()}>{horaSantiago(ahora)}</time>

@@ -1536,7 +1536,7 @@ kbd {
   position: relative;
   display: flex;
   gap: 12px;
-  padding: 12px 40px 12px 12px;
+  padding: 12px 44px 12px 12px;
   border-radius: 14px;
   color: var(--shell-tinta);
   background: var(--shell-fondo);
@@ -1595,12 +1595,13 @@ kbd {
   color: rgba(255, 255, 255, 0.6);
 }
 
+/* 32 px: con 22 en el teléfono era fácil cerrar el aviso equivocado (WCAG 2.5.8, #17). */
 .aviso-cerrar {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 22px;
-  height: 22px;
+  top: 6px;
+  right: 6px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
   border-radius: 50%;
