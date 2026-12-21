@@ -313,6 +313,7 @@ export default function Terminal({ ctx }) {
   const [entrada, setEntrada] = useState('');
   const historial = useRef([]);
   const posicion = useRef(0);
+  const borrador = useRef('');
   const fin = useRef(null);
   const campo = useRef(null);
 
@@ -325,6 +326,7 @@ export default function Terminal({ ctx }) {
     setEntrada('');
     if (texto.trim()) historial.current.push(texto);
     posicion.current = historial.current.length;
+    borrador.current = '';
     const angosta = (campo.current?.closest('.terminal')?.clientWidth || 800) < 560;
     const salida = ejecutar(texto, { ...ctx, historial: historial.current, angosta });
     if (salida === 'limpiar') {
@@ -353,6 +355,10 @@ export default function Terminal({ ctx }) {
   };
 
   const tecla = (e) => {
+    if (e.nativeEvent.isComposing) {
+      e.stopPropagation();
+      return;
+    }
     if (e.key === 'Enter') {
       e.preventDefault();
       enviar();
@@ -362,6 +368,7 @@ export default function Terminal({ ctx }) {
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       if (posicion.current > 0) {
+        if (posicion.current === historial.current.length) borrador.current = entrada;
         posicion.current -= 1;
         setEntrada(historial.current[posicion.current]);
       }
@@ -369,16 +376,20 @@ export default function Terminal({ ctx }) {
       e.preventDefault();
       if (posicion.current < historial.current.length) {
         posicion.current += 1;
-        setEntrada(historial.current[posicion.current] || '');
+        setEntrada(historial.current[posicion.current] ?? borrador.current);
       }
     } else if (e.key.toLowerCase() === 'l' && e.ctrlKey) {
       e.preventDefault();
       setLineas([]);
     } else if (e.key.toLowerCase() === 'c' && e.ctrlKey && window.getSelection()?.isCollapsed !== false) {
-      // Ctrl+C sin texto seleccionado corta la línea, como en bash; con selección, copia.
+      // Window.getSelection() no incluye lo seleccionado dentro de un input.
+      const { selectionStart, selectionEnd } = e.currentTarget;
+      if (selectionStart !== selectionEnd) return;
       e.preventDefault();
       setLineas((l) => [...l, { entrada: `${entrada}^C` }]);
       setEntrada('');
+      borrador.current = '';
+      posicion.current = historial.current.length;
     } else if (e.key === 'Escape' && entrada) {
       // Esc cierra la ventana activa; aquí solo si la línea está vacía, para no perder lo escrito.
       e.stopPropagation();
