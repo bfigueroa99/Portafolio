@@ -68,3 +68,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #14
 - PR: #23
 - Siguiente: #15 (arranque de consola de 3 a 5 s) y #16 (Escape no cierra la ventana enfocada).
+
+## Loop 7 · PEDIDO · 2026-12-21
+- Qué: el arranque de consola se ve solo en la primera visita (localStorage `arranque-visto`); quien vuelve entra directo y `reboot` lo sigue mostrando. El aviso para saltarlo pasa a 14 px, claro y con borde.
+- Por qué: issue #15 (POR-2 del estudio de UX): cada sesión nueva esperaba unos 2 s sin ver nada útil.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 15/base 15, build ok, secretos, frontera declarada); las pruebas de src/arranque.js fallaron sin el módulo; Playwright 1440 × 900: antes 2,1 s y 1,9 s hasta la primera ventana; después 2,1 s la primera visita y 223 ms quien vuelve; `reboot` lo muestra; captura 390 revisada.
+- Rinde: producto
+- Skills: test-driven-development (arranque.test.js), browser-qa (tiempos en Playwright), verification-before-completion
+- Revisión: subagente (sin defectos; un comentario corregido)
+- Issues: Refs #15
+- PR: #24
+- Siguiente: #16 (Escape no cierra la ventana enfocada) y #17 (detalles menores).

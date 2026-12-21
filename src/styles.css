@@ -2323,12 +2323,16 @@ button.pastilla.activa:hover {
   animation: titila 1s steps(2) infinite;
 }
 
+/* Que se vea: quien llega por un enlace tiene que saber que puede saltarlo (#15). */
 .arranque-saltar {
   position: absolute;
   right: 16px;
   bottom: 14px;
-  font-size: 12px;
-  color: #6b6b70;
+  padding: 6px 12px;
+  border: 1px solid #55555c;
+  border-radius: 999px;
+  font-size: 14px;
+  color: #e6e6e9;
 }
 
 /* ------------------------------------------------------------------ teléfono */
