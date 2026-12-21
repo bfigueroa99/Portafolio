@@ -355,7 +355,8 @@ export default function Terminal({ ctx }) {
   };
 
   const tecla = (e) => {
-    if (e.nativeEvent.isComposing) {
+    // Safari cierra la composición antes del keydown: ese Enter llega con keyCode 229.
+    if (e.nativeEvent.isComposing || e.keyCode === 229) {
       e.stopPropagation();
       return;
     }
@@ -394,6 +395,8 @@ export default function Terminal({ ctx }) {
       // Esc cierra la ventana activa; aquí solo si la línea está vacía, para no perder lo escrito.
       e.stopPropagation();
       setEntrada('');
+      borrador.current = '';
+      posicion.current = historial.current.length;
     }
   };
 
