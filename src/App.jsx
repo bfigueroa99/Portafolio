@@ -3,6 +3,7 @@ import Escena from './Escena.jsx';
 import Ventana, { ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK } from './Ventana.jsx';
 import { Actividades, AjustesRapidos, Arranque, Aviso, Calendario } from './Sistema.jsx';
 import { enlaces, perfil, proyectos as curados, reposConFicha } from './datos.js';
+import { CLAVE_VISITA, verArranque } from './arranque.js';
 import { CLAVE_GITHUB, datosGithub, leerCacheGithub } from './github.js';
 import { faseSolar, fechaSantiago, FRASE_FASE, haceCuanto, horaSantiago, NOMBRE_FASE, useReloj } from './hora.js';
 import {
@@ -147,7 +148,7 @@ export default function App() {
 
   const [encendida, setEncendida] = useState(() => {
     try {
-      return sinMovimiento() || sessionStorage.getItem('encendida') === '1';
+      return !verArranque({ sinMovimiento: sinMovimiento(), sesion: sessionStorage, local: localStorage });
     } catch {
       return true;
     }
@@ -314,6 +315,7 @@ export default function App() {
     setEncendida(true);
     try {
       sessionStorage.setItem('encendida', '1');
+      localStorage.setItem(CLAVE_VISITA, '1');
     } catch {
       // Sin sessionStorage el arranque se ve de nuevo la próxima vez; no es grave.
     }
