@@ -317,7 +317,7 @@ export default function App() {
       sessionStorage.setItem('encendida', '1');
       localStorage.setItem(CLAVE_VISITA, '1');
     } catch {
-      // Sin sessionStorage el arranque se ve de nuevo la próxima vez; no es grave.
+      // Sin almacenamiento el arranque se puede ver de nuevo la próxima vez; no es grave.
     }
   }, []);
 
