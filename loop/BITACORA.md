@@ -134,3 +134,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #29
 - Siguiente: si el dueño quiere más destacados, que lo pida en un issue (GraphBranch, Poliglota y r6-replay-lab son públicos y tienen descripción).
+
+## Loop 13 · ACCESIBILIDAD · 2026-12-22
+- Qué: Esc ya no tira un «Correo nuevo» a medio escribir (la ventana se queda y el pie dice cómo descartarlo, en un `status` que se anuncia en cada Esc), y un Esc durante una composición (IME) no cierra ventanas ni borra la búsqueda de Proyectos.
+- Por qué: defecto que vio la revisión del loop 8 (#25): Esc en «Correo nuevo» cerraba la ventana y se perdía lo escrito, sin respetar la composición.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 22/base 22, build ok, secretos, frontera declarada); `test/teclas.test.js` falló sin `src/teclas.js` (ERR_MODULE_NOT_FOUND) y sin `queHaceEsc`; teclado real en Playwright en 1440 × 900 y 390 × 844: antes, con texto, Esc cerraba y el texto se perdía; después sigue abierta con foco en el campo, tras un clic en el pie y al volver desde el dock (foco en la ventana); con Actividades abierta, Esc cierra el menú y el correo sigue; Esc con IME no cierra; vacío, Esc cierra; captura 390 revisada.
+- Rinde: producto
+- Skills: test-driven-development (teclas.test.js), accessibility-review (Esc, foco y status), browser-qa (teclado en Playwright), verification-before-completion
+- Revisión: subagente (corregido: con el foco en la ventana y no en el formulario, Esc seguía cerrando; la decisión pasó a App con data-borrador)
+- Issues: sin pedidos (defecto anotado en el loop 8)
+- PR: #30
+- Siguiente: ninguna prueba de punta a punta corre en la puerta; los casos de teclado se verifican a mano con Playwright.
