@@ -228,3 +228,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (corregido: faltaba la búsqueda de Archivos, y la línea de la Terminal saltaba de 16 a 12 px al dar Enter)
 - Issues: sin pedidos
 - PR: #39
+
+## Loop 22 · CONTENIDO · 2026-12-22
+- Qué: el texto alternativo de la imagen para compartir (`og:image:alt` en `index.html`) nombra lo que se ve: la bienvenida, la Terminal con fastfetch y las carpetas de los proyectos, al arrebol.
+- Por qué: decía «la ventana de bienvenida y sus proyectos … al atardecer»; `public/og.png` muestra además la Terminal, y el sitio llama «Arrebol» a esa fase (`src/hora.js`).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 48/base 48, build ok, secretos, frontera); `public/og.png` mirada contra el texto nuevo; `dist/index.html` lleva el texto nuevo.
+- Rinde: producto (lo que lee un lector de pantalla en la tarjeta del enlace compartido)
+- Skills: verification-before-completion
+- Revisión: propia (una línea de texto, contra la imagen)
+- Issues: sin pedidos
+- PR: #40
+- Siguiente: la API de GitHub de la cuenta no se pudo consultar desde la sesión (proxy), así que la lista de repos públicos no se comparó con `reposConFicha`.
