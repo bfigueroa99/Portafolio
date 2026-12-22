@@ -250,3 +250,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #41
 - Siguiente: la miniatura de supermcp dice «617 skills» y la ficha de skillsf99 «600+»; el README de skillsf99 cuenta 655 en `skills/`.
+
+## Loop 24 · RENDIMIENTO · 2026-12-22
+- Qué: de día, los 20 titileos que no se ven (19 estrellas y la baliza de la antena, con opacidad 0 en la paleta) se pausan, como cuando una ventana tapa la escena; al amanecer, al arrebol y de noche siguen igual. `titileosApagados` en `src/escena.js`, con 3 pruebas.
+- Por qué: con el escritorio quieto de día corrían 25 animaciones, 20 de ellas invisibles, y costaban unos 100 a 140 ms del hilo principal cada 5 s.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 51/base 51, build ok, secretos, frontera declarada); las 3 pruebas fallaron sin `titileosApagados`; Playwright 1440 × 900 de día, 5 s quieto, alternando builds 3 veces: `dev` 103/136/142 ms, 57 a 61 recálculos de estilo y 25 animaciones corriendo; esta 18/22/13 ms, 1 a 2 recálculos y 5 (las nubes); de noche (`escena noche`), las 25 corren en las dos; `dist/assets` de 270.610 a 270.821 bytes.
+- Rinde: producto (menos trabajo con la página quieta, sobre todo en el teléfono)
+- Skills: test-driven-development (escena.test.js), browser-qa (métricas de Chrome en Playwright), verification-before-completion
+- Revisión: subagente (sin defectos; anotó que, al pasar a día, el titileo queda quieto durante el fundido de 1,8 s, sin salto de opacidad)
+- Issues: sin pedidos
+- PR: #42
+- Siguiente: las pruebas no cubren los atributos del JSX ni la regla CSS; un paso de humo en navegador (#34) lo cubriría.
