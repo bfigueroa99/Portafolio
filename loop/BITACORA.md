@@ -112,3 +112,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #17
 - PR: #27
 - Siguiente: #17 POR-6 (tarjetas compactas en el teléfono); que el dueño diga si Brunell.io y Media Master ofrecen demo; Escape en «Correo nuevo» pierde lo escrito.
+
+## Loop 11 · PEDIDO · 2026-12-22
+- Qué: en el teléfono, la carpeta de Proyectos usa tarjetas compactas (miniatura a la izquierda, nombre y línea en dos renglones) y la fila de categorías muestra barra fina y se desvanece en el borde derecho.
+- Por qué: issue #17, POR-6 del estudio de UX: ver los cinco destacados pedía mucho desplazamiento y las categorías se cortaban sin aviso.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 15/base 15, build ok, secretos, frontera); Playwright: en 390 × 844 la grilla pasó de 1512 px de alto con 532 visibles a 534/534 (tarjetas de 299 a 86 px); 620 y 759 px en una columna sin desplazar; 1440 × 900 igual que antes; con github.com elegida, la categoría queda a 32 px del borde (fuera del desvanecido); un nombre de repo sin guiones simulado se parte dentro de la tarjeta; capturas revisadas; sin errores.
+- Rinde: producto
+- Skills: browser-qa (medidas y capturas en Playwright, con la API de GitHub simulada), verification-before-completion
+- Revisión: subagente (corregido: el desvanecido tapaba la categoría elegida, un nombre sin guiones se salía de la tarjeta, dos columnas dejaban 120 px de texto y la línea de la barra se cortaba)
+- Issues: Refs #17
+- PR: #28
+- Siguiente: que el dueño diga si Brunell.io y Media Master ofrecen demo (#17); Escape en «Correo nuevo» pierde lo escrito.

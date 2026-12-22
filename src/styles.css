@@ -2512,12 +2512,33 @@ button.pastilla.activa:hover {
     grid-template-rows: auto 1fr;
   }
 
+  /* Las categorías se desplazan de lado: la barra fina deja ver que hay más (#17, POR-6). */
   .finder-lado {
     flex-direction: row;
     overflow-x: auto;
-    padding: 8px 10px;
-    box-shadow: inset 0 -1px var(--linea);
-    scrollbar-width: none;
+    padding: 8px 10px 6px;
+    scrollbar-width: thin;
+    /* La categoría que recibe el foco o el clic queda fuera del desvanecido. */
+    scroll-padding-inline: 0 32px;
+    /* En táctil la barra no se ve hasta tocarla: el borde derecho se desvanece y avisa que sigue. */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+
+  /* Al final del desplazamiento, la última categoría queda fuera del desvanecido. */
+  .finder-lado::after {
+    content: '';
+    flex: none;
+    width: 20px;
+  }
+
+  /* El fondo y la línea de la barra van en el contenedor: así el desvanecido no los corta. */
+  .finder {
+    background: var(--vent-lado);
+  }
+
+  .finder-contenido {
+    box-shadow: inset 0 1px var(--linea);
   }
 
   .finder-rotulo {
@@ -2529,9 +2550,33 @@ button.pastilla.activa:hover {
     gap: 8px;
   }
 
+  /* Con la miniatura a la izquierda, una sola columna deja lugar al texto. */
   .finder-grilla {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     padding: 10px;
+  }
+
+  /* En el teléfono, tarjetas compactas: la miniatura a la izquierda y el texto en dos líneas,
+     para ver los cinco destacados casi sin desplazarse (#17, POR-6). */
+  .tarjeta {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: start;
+    padding: 8px;
+  }
+
+  .tarjeta-vista {
+    grid-row: 1 / 3;
+    margin-bottom: 0;
+  }
+
+  .tarjeta-nombre {
+    min-width: 0;
+    padding-top: 2px;
+    overflow-wrap: anywhere;
   }
 
   .ficha {
@@ -2601,12 +2646,6 @@ button.pastilla.activa:hover {
 
   .terminal {
     font-size: 12px;
-  }
-}
-
-@media (max-width: 400px) {
-  .finder-grilla {
-    grid-template-columns: 1fr;
   }
 }
 
