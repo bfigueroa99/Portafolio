@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { diaSantiago, faseSolar, fechaLargaSantiago, fechaSantiago, horaSantiago } from '../src/hora.js';
+
+// La máquina que corre las pruebas está en otra zona (ni UTC ni Santiago): así un error que
+// use la hora local del visitante en vez de la de Santiago o la UTC no pasa. Va antes de
+// importar hora.js, porque sus formateadores se crean al importarlo.
+process.env.TZ = 'Asia/Tokyo';
+const { diaSantiago, faseSolar, fechaLargaSantiago, fechaSantiago, horaSantiago } = await import('../src/hora.js');
 
 const en = (iso) => new Date(iso);
 
@@ -32,11 +37,25 @@ test('en el solsticio de diciembre la luz cambia a las horas del modelo', () => 
   for (const [iso, fase] of [
     ['2026-12-21T08:50:00Z', 'noche'], // 05:50 en Santiago
     ['2026-12-21T09:00:00Z', 'amanecer'], // 06:00
+    ['2026-12-21T10:00:00Z', 'amanecer'], // 07:00: el amanecer dura un rato después de salir el sol
     ['2026-12-21T10:30:00Z', 'dia'], // 07:30
     ['2026-12-21T22:50:00Z', 'dia'], // 19:50
     ['2026-12-21T23:30:00Z', 'atardecer'], // 20:30
+    ['2026-12-22T00:20:00Z', 'atardecer'], // 21:20
     ['2026-12-22T00:10:00Z', 'atardecer'], // 21:10: el arrebol sigue un rato después de la puesta
     ['2026-12-22T00:40:00Z', 'noche'], // 21:40
+  ]) {
+    assert.equal(faseSolar(en(iso)).fase, fase, iso);
+  }
+});
+
+test('cerca del equinoccio de marzo el día dura unas 12 horas', () => {
+  // Lejos de los solsticios el coseno de la estación cambia rápido: un desfase en la fecha se nota.
+  for (const [iso, fase] of [
+    ['2026-03-20T10:00:00Z', 'noche'], // 07:00 en Santiago (todavía con horario de verano)
+    ['2026-03-20T10:30:00Z', 'amanecer'], // 07:30
+    ['2026-03-20T23:15:00Z', 'atardecer'], // 20:15
+    ['2026-03-20T23:30:00Z', 'noche'], // 20:30
   ]) {
     assert.equal(faseSolar(en(iso)).fase, fase, iso);
   }
