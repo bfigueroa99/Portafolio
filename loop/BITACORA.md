@@ -338,3 +338,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #49
 - Siguiente: `ls <cualquier cosa>` que no sea `github` lista los proyectos propios, cuando bash daría «No existe el archivo o el directorio»; las pruebas no lo fijan.
+
+## Loop 32 · PULIDO · 2026-12-22
+- Qué: en el teléfono, el pie de la Bienvenida ya no se parte a medias: «Santiago · 10:32» va en una línea y, si no cabe al lado, «escribe help en la Terminal ›» baja entera debajo; con zoom o texto grande se parte entre palabras sin dejar «·» ni «›» sueltos. Desde 412 px y en el escritorio no cambia.
+- Por qué: hasta 390 px cada mitad iba en dos líneas («Santiago ·» / «10:32», y la flecha sola), visto en la captura de iPhone 13.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 30, check ok, pruebas 67/base 67, build ok, secretos, frontera); Playwright, medidas por mitad en 195, 240, 280, 320, 360, 375, 390, 412 y 430 px táctiles y 390, 600 y 1440 px con ratón, más texto a 23 px en 390 y 1280: desde 280 px la segunda mitad cabe en una línea; a 240 px va en dos, sin desborde de la ventana; con texto grande, sin desborde; a 195 px solo queda el desborde de 11 px del título, que ya estaba. Capturas antes y después en iPhone 13 y 240 px revisadas.
+- Rinde: producto
+- Skills: browser-qa, verification-before-completion
+- Revisión: subagente (corregido: con `white-space: nowrap` la segunda mitad se cortaba en el borde bajo 277 px y con texto al 200 %, incluso en el escritorio; ahora van espacios duros solo donde el texto no se separa)
+- Issues: sin pedidos
+- PR: #51
+- Siguiente: la vista previa de Vercel falla por el límite diario de despliegues de la cuenta gratuita; no es del código.
