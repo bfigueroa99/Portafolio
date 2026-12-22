@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Escena from './Escena.jsx';
 import Ventana, { ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK } from './Ventana.jsx';
 import { Actividades, AjustesRapidos, Arranque, Aviso, Calendario } from './Sistema.jsx';
-import { enlaces, perfil, proyectos as curados, reposConFicha } from './datos.js';
+import { enlaces, perfil, proyectos as curados } from './datos.js';
 import { enComposicion, queHaceEsc } from './teclas.js';
 import { CLAVE_VISITA, verArranque } from './arranque.js';
 import { escenaCubierta } from './escena.js';
-import { CLAVE_GITHUB, datosGithub, leerCacheGithub } from './github.js';
+import { CLAVE_GITHUB, datosGithub, leerCacheGithub, reposPublicos, resumirEvento } from './github.js';
 import { faseSolar, fechaSantiago, FRASE_FASE, haceCuanto, horaSantiago, NOMBRE_FASE, useReloj } from './hora.js';
 import {
   Bateria,
@@ -99,46 +99,6 @@ function useGithub() {
   return estado;
 }
 
-function resumirEvento(eventos) {
-  for (const ev of eventos) {
-    if (typeof ev?.repo?.name !== 'string' || typeof ev.created_at !== 'string') continue;
-    const repo = ev.repo.name.split('/')[1];
-    if (!repo) continue;
-    const texto = {
-      PushEvent: `Benjamin hizo push a ${repo}.`,
-      CreateEvent: ev.payload?.ref_type === 'repository' ? `Benjamin creó ${repo}.` : `Benjamin abrió una rama en ${repo}.`,
-      PullRequestEvent: `Benjamin ${ev.payload?.action === 'closed' ? 'cerró' : 'abrió'} un pull request en ${repo}.`,
-      WatchEvent: `Benjamin marcó con estrella ${repo}.`,
-      ReleaseEvent: `Benjamin publicó una versión de ${repo}.`,
-      IssuesEvent: `Benjamin movió un issue en ${repo}.`,
-    }[ev.type];
-    if (texto) return { texto, cuando: ev.created_at };
-  }
-  return null;
-}
-
-function aProyecto(repo) {
-  return {
-    slug: `gh-${repo.name.toLowerCase()}`,
-    nombre: repo.name,
-    categoria: 'github',
-    etiqueta: 'GitHub',
-    anio: (repo.created_at || '').slice(0, 4),
-    repo: true,
-    lenguaje: repo.language,
-    estrellas: repo.stargazers_count,
-    linea: repo.description || 'Sin descripción todavía.',
-    descripcion: [
-      repo.description || 'Este repo todavía no tiene descripción en GitHub.',
-      `Último cambio: ${haceCuanto(repo.pushed_at)}.`,
-    ],
-    hechoCon: repo.language ? [repo.language] : [],
-    cifras: [],
-    codigo: repo.html_url,
-    sitio: repo.homepage || '',
-  };
-}
-
 // ---------------------------------------------------------------------------------------
 export default function App() {
   const ahora = useReloj();
@@ -165,8 +125,7 @@ export default function App() {
   const github = useGithub();
 
   const todos = useMemo(() => {
-    const repos = github.repos.filter((r) => !r.fork && !reposConFicha.has(r.name.toLowerCase())).map(aProyecto);
-    return [...curados, ...repos];
+    return [...curados, ...reposPublicos(github.repos)];
   }, [github.repos]);
 
   useEffect(() => {
