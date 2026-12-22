@@ -6,3 +6,18 @@ guarda de `loop/loop.py`, y su línea lo dice.
 L-1 · visto 1 · el loop nació sin dueño a la vista (lo creó la rotación de turnos-loops) → la directiva, lo
 intocable y la puerta son provisionales hasta que el dueño responda el issue `loop:necesita-humano` de su
 creación · creación del loop, 2026-12-12 · resuelta: el dueño las confirmó en #12 (loop 1)
+
+L-2 · visto 2 · en el teléfono, una fila que se desplaza de lado (`overflow-x: auto`) dejaba el último
+elemento cortado sin señal → en pantallas angostas, que la fila quepa (los elementos reparten el ancho) o que avise
+que sigue (desvanecido en el borde); se mide en Playwright `scrollWidth` contra `clientWidth` · categorías de
+Proyectos (loop 11, #28) y notas (loop 15, #32) · por promover: la guarda necesita un navegador en la puerta, que
+decide el dueño (#34)
+
+L-3 · visto 2 · una prueba nueva pasaba igual con el error que decía atrapar → antes de dejar una prueba, romper a
+propósito lo que prueba (una mutación por regla) y verla fallar; las de formato usan datos inventados, no los de
+`src/datos.js` · pruebas de Esc sin el caso del foco en la ventana (loop 13, #30) y la aserción de líneas en
+blanco de `cat` (loop 14, #31) · por promover: la guarda que la cubre es el mismo recorrido en navegador (#34);
+mientras tanto, LOOP.md §5 PRUEBAS ya pide verla fallar
+
+L-4 · visto 1 · `npm run build` quedó verde con un nombre usado y sin importar (`fechaSantiago` en la Terminal) →
+después de mover código entre archivos, cargar la página y mirar la consola · loop 14, #31
