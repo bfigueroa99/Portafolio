@@ -1955,7 +1955,7 @@ button.pastilla.activa:hover {
 
 /* En Actividades las ventanas se vuelven miniaturas: las de verdad se esconden. */
 .compu[data-menu='actividades'] .ventanas,
-.compu[data-menu='actividades'] .escritorio-iconos {
+.compu[data-menu='actividades'] .escritorio-nav {
   visibility: hidden;
 }
 

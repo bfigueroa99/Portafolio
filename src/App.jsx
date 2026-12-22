@@ -436,7 +436,7 @@ export default function App() {
       {!movil && (
         // Un landmark propio, como el dock: así el lector de pantalla los encuentra y no quedan
         // fuera de toda región (axe, `region`). El nav no lleva estilo: la lista se ubica igual.
-        <nav aria-label="Proyectos en el escritorio">
+        <nav className="escritorio-nav" aria-label="Proyectos en el escritorio">
           <ul className="escritorio-iconos">
             {curados.map((p) => (
               <li key={p.slug}>
