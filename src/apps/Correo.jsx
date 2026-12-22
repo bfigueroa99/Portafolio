@@ -73,6 +73,9 @@ export default function Correo() {
           className="correo-para"
           ref={direccion}
           value={perfil.correo}
+          // Ancho natural de la dirección entera (más un poco por la @ y el peso): si no cabe al lado de
+          // Copiar, la fila se parte y el botón baja, en vez de cortar la dirección (styles.css).
+          size={perfil.correo.length + 2}
           readOnly
           onBlur={() => setCopia((c) => (c === 'manual' ? null : c))}
         />
