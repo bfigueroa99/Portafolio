@@ -327,3 +327,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #48
 - Siguiente: comparar los repos públicos con `reposConFicha` desde una sesión que alcance api.github.com/users/bfigueroa99/repos.
+
+## Loop 31 · PRUEBAS · 2026-12-22
+- Qué: `test/terminal-ordenes.test.js` suma 8 pruebas de órdenes de la Terminal que no tenían prueba: `ls` sin `-l` (propios, github, vacío, sus alias y la clase de carpeta), `experiencia`, `date` con la hora de Santiago (reloj fijado con `mock.timers`), los gestores de paquetes de otras distros, los editores y el saludo.
+- Por qué: eran las líneas sin cubrir de `src/terminal.js` (95,5 % de líneas, 85,9 % de ramas).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 30, check ok, pruebas 67/base 67, build ok, secretos, frontera declarada); pasan en Asia/Tokyo y Pacific/Honolulu; 16 mutaciones de `terminal.js` atrapadas; `pad` → `padEnd` sobrevive porque con los datos de hoy (períodos de hasta 10 caracteres) dan lo mismo, y un período de 12 caracteres ya no rompe la prueba.
+- Rinde: evidencia
+- Skills: test-driven-development (mutaciones: el código ya existía), verification-before-completion
+- Revisión: subagente (corregido: la prueba de experiencia no calculaba la columna como el código; sumados `fecha`, la segunda línea de apt, `t-dir` y un alias en mayúsculas)
+- Issues: sin pedidos
+- PR: #49
+- Siguiente: `ls <cualquier cosa>` que no sea `github` lista los proyectos propios, cuando bash daría «No existe el archivo o el directorio»; las pruebas no lo fijan.
