@@ -176,3 +176,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #33
 - Siguiente: Vercel no hace vistas previas hasta que pase su límite diario del plan gratuito (desde #31); `ventanaPlena` (avisos) y `escenaCubierta` usan criterios parecidos que podrían unificarse.
+
+## Loop 17 · META · 2026-12-22
+- Qué: `loop/LECCIONES.md` suma L-2 (filas cortadas sin aviso en el teléfono, vista 2), L-3 (pruebas que no atrapan su error, vista 2) y L-4 (la build no avisa de un nombre sin importar, vista 1); la pregunta de cómo promoverlas va al dueño en #34.
+- Por qué: META era el modo con más deuda (22) y dos lecciones de esta tanda se vieron dos veces; su guarda natural (un recorrido en navegador en la puerta) cambia el entorno de la puerta, que decide el dueño.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 42/base 42, build ok, secretos, frontera); la puerta no se tocó; las citas de cada lección comprobadas contra #28, #30, #31 y #32.
+- Rinde: loop
+- Skills: verification-before-completion
+- Revisión: propia (solo texto; cada cita comprobada)
+- Issues: Refs #34
+- PR: #35
+- Siguiente: según lo que responda el dueño en #34, un paso de humo en navegador en la puerta.
