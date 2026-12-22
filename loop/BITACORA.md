@@ -261,3 +261,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #42
 - Siguiente: las pruebas no cubren los atributos del JSX ni la regla CSS; un paso de humo en navegador (#34) lo cubriría.
+
+## Loop 25 · PRUEBAS · 2026-12-22
+- Qué: `test/hora-fases.test.js` suma 8 pruebas de `src/hora.js` (la luz de la escena y el reloj de la barra), que no tenían ninguna: el orden de las fases en verano e invierno, las horas de cambio en el solsticio de diciembre y cerca del equinoccio, el mediodía solar, la diferencia de luz entre diciembre y junio, la hora con el horario de verano e invierno de Chile y el cambio de día a la medianoche de Santiago. Corren con la máquina en Asia/Tokyo.
+- Por qué: `faseSolar`, `horaSantiago`, `fechaSantiago`, `diaSantiago` y `fechaLargaSantiago` eran la lógica pura sin prueba que quedaba (cobertura de `hora.js`: 62,8 % de líneas, 12,5 % de funciones).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 59/base 59, build ok, secretos, frontera declarada); 13 mutaciones de `hora.js` (mediodía, estaciones, coseno desfasado, bordes del amanecer y del arrebol, hora local en vez de UTC, sin `h23`, sin zona en cada formateador, mes desde 1) hacen fallar al menos una prueba; pasan con TZ=UTC y TZ=America/Santiago.
+- Rinde: evidencia
+- Skills: test-driven-development (mutaciones en vez de revertir: el código ya existía), verification-before-completion
+- Revisión: subagente (corregido: cuatro mutaciones pasaban, dos de ellas según el TZ de la máquina)
+- Issues: sin pedidos
+- PR: #43
+- Siguiente: `fechaSantiago` depende del CLDR de es-CL de Node («mié 31 dic»); si una versión nueva de Node lo cambia, la prueba lo dirá.
