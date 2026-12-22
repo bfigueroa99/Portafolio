@@ -123,3 +123,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #17
 - PR: #28
 - Siguiente: que el dueño diga si Brunell.io y Media Master ofrecen demo (#17); Escape en «Correo nuevo» pierde lo escrito.
+
+## Loop 12 · CONTENIDO · 2026-12-22
+- Qué: nada que cambiar; se revisó que lo que dice el sitio siga siendo cierto.
+- Por qué: CONTENIDO era el modo con más deuda (51). Se comparó `src/datos.js`, `src/Vistas.jsx`, `index.html` y el README con sus fuentes: las cifras de supermcp (306 herramientas de 16 servidores, 287.047 → 1.739 bytes, 91 % y 94 %, 617 skills) y de skillsf99 (641 skills, «600+») coinciden con sus README en `dev`; supermcp y skillsf99 siguen privados (API de GitHub); los conteos de `fastfetch` y de las carpetas se calculan en vivo.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 15/base 15, build ok, secretos, frontera); `gh api repos/bfigueroa99/{supermcp,skillsf99}` → private=true; lista de repos públicos leída de api.github.com (28 repos, 2 forks).
+- Rinde: nada (lo verificable está al día; sumar fichas de repos públicos como GraphBranch, Poliglota o r6-replay-lab es decisión del dueño)
+- Skills: verification-before-completion
+- Revisión: propia (sin cambios de código que revisar)
+- Issues: sin pedidos
+- PR: #29
+- Siguiente: si el dueño quiere más destacados, que lo pida en un issue (GraphBranch, Poliglota y r6-replay-lab son públicos y tienen descripción).
