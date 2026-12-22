@@ -145,3 +145,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos (defecto anotado en el loop 8)
 - PR: #30
 - Siguiente: ninguna prueba de punta a punta corre en la puerta; los casos de teclado se verifican a mano con Playwright.
+
+## Loop 14 · PRUEBAS · 2026-12-22
+- Qué: las órdenes de la Terminal (y el completado con Tab) pasan a `src/terminal.js`, sin React, con 13 pruebas en `test/terminal.test.js`; la Terminal responde igual.
+- Por qué: la directiva pide pruebas de la lógica pura, y las órdenes de la terminal no tenían ninguna.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 35/base 35, build ok, secretos, frontera declarada); las pruebas fallaron sin el módulo y fallan con seis mutaciones a propósito (permiso de privados en `ls -l`, apps de `open` en Tab, filtro de líneas en blanco de `cat`, arte y colores de `fastfetch`, `echo`); Playwright en 1440 × 900 y 390 × 844: arranque, `fastfetch`, `ls -l`, `cat`, `escena noche`, orden desconocida y Tab, sin errores en la consola.
+- Rinde: evidencia
+- Skills: test-driven-development (terminal.test.js), browser-qa, verification-before-completion
+- Revisión: subagente (sin defectos de código; corregido: pruebas que no atrapaban su error o dependían de datos.js)
+- Issues: sin pedidos
+- PR: #31
