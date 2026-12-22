@@ -40,8 +40,8 @@ pública en GitHub.
   de verano chileno.
 - **La barra, el dock, Actividades y el arranque**: `src/App.jsx` y `src/Sistema.jsx`; las ventanas, en
   `src/Ventana.jsx`; los íconos, al estilo de Adwaita, en `src/Iconos.jsx`.
-- **Miniaturas de los proyectos**: `src/Vistas.jsx`. Son dibujos en SVG, porque dos de los proyectos son privados y
-  otros dos son trabajo para terceros.
+- **Miniaturas de los proyectos**: `src/Vistas.jsx`. Son dibujos en SVG, porque dos de los proyectos son privados,
+  uno es un trabajo para un cliente (Brunell.io) y otro es mi tesis (Media Master).
 - **Imagen para compartir**: `public/og.png` (1200 × 630).
 
 Sin 3D ni más dependencias que React: corre en cualquier navegador y en el teléfono, y respeta

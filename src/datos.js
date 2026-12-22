@@ -83,7 +83,8 @@ export const categorias = [
 ];
 
 // `vista` elige el dibujo de la miniatura (Vistas.jsx). `codigo` vacío quiere decir que el
-// repo es privado o que el trabajo es de un cliente: la ficha lo dice en vez de enlazar a un 404.
+// código no es público (un repo privado, un trabajo para un cliente o la tesis): la ficha lo dice
+// en su `nota` en vez de enlazar a un 404.
 // `demo: true` muestra «Pedir una demo» en la ficha: solo donde Benjamin puede ofrecerla (#17).
 export const proyectos = [
   {
