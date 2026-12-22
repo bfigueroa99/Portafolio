@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { categorias, perfil } from '../datos.js';
 import Vista from '../Vistas.jsx';
+import { enComposicion } from '../teclas.js';
 import { Adelante, Atras, Candado, CarpetaSimbolica, Estrella, Globo, Inicio, Lupa } from '../Iconos.jsx';
 
 // Archivos, al estilo de Nautilus: lugares a la izquierda, barra de ruta arriba y la grilla.
@@ -92,6 +93,10 @@ export default function Proyectos({ todos, cargandoGithub, abrirProyecto }) {
               aria-label="Buscar en esta carpeta"
               autoFocus
               onKeyDown={(e) => {
+                if (enComposicion(e)) {
+                  e.stopPropagation();
+                  return;
+                }
                 if (e.key === 'Escape') {
                   e.stopPropagation();
                   setBuscando(false);

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { enlaces, perfil } from '../datos.js';
 import { Copiar, Externo } from '../Iconos.jsx';
+import { borradorConTexto, enComposicion } from '../teclas.js';
 
 // No hay backend: el botón arma un mailto con el asunto y el mensaje, y lo abre el
 // programa de correo de quien escribe. Nada se guarda en este sitio.
@@ -8,6 +9,9 @@ export default function Correo() {
   const [asunto, setAsunto] = useState('');
   const [mensaje, setMensaje] = useState('');
   const [copia, setCopia] = useState(null);
+  // Esc cierra la ventana de adelante, pero no un correo a medio escribir: lo escrito se perdería.
+  // Se queda abierta y el pie dice cómo descartarlo.
+  const [retenida, setRetenida] = useState(false);
   const direccion = useRef(null);
   const ultimoIntento = useRef(0);
   const temporizador = useRef(null);
@@ -34,10 +38,18 @@ export default function Correo() {
     }
   };
 
+  const tecla = (e) => {
+    if (e.key !== 'Escape' || enComposicion(e)) return;
+    if (borradorConTexto(asunto, mensaje)) {
+      e.stopPropagation();
+      setRetenida(true);
+    }
+  };
+
   const href = `mailto:${perfil.correo}?subject=${encodeURIComponent(asunto || 'Hola, Benjamin')}&body=${encodeURIComponent(mensaje)}`;
 
   return (
-    <div className="correo">
+    <div className="correo" onKeyDown={tecla}>
       <div className="correo-campo">
         <label className="correo-rotulo" htmlFor="correo-para">Para</label>
         <input
@@ -54,13 +66,24 @@ export default function Correo() {
       </div>
       <label className="correo-campo">
         <span className="correo-rotulo">Asunto</span>
-        <input value={asunto} onChange={(e) => setAsunto(e.target.value)} placeholder="Hola, Benjamin" data-autofoco />
+        <input
+          value={asunto}
+          onChange={(e) => {
+            setAsunto(e.target.value);
+            setRetenida(false);
+          }}
+          placeholder="Hola, Benjamin"
+          data-autofoco
+        />
       </label>
       <label className="correo-mensaje">
         <span className="visualmente-oculto">Mensaje</span>
         <textarea
           value={mensaje}
-          onChange={(e) => setMensaje(e.target.value)}
+          onChange={(e) => {
+            setMensaje(e.target.value);
+            setRetenida(false);
+          }}
           placeholder="Cuéntame qué tienes en mente: un proyecto, una pega, una pregunta…"
         />
       </label>
@@ -68,7 +91,9 @@ export default function Correo() {
         <p role="status">
           {copia === 'manual'
             ? 'Copia la dirección seleccionada con Ctrl+C, ⌘+C o manteniéndola presionada.'
-            : 'El botón abre tu programa de correo con el mensaje listo. Aquí no se guarda nada.'}
+            : retenida
+              ? 'Esc no cierra un correo a medio escribir: para descartarlo, usa Cerrar (×).'
+              : 'El botón abre tu programa de correo con el mensaje listo. Aquí no se guarda nada.'}
         </p>
         <a className="boton boton--primario" href={href}>
           Escribir el correo

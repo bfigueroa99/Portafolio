@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { diaSantiago, fechaLargaSantiago, FASES, FRASE_FASE, horaSantiago, NOMBRE_FASE } from './hora.js';
 import { textoBuscable } from './buscar.js';
+import { enComposicion } from './teclas.js';
 import { Apagar, Bateria, Campana, Carpeta, IconoFase, Lupa, Red } from './Iconos.jsx';
 import Vista from './Vistas.jsx';
 
@@ -284,7 +285,7 @@ export function Actividades({ apps, enlaces, ventanas, iconoDe, todos, abrir, ab
   const tecla = (e) => {
     // Durante una composición, Enter y Escape pertenecen al editor del teclado
     // (Safari la cierra antes del keydown: ese Enter llega con keyCode 229).
-    if (e.nativeEvent.isComposing || e.keyCode === 229) {
+    if (enComposicion(e)) {
       e.stopPropagation();
       return;
     }

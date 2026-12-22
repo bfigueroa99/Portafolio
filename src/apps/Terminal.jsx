@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { enlaces, experiencia, perfil, stack } from '../datos.js';
 import { fechaSantiago, horaSantiago, NOMBRE_FASE } from '../hora.js';
+import { enComposicion } from '../teclas.js';
 
 // Una terminal de Linux con bash. Los mensajes de error copian los de bash, sudo y apt en
 // español, para que quien usa Linux los reconozca.
@@ -356,7 +357,7 @@ export default function Terminal({ ctx }) {
 
   const tecla = (e) => {
     // Safari cierra la composición antes del keydown: ese Enter llega con keyCode 229.
-    if (e.nativeEvent.isComposing || e.keyCode === 229) {
+    if (enComposicion(e)) {
       e.stopPropagation();
       return;
     }
