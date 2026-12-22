@@ -283,3 +283,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #44
 - Siguiente: la lista de repos públicos sigue sin compararse con `reposConFicha` (la API de la cuenta no responde desde la sesión).
+
+## Loop 27 · PULIDO · 2026-12-22
+- Qué: en el teléfono, el Correo muestra entera la dirección de Para; si no cabe al lado de Copiar, la fila se parte y el botón baja a la derecha. En el escritorio no cambia.
+- Por qué: desde que los campos pasaron a 16 px en pantallas táctiles (loop 21), la dirección se cortaba («bfigueroa@miuande…») en iPhone 13 y Pixel 5 (174 px para 185 de texto).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 59/base 59, build ok, secretos, frontera); Playwright: dirección sin cortar en 320, 360, 375, 390, 412 y 430 px táctiles (dos líneas hasta 390, una desde 412) y en 390, 600 y 1440 px con ratón (una línea, como antes); Copiar sigue diciendo «Copiado»; sin desborde de página ni errores; capturas antes y después en iPhone 13 revisadas.
+- Rinde: producto
+- Skills: browser-qa, verification-before-completion
+- Revisión: subagente (corregido: con `size` la fila se partía sin hacer falta en 412 px y en tres líneas en 360 y 375; ahora la base es 12em)
+- Issues: sin pedidos
+- PR: #45
+- Siguiente: el margen en 412 px es justo (196 px para 186); conviene mirarlo en un iPhone de verdad, cuya fuente puede medir distinto. Sin `:has()` (Safari antes de 15.4) queda como antes, con puntos suspensivos.
