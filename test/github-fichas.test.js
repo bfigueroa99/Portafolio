@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { reposConFicha } from '../src/datos.js';
 import { aProyecto, reposPublicos, resumirEvento } from '../src/github.js';
 
 const evento = (type, repo, extra = {}) => ({ type, repo: { name: `bfigueroa99/${repo}` }, created_at: '2026-12-21T10:00:00Z', ...extra });
 
-test('el aviso de GitHub cuenta la actividad más reciente que sabe decir', () => {
+test('el aviso de GitHub cuenta el primer evento que sabe decir (GitHub los manda del más nuevo al más viejo)', () => {
   assert.deepEqual(resumirEvento([evento('PushEvent', 'Portafolio')]), {
     texto: 'Benjamin hizo push a Portafolio.',
     cuando: '2026-12-21T10:00:00Z',
@@ -37,14 +38,23 @@ test('un repo público se vuelve ficha de la carpeta github.com', () => {
     html_url: 'https://github.com/bfigueroa99/GraphBranch',
     homepage: 'https://graph.example',
   });
-  assert.equal(p.slug, 'gh-graphbranch');
-  assert.equal(p.categoria, 'github');
-  assert.equal(p.anio, '2025');
-  assert.equal(p.linea, 'Grafo en vivo de las ramas.');
-  assert.deepEqual(p.hechoCon, ['JavaScript']);
-  assert.equal(p.codigo, 'https://github.com/bfigueroa99/GraphBranch');
-  assert.equal(p.sitio, 'https://graph.example');
-  assert.match(p.descripcion[1], /^Último cambio: .+\.$/);
+  assert.deepEqual(p, {
+    slug: 'gh-graphbranch',
+    nombre: 'GraphBranch',
+    categoria: 'github',
+    etiqueta: 'GitHub',
+    anio: '2025',
+    repo: true,
+    lenguaje: 'JavaScript',
+    estrellas: 3,
+    linea: 'Grafo en vivo de las ramas.',
+    // Empujado recién: haceCuanto dice «ahora» por debajo de un minuto.
+    descripcion: ['Grafo en vivo de las ramas.', 'Último cambio: ahora.'],
+    hechoCon: ['JavaScript'],
+    cifras: [],
+    codigo: 'https://github.com/bfigueroa99/GraphBranch',
+    sitio: 'https://graph.example',
+  });
 });
 
 test('un repo sin descripción, lenguaje ni sitio lo dice en vez de quedar vacío', () => {
@@ -57,11 +67,9 @@ test('un repo sin descripción, lenguaje ni sitio lo dice en vez de quedar vací
 });
 
 test('la carpeta github.com no repite forks ni los repos que ya tienen ficha', () => {
-  const repos = [
-    { name: 'Portafolio', html_url: 'u' },
-    { name: 'bfigueroa99', html_url: 'u' },
-    { name: 'mike', fork: true, html_url: 'u' },
-    { name: 'Poliglota', html_url: 'u' },
-  ];
+  // Los que tienen ficha salen de datos.js, con otra capitalización: la comparación no la mira.
+  const conFicha = [...reposConFicha].map((n) => ({ name: n.toUpperCase(), html_url: 'u' }));
+  const repos = [...conFicha, { name: 'mike', fork: true, html_url: 'u' }, { name: 'Poliglota', html_url: 'u' }];
+  assert.ok(conFicha.length > 0);
   assert.deepEqual(reposPublicos(repos).map((p) => p.nombre), ['Poliglota']);
 });
