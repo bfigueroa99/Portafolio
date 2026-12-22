@@ -218,3 +218,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (sin defectos; corregido: la prueba de `aProyecto` pasaba ignorando `pushed_at` y la de `reposPublicos` daba por hecho datos.js)
 - Issues: sin pedidos
 - PR: #38
+
+## Loop 21 · PULIDO · 2026-12-22
+- Qué: en pantallas táctiles (`pointer: coarse`), los campos donde se escribe pasan a 16 px (Terminal, búsqueda de Archivos, Asunto y Mensaje del Correo, buscador de Actividades), y Safari de iOS ya no acerca la página al tocarlos; el prompt de la Terminal sigue al tamaño del historial. En el escritorio no cambia nada.
+- Por qué: el pendiente del loop 3 («El zoom de iOS en campos de 14px… para PULIDO»); los cinco campos tenían entre 12 y 15 px.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 48/base 48, build ok, secretos, frontera); Playwright con iPhone 13: los cinco campos en 16 px, el prompt y `.terminal` en 12 px y sin desborde de la página ni de la Terminal tras `help`; en 1440 × 900 quedan 13,5 / 14 / 14 / 15 / 14,5 px; sin errores de página; capturas de la Terminal y el Correo revisadas. El zoom en sí no se puede reproducir en Chromium.
+- Rinde: producto
+- Skills: browser-qa, verification-before-completion
+- Revisión: subagente (corregido: faltaba la búsqueda de Archivos, y la línea de la Terminal saltaba de 16 a 12 px al dar Enter)
+- Issues: sin pedidos
+- PR: #39

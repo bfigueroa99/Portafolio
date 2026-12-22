@@ -2676,3 +2676,15 @@ button.pastilla.activa:hover {
     transition-duration: 0.001s !important;
   }
 }
+
+/* En pantallas táctiles, los campos van a 16 px: con menos, Safari de iOS acerca la página al tocarlos y no la
+   vuelve a alejar. En la Terminal sube solo el campo: el prompt sigue al tamaño del historial. */
+@media (pointer: coarse) {
+  .terminal-linea input,
+  .finder-busqueda,
+  .correo-campo input,
+  .correo-mensaje textarea,
+  .actividades-buscar input {
+    font-size: 16px;
+  }
+}
