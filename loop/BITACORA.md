@@ -316,3 +316,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #47
 - Siguiente: queda un hallazgo serio que no es del loop: en Ajustes rápidos, el texto de la pastilla activa (blanco sobre el acento #3584e4) da 3,76:1, y su subtítulo (#cde0f8) 2,8:1; arreglarlo toca el acento azul, que LOOP.md §1 reserva al dueño.
+
+## Loop 30 · CONTENIDO · 2026-12-22
+- Qué: nada que cambiar; se volvió a revisar que lo que dice el sitio siga siendo cierto.
+- Por qué: CONTENIDO volvió a ser el modo con más deuda (9), tres iteraciones después del loop 26, que ya lo había revisado entero. Lo verificable sigue al día: supermcp (306 herramientas de 16 servidores, 617 skills) contra su README; skillsf99 («600+»; su `CATALOGO.md` cuenta 663 en `skills/`).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 30, check ok, pruebas 59/base 59, build ok, secretos, frontera); `grep` de las cifras en `src/datos.js` y `src/Vistas.jsx` contra los README y el CATALOGO en `dev`/`master` de cada repo.
+- Rinde: nada (lo verificable está al día; la lista de repos públicos no se puede leer desde la sesión: el proxy niega la API de la cuenta y la página de GitHub)
+- Skills: verification-before-completion
+- Revisión: propia (sin cambios de código que revisar)
+- Issues: sin pedidos
+- PR: #48
+- Siguiente: comparar los repos públicos con `reposConFicha` desde una sesión que alcance api.github.com/users/bfigueroa99/repos.
