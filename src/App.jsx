@@ -434,18 +434,22 @@ export default function App() {
       </header>
 
       {!movil && (
-        <ul className="escritorio-iconos" aria-label="Proyectos en el escritorio">
-          {curados.map((p) => (
-            <li key={p.slug}>
-              <button type="button" className="icono-escritorio" onClick={() => abrirProyecto(p.slug)}>
-                <span className="icono-escritorio-carpeta">
-                  <Carpeta emblema={p.codigo ? (p.sitio ? 'red' : undefined) : 'candado'} />
-                </span>
-                <span className="icono-escritorio-nombre">{p.nombre}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        // Un landmark propio, como el dock: así el lector de pantalla los encuentra y no quedan
+        // fuera de toda región (axe, `region`). El nav no lleva estilo: la lista se ubica igual.
+        <nav aria-label="Proyectos en el escritorio">
+          <ul className="escritorio-iconos">
+            {curados.map((p) => (
+              <li key={p.slug}>
+                <button type="button" className="icono-escritorio" onClick={() => abrirProyecto(p.slug)}>
+                  <span className="icono-escritorio-carpeta">
+                    <Carpeta emblema={p.codigo ? (p.sitio ? 'red' : undefined) : 'candado'} />
+                  </span>
+                  <span className="icono-escritorio-nombre">{p.nombre}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
 
       <main className="ventanas" aria-label={`La compu de ${perfil.nombrePila}`}>
