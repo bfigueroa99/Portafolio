@@ -5,6 +5,7 @@ import { Actividades, AjustesRapidos, Arranque, Aviso, Calendario } from './Sist
 import { enlaces, perfil, proyectos as curados, reposConFicha } from './datos.js';
 import { enComposicion, queHaceEsc } from './teclas.js';
 import { CLAVE_VISITA, verArranque } from './arranque.js';
+import { escenaCubierta } from './escena.js';
 import { CLAVE_GITHUB, datosGithub, leerCacheGithub } from './github.js';
 import { faseSolar, fechaSantiago, FRASE_FASE, haceCuanto, horaSantiago, NOMBRE_FASE, useReloj } from './hora.js';
 import {
@@ -172,6 +173,12 @@ export default function App() {
     document.documentElement.dataset.tema = tema;
     document.documentElement.dataset.fase = fase;
   }, [tema, fase]);
+
+  // Con la escena tapada por las ventanas, sus animaciones se pausan (styles.css, data-cubierta).
+  const cubierta = escenaCubierta(ventanas, movil, menu);
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-cubierta', cubierta);
+  }, [cubierta]);
 
   useEffect(() => {
     const medir = () => setMovil(esMovil());
