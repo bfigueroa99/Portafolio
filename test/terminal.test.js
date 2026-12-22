@@ -22,6 +22,11 @@ function contexto(extra = {}) {
   return { ctx, pedido };
 }
 
+// Proyectos inventados: las pruebas de formato no dependen de lo que diga datos.js hoy.
+const PRIVADO = { slug: 'secreto', nombre: 'Secreto', etiqueta: 'IA', anio: '2024', linea: 'Uno privado.', descripcion: ['Qué hace.'], hechoCon: [], codigo: '', nota: 'Repositorio privado' };
+const PUBLICO = { slug: 'abierto', nombre: 'Abierto', etiqueta: 'Web', anio: '2023', linea: 'Uno público.', descripcion: ['Qué hace.'], hechoCon: ['React'], codigo: 'https://github.com/x/abierto' };
+const REPO = { slug: 'gh-x', nombre: 'x', repo: true, codigo: 'https://github.com/x/x', anio: '2025' };
+
 const texto = (lineas) =>
   lineas
     .map((l) => (typeof l === 'string' ? l : l.error || l.tenue || (l.partes || []).map(([t]) => t).join('')))
@@ -38,13 +43,12 @@ test('help lista las órdenes y una orden desconocida responde como bash', () =>
 });
 
 test('ls -l (y su alias ll) muestra privados sin permiso de lectura para otros', () => {
-  const { ctx } = contexto();
+  const { ctx } = contexto({ proyectos: [PRIVADO, PUBLICO, REPO] });
   for (const orden of ['ls -l', 'll']) {
     const salida = texto(ejecutar(orden, ctx));
-    assert.match(salida, /^total 20$/m);
-    assert.match(salida, /^drwx------ 2 benjamin benjamin 4096 2026 supermcp$/m);
-    assert.match(salida, /^drwxr-xr-x 2 benjamin benjamin 4096 2026 portafolio$/m);
+    assert.equal(salida, ['total 8', 'drwx------ 2 benjamin benjamin 4096 2024 secreto', 'drwxr-xr-x 2 benjamin benjamin 4096 2023 abierto'].join('\n'));
   }
+  assert.equal(texto(ejecutar('ls -l github', ctx)), 'total 4\ndrwxr-xr-x 2 benjamin benjamin 4096 2025 gh-x');
 });
 
 test('ls github sin respuesta de GitHub lo dice en vez de quedar vacío', () => {
@@ -72,9 +76,14 @@ test('cat muestra la ficha sin abrir nada, con el candado si el código no es p�
   assert.equal(pedido.length, 0);
   assert.equal(texto(salida.slice(0, 1)), '# supermcp');
   assert.ok(texto(salida).includes('🔒 Repositorio privado'));
-  // Nunca dos líneas en blanco seguidas.
-  assert.ok(!salida.some((l, i) => l === '' && salida[i - 1] === ''));
   assert.ok(texto(ejecutar('cat portafolio', ctx)).includes('Código: https://github.com/bfigueroa99/Portafolio'));
+});
+
+test('cat no deja dos líneas en blanco seguidas cuando falta «Hecho con»', () => {
+  const { ctx } = contexto({ proyectos: [PRIVADO] });
+  const salida = ejecutar('cat secreto', ctx);
+  assert.ok(!salida.some((l, i) => l === '' && salida[i - 1] === ''), JSON.stringify(salida));
+  assert.equal(texto(salida.slice(-2)), '\n🔒 Repositorio privado');
 });
 
 test('cd no entra a las carpetas: dice cómo abrirlas', () => {
@@ -108,9 +117,35 @@ test('clear, exit, reboot y history hacen lo que dicen', () => {
 });
 
 test('fastfetch cuenta los destacados y los repos de github.com', () => {
-  const repo = { slug: 'gh-x', nombre: 'x', repo: true, codigo: 'https://github.com/x/x', anio: '2025' };
-  const { ctx } = contexto({ proyectos: [...proyectos, repo] });
-  assert.ok(texto(ejecutar('neofetch', ctx)).includes('Proyectos: 5 destacados, 1 en github.com'));
+  const { ctx } = contexto({ proyectos: [PRIVADO, PUBLICO, REPO] });
+  assert.ok(texto(ejecutar('neofetch', ctx)).includes('Proyectos: 2 destacados, 1 en github.com'));
+  const { ctx: sinRepos } = contexto({ proyectos: [PRIVADO] });
+  assert.ok(texto(ejecutar('fastfetch', sinRepos)).includes('Proyectos: 1 destacados\n'));
+});
+
+test('fastfetch en pantalla ancha dibuja la cordillera al lado y la fila de colores', () => {
+  const { ctx } = contexto({ angosta: false });
+  const salida = ejecutar('fastfetch', ctx);
+  assert.equal(salida.filter((l) => l.colores).length, 1);
+  assert.ok(salida.every((l) => l.partes[0]?.[1] === 't-arte'));
+  // La cordillera tiene dibujo, no solo la columna vacía.
+  assert.equal(salida.filter((l) => l.partes[0][0].trim()).length, 9);
+  const { ctx: angosta } = contexto({ angosta: true });
+  assert.ok(ejecutar('fastfetch', angosta).every((l) => !l.partes.some(([, c]) => c === 't-arte')));
+});
+
+test('las demás órdenes responden como en Linux', () => {
+  const { ctx } = contexto();
+  assert.deepEqual(ejecutar('pwd', ctx), ['/home/benjamin']);
+  assert.deepEqual(ejecutar('echo hola  mundo', ctx), ['hola mundo']);
+  assert.deepEqual(ejecutar('uname', ctx), ['Linux']);
+  assert.match(ejecutar('uname -a', ctx)[0], /^Linux santiago .* GNU\/Linux$/);
+  assert.equal(ejecutar('sudo rm -rf /', ctx)[1].error, 'benjamin no está en el archivo sudoers. Se informará de este incidente.');
+  assert.deepEqual(ejecutar('rm x', ctx), [{ error: 'rm: mejor no. Esta compu no tiene papelera.' }]);
+  assert.deepEqual(ejecutar('man ls', ctx), [{ error: 'No hay ninguna entrada de manual para ls. Prueba help.' }]);
+  assert.equal(ejecutar('whoami', ctx)[0], 'benjamin');
+  assert.ok(texto(ejecutar('contacto', ctx)).includes('correo    '));
+  assert.equal(ejecutar('stack', ctx).length > 0, true);
 });
 
 test('Tab completa órdenes, fases y nombres según lo que va antes', () => {
