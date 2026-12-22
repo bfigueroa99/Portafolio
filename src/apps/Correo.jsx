@@ -10,7 +10,7 @@ export default function Correo() {
   const [mensaje, setMensaje] = useState('');
   const [copia, setCopia] = useState(null);
   // Esc cierra la ventana de adelante, pero no un correo a medio escribir: lo escrito se perdería.
-  // La decisión es de App (marque donde marque el foco): aquí se marca la ventana con
+  // La decisión es de App (esté donde esté el foco): aquí se marca la ventana con
   // data-borrador y, cuando App retiene un Esc, el pie dice cómo descartarlo.
   const [retenida, setRetenida] = useState(false);
   const raiz = useRef(null);
