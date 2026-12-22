@@ -22,11 +22,16 @@ export default function Inicio({ abrir, hora }) {
         </button>
       </div>
       <button type="button" className="inicio-pista" onClick={() => abrir('terminal')}>
+        {/* Espacios duros (\u00a0): si las mitades no caben juntas, la segunda baja entera; y si ni sola cabe
+            (zoom, texto grande), se parte entre palabras sin dejar «·» ni «›» sueltos. */}
         <span>
-          {perfil.ciudad.split(',')[0]} · {hora}
+          {perfil.ciudad.split(',')[0]}
+          {'\u00a0·\u00a0'}
+          {hora}
         </span>
         <span>
-          escribe <kbd>help</kbd> en la Terminal ›
+          escribe <kbd>help</kbd> en la{' '}
+          {'Terminal\u00a0›'}
         </span>
       </button>
     </div>
