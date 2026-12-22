@@ -17,9 +17,10 @@ L-3 · visto 3 · una prueba nueva pasaba igual con el error que decía atrapar 
 propósito lo que prueba (una mutación por regla) y verla fallar; las de formato usan datos inventados, no los de
 `src/datos.js` · pruebas de Esc sin el caso del foco en la ventana (loop 13, #30), la aserción de líneas en
 blanco de `cat` (loop 14, #31) y las de `src/hora.js`, donde dos mutaciones pasaban o fallaban según el TZ de la
-máquina (loop 25, #43) · promovida en parte (loop 28): la puerta corre `node --test` en Asia/Tokyo
-(`ZONA_PRUEBAS`, prueba `PruebasEnOtraZona`), así que la zona de la máquina ya no decide; el resto lo cubre el
-recorrido en navegador (#34), y LOOP.md §5 PRUEBAS pide verla fallar
+máquina (loop 25, #43) · promovida en parte (loop 28): la puerta corre `node --test` en Asia/Tokyo y en
+Pacific/Honolulu (`ZONAS_PRUEBAS`, pruebas `PruebasEnOtraZona`), una a cada lado de UTC, así que la zona de la
+máquina ya no decide; el resto sigue por promover: depende del recorrido en navegador que decide el dueño (#34), y
+mientras tanto LOOP.md §5 PRUEBAS pide verla fallar
 
 L-4 · visto 1 · `npm run build` quedó verde con un nombre usado y sin importar (`fechaSantiago` en la Terminal) →
 después de mover código entre archivos, cargar la página y mirar la consola · loop 14, #31

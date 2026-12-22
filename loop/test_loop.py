@@ -276,27 +276,52 @@ class Frontera(unittest.TestCase):
 
 class PruebasEnOtraZona(unittest.TestCase):
     """L-3 (visto 3): una prueba de hora pasaba o fallaba según el TZ de la máquina (loop 25, #43). La puerta corre
-    node --test en una zona que no es UTC ni la de Santiago, para que la hora local del visitante no se cuele."""
+    node --test en dos zonas, una a cada lado de UTC y ninguna la de Santiago, para que la hora local no se cuele."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.w = Path(self.tmp.name)
         (self.w / "test").mkdir()
-        # Pasa solo si la hora local de la máquina está 9 horas adelante de UTC (Asia/Tokyo, sin horario de verano).
+        # Anota la diferencia con UTC de la zona en que corrió, y pasa solo si no es UTC (0) ni Santiago (180 o 240).
         (self.w / "test/zona.test.js").write_text(
-            "import assert from 'node:assert/strict';\nimport test from 'node:test';\n"
-            "test('zona', () => assert.equal(new Date(0).getHours(), 9));\n"
+            "import assert from 'node:assert/strict';\n"
+            "import { appendFileSync } from 'node:fs';\n"
+            "import test from 'node:test';\n"
+            "test('zona', () => {\n"
+            "  const d = new Date(0).getTimezoneOffset();\n"
+            "  appendFileSync('zonas.txt', d + ' ');\n"
+            "  assert.ok(![0, 180, 240].includes(d));\n"
+            "});\n"
         )
         (self.w / "package.json").write_text('{"type": "module"}')
 
     def tearDown(self):
         self.tmp.cleanup()
 
+    def pruebas(self, zona="UTC"):
+        with mock.patch.object(loop, "RAIZ", self.w), mock.patch.dict(os.environ, {"TZ": zona}):
+            return loop.paso_pruebas({"pruebas": 1})
+
     def test_corre_en_otra_zona_aunque_la_maquina_este_en_utc_o_en_santiago(self):
         for zona in ("UTC", "America/Santiago"):
-            with mock.patch.object(loop, "RAIZ", self.w), mock.patch.dict(os.environ, {"TZ": zona}):
-                estado, detalle = loop.paso_pruebas({"pruebas": 1})
+            estado, detalle = self.pruebas(zona)
             self.assertEqual(estado, "verde", f"con TZ={zona}: {detalle}")
+
+    def test_corre_a_los_dos_lados_de_utc(self):
+        self.pruebas()
+        # getTimezoneOffset: -540 en Tokio (UTC+9), 600 en Honolulu (UTC-10).
+        self.assertEqual((self.w / "zonas.txt").read_text().split(), ["-540", "600"])
+
+    def test_falla_si_falla_en_cualquiera_de_las_dos(self):
+        # Solo falla al oeste de UTC: la medianoche UTC del 1 de marzo es 28 de febrero en Honolulu.
+        (self.w / "test/oeste.test.js").write_text(
+            "import assert from 'node:assert/strict';\n"
+            "import test from 'node:test';\n"
+            "test('oeste', () => assert.equal(new Date('2026-03-01').getDate(), 1));\n"
+        )
+        estado, detalle = self.pruebas()
+        self.assertEqual(estado, "rojo")
+        self.assertIn("Pacific/Honolulu", detalle)
 
 
 class Guardia(unittest.TestCase):

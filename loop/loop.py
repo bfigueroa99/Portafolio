@@ -383,7 +383,9 @@ def paso_check() -> tuple[str, str]:
     return ("verde", "ok") if not errores else ("rojo", "\n".join(errores))
 
 
-ZONA_PRUEBAS = "Asia/Tokyo"  # UTC+9 todo el año: ni UTC ni Santiago, y sin horario de verano
+# L-3: dos zonas sin horario de verano, una a cada lado de UTC y ninguna la de Santiago. Una prueba que dependa de la
+# hora local de la máquina falla en alguna de las dos, y no según dónde corra la puerta.
+ZONAS_PRUEBAS = ("Asia/Tokyo", "Pacific/Honolulu")  # UTC+9 y UTC-10
 
 
 def paso_pruebas(base: dict) -> tuple[str, str]:
@@ -394,14 +396,14 @@ def paso_pruebas(base: dict) -> tuple[str, str]:
         return "verde", "0 pruebas (base 0)"
     if not shutil.which("node"):
         return "entorno", "no hay node"
-    # L-3: en una zona que no es UTC ni la de Santiago, una prueba que dependa de la hora local de la máquina
-    # falla aquí y no según dónde corra la puerta.
-    r = sh("node", "--test", *arch, timeout=600, env={**os.environ, "TZ": ZONA_PRUEBAS})
-    m = re.search(r"^# pass (\d+)", r.stdout, re.M)
-    n = int(m.group(1)) if m else 0
-    if r.returncode != 0:
-        fallas = [l for l in r.stdout.splitlines() if l.startswith("not ok") or "Error" in l][:30]
-        return "rojo", "\n".join(fallas) or r.stdout[-1500:]
+    n = 0
+    for zona in ZONAS_PRUEBAS:
+        r = sh("node", "--test", *arch, timeout=600, env={**os.environ, "TZ": zona})
+        m = re.search(r"^# pass (\d+)", r.stdout, re.M)
+        n = int(m.group(1)) if m else 0
+        if r.returncode != 0:
+            fallas = [l for l in r.stdout.splitlines() if l.startswith("not ok") or "Error" in l][:30]
+            return "rojo", f"con TZ={zona}:\n" + ("\n".join(fallas) or r.stdout[-1500:])
     if n < base.get("pruebas", 0):
         return "rojo", f"{n} pruebas, menos que la base ({base['pruebas']})"
     return "verde", f"{n} pruebas (base {base.get('pruebas', 0)})"
