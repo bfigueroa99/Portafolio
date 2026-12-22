@@ -274,6 +274,31 @@ class Frontera(unittest.TestCase):
         self.assertEqual(self.frontera()[0], "rojo")
 
 
+class PruebasEnOtraZona(unittest.TestCase):
+    """L-3 (visto 3): una prueba de hora pasaba o fallaba según el TZ de la máquina (loop 25, #43). La puerta corre
+    node --test en una zona que no es UTC ni la de Santiago, para que la hora local del visitante no se cuele."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.w = Path(self.tmp.name)
+        (self.w / "test").mkdir()
+        # Pasa solo si la hora local de la máquina está 9 horas adelante de UTC (Asia/Tokyo, sin horario de verano).
+        (self.w / "test/zona.test.js").write_text(
+            "import assert from 'node:assert/strict';\nimport test from 'node:test';\n"
+            "test('zona', () => assert.equal(new Date(0).getHours(), 9));\n"
+        )
+        (self.w / "package.json").write_text('{"type": "module"}')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_corre_en_otra_zona_aunque_la_maquina_este_en_utc_o_en_santiago(self):
+        for zona in ("UTC", "America/Santiago"):
+            with mock.patch.object(loop, "RAIZ", self.w), mock.patch.dict(os.environ, {"TZ": zona}):
+                estado, detalle = loop.paso_pruebas({"pruebas": 1})
+            self.assertEqual(estado, "verde", f"con TZ={zona}: {detalle}")
+
+
 class Guardia(unittest.TestCase):
     RAMAS = ["master", "dev", "gh-pages"]
     FRENA = [

@@ -50,8 +50,8 @@ RETOMAR, OCUPADA, SIN_PERMISO, SIN_REMOTO = 10, 11, 12, 13
 
 # ---------------------------------------------------------------- utilidades
 
-def sh(*args: str, cwd: Path | None = None, timeout: int = 120) -> subprocess.CompletedProcess:
-    return subprocess.run(list(args), cwd=cwd or RAIZ, capture_output=True, text=True, timeout=timeout)
+def sh(*args: str, cwd: Path | None = None, timeout: int = 120, env: dict | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(list(args), cwd=cwd or RAIZ, capture_output=True, text=True, timeout=timeout, env=env)
 
 
 def git(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
@@ -383,6 +383,9 @@ def paso_check() -> tuple[str, str]:
     return ("verde", "ok") if not errores else ("rojo", "\n".join(errores))
 
 
+ZONA_PRUEBAS = "Asia/Tokyo"  # UTC+9 todo el año: ni UTC ni Santiago, y sin horario de verano
+
+
 def paso_pruebas(base: dict) -> tuple[str, str]:
     arch = archivos_prueba()
     if not arch:
@@ -391,7 +394,9 @@ def paso_pruebas(base: dict) -> tuple[str, str]:
         return "verde", "0 pruebas (base 0)"
     if not shutil.which("node"):
         return "entorno", "no hay node"
-    r = sh("node", "--test", *arch, timeout=600)
+    # L-3: en una zona que no es UTC ni la de Santiago, una prueba que dependa de la hora local de la máquina
+    # falla aquí y no según dónde corra la puerta.
+    r = sh("node", "--test", *arch, timeout=600, env={**os.environ, "TZ": ZONA_PRUEBAS})
     m = re.search(r"^# pass (\d+)", r.stdout, re.M)
     n = int(m.group(1)) if m else 0
     if r.returncode != 0:

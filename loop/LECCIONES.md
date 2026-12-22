@@ -13,11 +13,17 @@ que sigue (desvanecido en el borde); se mide en Playwright `scrollWidth` contra 
 Proyectos (loop 11, #28) y notas (loop 15, #32) · por promover: la guarda necesita un navegador en la puerta, que
 decide el dueño (#34)
 
-L-3 · visto 2 · una prueba nueva pasaba igual con el error que decía atrapar → antes de dejar una prueba, romper a
+L-3 · visto 3 · una prueba nueva pasaba igual con el error que decía atrapar → antes de dejar una prueba, romper a
 propósito lo que prueba (una mutación por regla) y verla fallar; las de formato usan datos inventados, no los de
-`src/datos.js` · pruebas de Esc sin el caso del foco en la ventana (loop 13, #30) y la aserción de líneas en
-blanco de `cat` (loop 14, #31) · por promover: la guarda que la cubre es el mismo recorrido en navegador (#34);
-mientras tanto, LOOP.md §5 PRUEBAS ya pide verla fallar
+`src/datos.js` · pruebas de Esc sin el caso del foco en la ventana (loop 13, #30), la aserción de líneas en
+blanco de `cat` (loop 14, #31) y las de `src/hora.js`, donde dos mutaciones pasaban o fallaban según el TZ de la
+máquina (loop 25, #43) · promovida en parte (loop 28): la puerta corre `node --test` en Asia/Tokyo
+(`ZONA_PRUEBAS`, prueba `PruebasEnOtraZona`), así que la zona de la máquina ya no decide; el resto lo cubre el
+recorrido en navegador (#34), y LOOP.md §5 PRUEBAS pide verla fallar
 
 L-4 · visto 1 · `npm run build` quedó verde con un nombre usado y sin importar (`fechaSantiago` en la Terminal) →
 después de mover código entre archivos, cargar la página y mirar la consola · loop 14, #31
+
+L-5 · visto 1 · una regla global para el teléfono (campos a 16 px, loop 21, #39) cortó la dirección del Correo, que
+no era uno de los campos que el cambio miraba → un cambio de estilo que toca un selector amplio se mide en cada
+ventana que lo usa, no solo en las que motivaron el cambio · loop 27, #45
