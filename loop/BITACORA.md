@@ -165,3 +165,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (sin defectos; corregido: con zoom la fila volvía a desbordar, ahora las notas se encogen)
 - Issues: sin pedidos
 - PR: #32
+
+## Loop 16 · RENDIMIENTO · 2026-12-22
+- Qué: mientras las ventanas tapan la escena (en el teléfono, cualquier ventana menos la tarjeta de Bienvenida; en el escritorio, una maximizada), sus 25 animaciones infinitas se pausan; con Actividades abierta, o al cerrar la ventana, siguen.
+- Por qué: en SVG esas animaciones corren en el hilo principal; con una ventana abierta en el teléfono costaban unos 90 ms cada 5 s con la página quieta, sin que nadie las viera.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 42/base 42, build ok, secretos, frontera declarada); `test/escena.test.js` falló sin `src/escena.js`; Playwright 390 × 844 con Notas abierta, 5 s quieto, 3 veces, alternando builds: `dev` 95/90/86 ms y 25 animaciones, esta 0/1/2 ms y 0; casos de teléfono, escritorio (maximizar y restaurar) y Actividades verificados; `dist/assets` de 270.004 a 270.232 bytes.
+- Rinde: producto
+- Skills: browser-qa (métricas de Chrome en Playwright), verification-before-completion
+- Revisión: subagente (sin defectos; corregido: con Actividades la escena se veía quieta detrás del desenfoque)
+- Issues: sin pedidos
+- PR: #33
+- Siguiente: Vercel no hace vistas previas hasta que pase su límite diario del plan gratuito (desde #31); `ventanaPlena` (avisos) y `escenaCubierta` usan criterios parecidos que podrían unificarse.
