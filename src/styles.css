@@ -1476,9 +1476,10 @@ kbd {
   margin-left: auto;
 }
 
-/* Más específico que `.correo-campo input` (flex: 1, que la dejaría encoger sin partir la fila). */
+/* Más específico que `.correo-campo input` (flex: 1, que la dejaría encoger sin partir la fila).
+   12em es el ancho de la dirección con un poco de aire (186 px a 16 px): si no cabe, Copiar baja. */
 .correo-campo:has(.correo-para) .correo-para {
-  flex: 1 1 auto;
+  flex: 1 1 12em;
 }
 
 .correo-campo input {
