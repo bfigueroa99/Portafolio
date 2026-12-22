@@ -628,7 +628,12 @@ a {
   filter: brightness(0.9);
 }
 
-.ventana:not(.activa) .ventana-titulo,
+/* Una ventana de atrás se apaga, como en GNOME, pero su título se sigue leyendo: al 0,55 daba 3,6:1 sobre la
+   barra clara; al 0,75 pasa el 4,5:1 de WCAG 1.4.3 (axe, loop 29). Los controles no son texto y siguen al 0,55. */
+.ventana:not(.activa) .ventana-titulo {
+  opacity: 0.75;
+}
+
 .ventana:not(.activa) .ventana-controles {
   opacity: 0.55;
 }

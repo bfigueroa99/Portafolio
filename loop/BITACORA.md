@@ -305,3 +305,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #34
 - PR: #46
 - Siguiente: la otra mitad de L-3 y toda L-2 siguen esperando la respuesta del dueño en #34.
+
+## Loop 29 · ACCESIBILIDAD · 2026-12-22
+- Qué: el título de una ventana de atrás se sigue apagando, pero se lee (opacidad 0,75 en vez de 0,55; los controles siguen al 0,55). La columna «Hecho con / En cifras» de la ficha deja de ser un `aside` dentro de la región de la ventana.
+- Por qué: axe-core 4.10.2 sobre cada ventana y cada menú de la barra, en 390 × 844 y 1440 × 900, de día y de noche: `color-contrast` (serio) en el título inactivo, 3,59:1 sobre la barra clara, y `landmark-complementary-is-top-level` (moderado) en la ficha.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 30, check ok, pruebas 59/base 59, build ok, secretos, frontera); axe otra vez en los ocho recorridos: los dos hallazgos desaparecen; título inactivo 6,64:1 en la barra clara, 8,34 en la oscura y 9,85 en la Terminal (cálculo de la revisión); captura con tres ventanas de atrás revisada.
+- Rinde: producto
+- Skills: accessibility-review (axe), browser-qa, verification-before-completion
+- Revisión: subagente (sin defectos)
+- Issues: sin pedidos
+- PR: #47
+- Siguiente: queda un hallazgo serio que no es del loop: en Ajustes rápidos, el texto de la pastilla activa (blanco sobre el acento #3584e4) da 3,76:1, y su subtítulo (#cde0f8) 2,8:1; arreglarlo toca el acento azul, que LOOP.md §1 reserva al dueño.
