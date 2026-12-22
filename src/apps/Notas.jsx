@@ -22,9 +22,11 @@ export default function Notas() {
           </button>
         ))}
       </nav>
-      <article className="notas-hoja">
+      {/* La hoja se desplaza: con tabIndex se llega a ella con Tab y se lee con las flechas, también
+          en Safari y Firefox, que no enfocan solos un contenedor desplazable (axe: scrollable-region-focusable). */}
+      <article className="notas-hoja" tabIndex={0} aria-labelledby="notas-titulo">
         <p className="notas-fecha">{nota.fecha}</p>
-        <h3>{nota.titulo}</h3>
+        <h3 id="notas-titulo">{nota.titulo}</h3>
         <ol>
           {nota.puntos.map(([titulo, texto]) => (
             <li key={titulo}>

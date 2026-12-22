@@ -1265,6 +1265,16 @@ kbd {
   background: var(--chip-fuerte);
 }
 
+/* La hoja llena la ventana: el anillo de foco va por dentro, o el borde de la ventana lo corta. */
+.notas-hoja:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Sobre el fondo de la nota activa, el gris suave no llegaba a 4,5:1 (4,44 de día, 3,9 de noche). */
+.notas-item.activa span {
+  color: var(--tinta);
+}
+
 .notas-hoja {
   overflow: auto;
   padding: 26px 34px 34px;
