@@ -197,3 +197,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: propia (solo texto, contra `src/datos.js`)
 - Issues: sin pedidos
 - PR: #36
+
+## Loop 19 · ACCESIBILIDAD · 2026-12-22
+- Qué: en Notas, el subtítulo de la nota activa usa el color de texto principal (no llegaba a 4,5:1) y la hoja de la nota lleva tabIndex y el título como nombre, para llegar con Tab y desplazarla con el teclado; su anillo de foco va por dentro.
+- Por qué: axe-core 4.10.2 sobre cada ventana marcó en Notas `color-contrast` (4,44:1 de día, 3,9:1 de noche) y `scrollable-region-focusable`, los dos serios.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 42/base 42, build ok, secretos, frontera); axe en 1440 × 900 y 390 × 844, de día y de noche: los dos hallazgos desaparecen en los cuatro casos; Playwright: Tab llega a la hoja, Re Pág la desplaza (0 → 154 px en 390, 0 → 137 en 1440), nombre «Cómo trabajo»; captura del foco revisada.
+- Rinde: producto
+- Skills: accessibility-review (axe y teclado), browser-qa, verification-before-completion
+- Revisión: subagente (sin defectos; vio que el id es único y que el nombre sigue a la nota elegida)
+- Issues: sin pedidos
+- PR: #37
+- Siguiente: de día, el anillo de foco global (`--foco`, azul al 60 %) da 2,42:1 sobre blanco, bajo el 3:1 de WCAG 1.4.11; subirlo toca el acento azul, que LOOP.md §1 reserva al dueño. Queda `region` (moderado) de los íconos del escritorio.
