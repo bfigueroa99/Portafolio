@@ -155,3 +155,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (sin defectos de código; corregido: pruebas que no atrapaban su error o dependían de datos.js)
 - Issues: sin pedidos
 - PR: #31
+
+## Loop 15 · PULIDO · 2026-12-22
+- Qué: en el teléfono, las dos notas («Cómo trabajo» y «Ahora») se ven enteras arriba de la ventana de Notas, repartiendo el ancho; el subtítulo se corta con «…».
+- Por qué: la fila medía 415 px con 378 visibles en 390 y «Ahora» quedaba cortada sin señal de desplazamiento (visto al recorrer las ventanas).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 35/base 35, build ok, secretos, frontera); Playwright: 390 × 844 de 415/378 a 378/378; 360 × 740 de 415/348 a 348/348; 300 × 640 (como un zoom) 288/288 sin desborde; 1440 × 900 igual; capturas revisadas.
+- Rinde: producto
+- Skills: browser-qa (medidas y capturas en Playwright), verification-before-completion
+- Revisión: subagente (sin defectos; corregido: con zoom la fila volvía a desbordar, ahora las notas se encogen)
+- Issues: sin pedidos
+- PR: #32

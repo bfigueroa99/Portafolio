@@ -2607,9 +2607,11 @@ button.pastilla.activa:hover {
     box-shadow: inset 0 -1px var(--linea);
   }
 
+  /* Las notas reparten el ancho: las dos se ven enteras en el teléfono, con el subtítulo
+     cortado con «…». Con poco ancho (o con zoom) se encogen en vez de desbordar la fila. */
   .notas-item {
-    flex: none;
-    max-width: 220px;
+    flex: 1 1 140px;
+    min-width: 0;
   }
 
   .notas-hoja {
