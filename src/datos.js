@@ -1,5 +1,6 @@
-// Todo lo que dice el sitio sale de aquí. La experiencia y la formación vienen del CV
-// (tmp.pdf, mayo de 2026); supermcp y skillsf99, de sus README.
+// Lo que dice el sitio de Benjamin y de sus proyectos sale de aquí (la Terminal, los avisos de GitHub
+// y las frases de la luz tienen su propio archivo: README, «Dónde cambiar las cosas»). La experiencia
+// y la formación vienen del CV (tmp.pdf, mayo de 2026); supermcp y skillsf99, de sus README.
 
 export const perfil = {
   nombre: 'Benjamin Figueroa Guzman',

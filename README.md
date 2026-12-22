@@ -32,12 +32,17 @@ pública en GitHub.
 
 ## Dónde cambiar las cosas
 
-- **Textos, experiencia, formación, proyectos y notas**: `src/datos.js`. Todo lo que dice el sitio sale de ahí.
+- **Textos, experiencia, formación, proyectos y notas**: `src/datos.js`. De ahí sale lo que dice el sitio de mí y de
+  mis proyectos. Lo demás tiene su archivo: las órdenes de la Terminal y sus respuestas, en `src/terminal.js`; las
+  fichas de los repos públicos y el aviso de la última actividad en GitHub, en `src/github.js`; los nombres de las
+  fases de la luz y sus frases, en `src/hora.js`; el registro del arranque, en `src/Sistema.jsx`.
 - **La escena**: `src/Escena.jsx`. La cordillera, la ciudad y los árboles se generan con una semilla fija; los
   colores de cada fase están en `PALETAS`. Cada plano (cielo, cordillera, precordillera, ciudad y cerro) es su
   propio SVG, para que el paralaje del mouse los corra sin volver a pintarlos.
 - **La hora y las fases**: `src/hora.js`. El amanecer y la puesta se calculan en UTC para no depender del horario
   de verano chileno.
+- **Pruebas**: `node --test` sobre `test/`, para la lógica que no es dibujo (la hora y las fases, la Terminal, GitHub,
+  el teclado, la búsqueda, el arranque y la escena). La puerta del loop las corre: `python3 loop/loop.py puerta`.
 - **La barra, el dock, Actividades y el arranque**: `src/App.jsx` y `src/Sistema.jsx`; las ventanas, en
   `src/Ventana.jsx`; los íconos, al estilo de Adwaita, en `src/Iconos.jsx`.
 - **Miniaturas de los proyectos**: `src/Vistas.jsx`. Son dibujos en SVG, porque dos de los proyectos son privados,
