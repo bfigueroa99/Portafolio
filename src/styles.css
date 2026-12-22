@@ -1460,10 +1460,26 @@ kbd {
 }
 
 .correo-para {
-  flex: 1;
   font-weight: 550;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* La fila de Para se parte cuando la dirección no cabe al lado de Copiar (en el teléfono, con
+   los campos a 16 px): el botón baja a la derecha y la dirección se lee entera. */
+.correo-campo:has(.correo-para) {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.correo-campo:has(.correo-para) .boton {
+  margin-left: auto;
+}
+
+/* Más específico que `.correo-campo input` (flex: 1, que la dejaría encoger sin partir la fila).
+   12em es el ancho de la dirección con un poco de aire (186 px a 16 px): si no cabe, Copiar baja. */
+.correo-campo:has(.correo-para) .correo-para {
+  flex: 1 1 12em;
 }
 
 .correo-campo input {
