@@ -239,3 +239,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #40
 - Siguiente: la API de GitHub de la cuenta no se pudo consultar desde la sesión (proxy), así que la lista de repos públicos no se comparó con `reposConFicha`.
+
+## Loop 23 · ACCESIBILIDAD · 2026-12-22
+- Qué: los íconos de proyectos del escritorio van dentro de un landmark propio (`nav` «Proyectos en el escritorio», como el dock); el lector de pantalla ya los ofrece en su lista de regiones. Con Actividades abierta se oculta el landmark entero.
+- Por qué: el pendiente del loop 19: axe-core 4.10.2 marcaba `region` (moderado) en la lista, que estaba fuera de toda región.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 48/base 48, build ok, secretos, frontera); axe en 1440 × 900: de `region` a ninguna violación (en 390 × 844 la lista no se dibuja y ya daba 0); la caja de la lista sigue en x 1330, y 44, 100 × 527; Playwright: Tab llega a «supermcp» y Enter abre su ficha; el árbol de accesibilidad muestra «Proyectos en el escritorio» y «Dock», y con Actividades abierta solo «Dock»; captura revisada.
+- Rinde: producto
+- Skills: accessibility-review (axe y teclado), browser-qa, verification-before-completion
+- Revisión: subagente (corregido: con Actividades abierta el nav quedaba visible y vacío)
+- Issues: sin pedidos
+- PR: #41
+- Siguiente: la miniatura de supermcp dice «617 skills» y la ficha de skillsf99 «600+»; el README de skillsf99 cuenta 655 en `skills/`.
