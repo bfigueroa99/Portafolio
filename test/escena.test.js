@@ -26,3 +26,14 @@ test('sin ventanas, la escena se ve', () => {
   assert.equal(escenaCubierta([], true), false);
   assert.equal(escenaCubierta([], false), false);
 });
+
+test('una tarjeta de Bienvenida maximizada sí la tapa', () => {
+  assert.equal(escenaCubierta([ventana({ id: 'inicio', app: 'inicio', tarjeta: true, max: true })], true), true);
+});
+
+test('con Actividades abierta la escena se ve detrás y no se pausa', () => {
+  assert.equal(escenaCubierta([ventana()], true, 'actividades'), false);
+  assert.equal(escenaCubierta([ventana({ max: true })], false, 'actividades'), false);
+  // Otro menú (el calendario) no esconde las ventanas.
+  assert.equal(escenaCubierta([ventana()], true, 'calendario'), true);
+});

@@ -175,7 +175,7 @@ export default function App() {
   }, [tema, fase]);
 
   // Con la escena tapada por las ventanas, sus animaciones se pausan (styles.css, data-cubierta).
-  const cubierta = escenaCubierta(ventanas, movil);
+  const cubierta = escenaCubierta(ventanas, movil, menu);
   useEffect(() => {
     document.documentElement.toggleAttribute('data-cubierta', cubierta);
   }, [cubierta]);
