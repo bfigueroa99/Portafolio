@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { titileosApagados } from './escena.js';
 
 // El fondo del escritorio: Santiago mirando al oriente, hacia la cordillera de los Andes.
 // Todo es SVG generado con una semilla fija, así la escena es la misma en cada visita y no
@@ -525,6 +526,7 @@ function Capa({ children, alMontar, clase = '' }) {
 export default function Escena({ fase, avance }) {
   const g = useMemo(construir, []);
   const p = PALETAS[fase] || PALETAS.dia;
+  const apagados = titileosApagados(p);
   const capas = useRef([]);
 
   // Paralaje suave con el puntero, escrito directo al DOM: re-renderizar la escena entera
@@ -572,7 +574,13 @@ export default function Escena({ fase, avance }) {
   });
 
   return (
-    <div className="escena" aria-hidden="true" data-fase={fase}>
+    <div
+      className="escena"
+      aria-hidden="true"
+      data-fase={fase}
+      data-sin-estrellas={apagados.estrellas || undefined}
+      data-sin-luces={apagados.luces || undefined}
+    >
       <Capa>
         <defs>
           <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="700" gradientUnits="userSpaceOnUse">

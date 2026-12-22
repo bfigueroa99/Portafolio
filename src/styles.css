@@ -215,6 +215,12 @@ a {
   animation-play-state: paused;
 }
 
+/* Lo mismo con un titileo cuya capa no se ve en la fase (de día, las estrellas y la baliza). */
+.escena[data-sin-estrellas] .titila,
+.escena[data-sin-luces] .escena-baliza {
+  animation-play-state: paused;
+}
+
 /* ------------------------------------------------------------------ barra superior (GNOME) */
 
 .barra {
