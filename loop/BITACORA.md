@@ -1,0 +1,340 @@
+# Bitácora del loop de Portafolio
+
+Una entrada por iteración, al final, sin reescribir las de antes. Se lee por la cola (`tail -n 60`), nunca entera.
+Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.md §6.
+
+## Loop 1 · PEDIDO · 2026-12-21
+- Qué: `package-lock.json` sale del `.gitignore` y queda versionado; `LOOP.md` deja de marcar como provisionales las decisiones de la creación.
+- Por qué: el dueño respondió el issue #12 (dev/master como están, directiva y lista de lo intocable valen, versionar el lock, rebasar los PR #8 a #11 a dev).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27 pruebas, check ok, pruebas 0/base 0, build ok, secretos, frontera); la revisión corrió `npm ci` y `npm ls --all` sin errores y vio las 157 entradas `resolved` en registry.npmjs.org.
+- Rinde: producto (build reproducible)
+- Skills: ninguna (cambio de configuración; verification-before-completion en el cierre)
+- Revisión: subagente (sin hallazgos de peso; dos detalles corregidos: la nota del lock en §4 y L-1 cerrada)
+- Issues: Refs #12
+- PR: #18
+- Siguiente: rebasar los PR #8, #9, #10 y #11 a dev (#12, punto 5), uno por iteración con su puerta.
+
+## Loop 2 · PEDIDO · 2026-12-21
+- Qué: entra a dev el PR #8 (rebasado a dev): la caché de GitHub descarta datos inválidos, futuros o ilegibles y no guarda respuestas a medias; «hace cuánto» redondea hacia abajo y dice «fecha desconocida» en vez de NaN.
+- Por qué: el dueño pidió en #12 (punto 5) que los PR #8 a #11 entren por el loop.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 9/base 9, build ok, secretos, frontera declarada); la prueba de JSON ilegible se vio fallar antes del arreglo; Playwright en 390 × 844 y 1440 × 900 sin errores de consola, con el aviso de GitHub cargado.
+- Rinde: producto
+- Skills: test-driven-development (la prueba nueva), browser-qa (humo en Playwright), verification-before-completion
+- Revisión: subagente (sin defectos; un detalle corregido: leerCacheGithub lanzaba con JSON inválido)
+- Issues: Refs #12, Refs #8
+- PR: #19
+- Siguiente: PR #9, #10 y #11 a dev, uno por iteración.
+
+## Loop 3 · PEDIDO · 2026-12-21
+- Qué: entra a dev el PR #9: la Terminal devuelve lo que se escribía al volver del historial, no envía durante la composición IME (también el Enter de Safari, keyCode 229) y Ctrl+C con selección copia; Esc deja el historial al fondo.
+- Por qué: el dueño pidió en #12 (punto 5) que los PR #8 a #11 entren por el loop.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 9/base 9, build ok, secretos, frontera); Playwright con teclado real en 1440 × 900: ↑ → `help`, ↓ → `borrador`, Ctrl+C con selección no borra, sin selección muestra `borrador^C`, sin errores. El IME no se puede simular: revisado en el código.
+- Rinde: producto
+- Skills: browser-qa (teclado en Playwright), verification-before-completion
+- Revisión: subagente (un defecto corregido: Enter de Safari al cerrar el IME; un detalle: Esc no volvía al fondo del historial)
+- Issues: Refs #12, Refs #9
+- PR: #20
+- Siguiente: PR #10 y #11 a dev. Probar Enter con Gboard en Android cuando haya un teléfono a mano.
+
+## Loop 4 · PEDIDO · 2026-12-21
+- Qué: entra a dev el PR #10: si el navegador niega el portapapeles, «Copiar» selecciona la dirección y el pie explica cómo copiarla; la dirección es un campo de solo lectura con rótulo. El aviso se borra al salir del campo y la selección también funciona en iOS.
+- Por qué: el dueño pidió en #12 (punto 5) que los PR #8 a #11 entren por el loop.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 9/base 9, build ok, secretos, frontera); Playwright: con permiso copia y dice «Copiado»; con writeText rechazado (1440 × 900 y 390 × 844) queda la dirección entera seleccionada y el aviso, que se va al salir del campo y vuelve en un segundo fallo; capturas revisadas; sin errores de página.
+- Rinde: producto
+- Skills: browser-qa (Playwright con portapapeles negado), verification-before-completion
+- Revisión: subagente (sin bloqueos; corregidos: aviso que no se borraba, select() en iOS, texto para pantalla táctil)
+- Issues: Refs #12, Refs #10
+- PR: #21
+- Siguiente: PR #11 a dev. El zoom de iOS en campos de 14px (Para y Asunto) es de antes: para PULIDO.
+
+## Loop 5 · PEDIDO · 2026-12-21
+- Qué: entra a dev el PR #11: la búsqueda de Actividades encuentra sin tildes (también con tildes descompuestas) y no actúa durante la composición IME (también el Enter de Safari); `textoBuscable` pasa a `src/buscar.js` con pruebas.
+- Por qué: el dueño pidió en #12 (punto 5) que los PR #8 a #11 entren por el loop; este es el último.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 11/base 11, build ok, secretos, frontera declarada); las pruebas de buscar.js fallaron sin el módulo; Playwright en 1440 × 900 y 390 × 844: «acerca de mi» muestra «Acerca de mí», «correo» + Enter abre «Correo nuevo», sin errores.
+- Rinde: producto
+- Skills: test-driven-development (buscar.test.js), browser-qa (Playwright), verification-before-completion
+- Revisión: subagente (sin hallazgos de peso; la ñ se pliega a n a propósito)
+- Issues: Refs #12, Refs #11
+- PR: #22
+- Siguiente: #12 queda resuelto entero; vuelve la escalera de modos (CONTENIDO tiene la mayor deuda).
+
+## Loop 6 · PEDIDO · 2026-12-21
+- Qué: los avisos al entrar ya no tapan la barra de título ni los controles de las ventanas: en el escritorio salen abajo a la derecha y duran 7 s; en el teléfono siguen arriba, y con una ventana abierta van directo al calendario.
+- Por qué: issue #14 (POR-1 del estudio de UX).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 11/base 11, build ok, secretos, frontera); Playwright midiendo el cruce de avisos con las barras y los botones de las ventanas: antes tapaba controles en 390 y 1440; después, 0 en 390, 760, 1024 y 1440; capturas revisadas; sin errores.
+- Rinde: producto
+- Skills: browser-qa (medición en Playwright en cinco anchos), verification-before-completion
+- Revisión: subagente (un defecto corregido: abajo, en el teléfono, tapaba los botones de la tarjeta de Bienvenida)
+- Issues: Refs #14
+- PR: #23
+- Siguiente: #15 (arranque de consola de 3 a 5 s) y #16 (Escape no cierra la ventana enfocada).
+
+## Loop 7 · PEDIDO · 2026-12-21
+- Qué: el arranque de consola se ve solo en la primera visita (localStorage `arranque-visto`); quien vuelve entra directo y `reboot` lo sigue mostrando. El aviso para saltarlo pasa a 14 px, claro y con borde.
+- Por qué: issue #15 (POR-2 del estudio de UX): cada sesión nueva esperaba unos 2 s sin ver nada útil.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 15/base 15, build ok, secretos, frontera declarada); las pruebas de src/arranque.js fallaron sin el módulo; Playwright 1440 × 900: antes 2,1 s y 1,9 s hasta la primera ventana; después 2,1 s la primera visita y 223 ms quien vuelve; `reboot` lo muestra; captura 390 revisada.
+- Rinde: producto
+- Skills: test-driven-development (arranque.test.js), browser-qa (tiempos en Playwright), verification-before-completion
+- Revisión: subagente (sin defectos; un comentario corregido)
+- Issues: Refs #15
+- PR: #24
+- Siguiente: #16 (Escape no cierra la ventana enfocada) y #17 (detalles menores).
+
+## Loop 8 · PEDIDO · 2026-12-21
+- Qué: al cerrar con Escape la última ventana, el foco vuelve a su botón del dock (antes caía en la página); Escape ya cerraba la ventana de adelante.
+- Por qué: issue #16 (POR-3 del estudio de UX). Lo de «Escape no cierra» no se reprodujo ni en dev ni en master: cierra salvo cuando borra una búsqueda o la línea de la Terminal, a propósito.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 15/base 15, build ok, secretos, frontera); teclado real en Playwright (1440 × 900 y 390 × 844): Esc, Esc → foco en el botón «Bienvenida» del dock (antes BODY), Enter la reabre y Esc vuelve al dock.
+- Rinde: producto
+- Skills: accessibility-review (foco al cerrar), browser-qa (teclado en Playwright), verification-before-completion
+- Revisión: subagente (sin defectos; respaldo del foco a «Mostrar aplicaciones»)
+- Issues: Refs #16
+- PR: #25
+- Siguiente: defecto previo que vio la revisión: Escape en «Correo nuevo» cierra la ventana y pierde lo escrito (y no respeta la composición IME). Después, #17.
+
+## Loop 9 · PEDIDO · 2026-12-21
+- Qué: la × de los avisos pasa de 22 a 32 px y tocar el cuerpo del aviso ya no lo cierra; el nombre accesible del reloj empieza con lo que se ve (fecha y hora en el escritorio, la hora en el teléfono).
+- Por qué: issue #17, POR-4 (WCAG 2.5.8) y POR-5 (WCAG 2.5.3) del estudio de UX.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 15/base 15, build ok, secretos, frontera); Playwright en 1440 × 900 y 390 × 844: × de 32 × 32, el aviso sigue tras tocar su cuerpo y la × lo cierra, el nombre del reloj empieza con el texto visible; captura del aviso revisada; sin errores.
+- Rinde: producto
+- Skills: accessibility-review (tamaño de objetivo y nombre accesible), browser-qa, verification-before-completion
+- Revisión: subagente (sin defectos; en el teléfono el nombre ahora empieza por la hora)
+- Issues: Refs #17
+- PR: #26
+- Siguiente: #17 POR-6 (tarjetas compactas de Proyectos en el teléfono) y POR-7 (línea en fichas privadas); Escape en «Correo nuevo» pierde lo escrito.
+
+## Loop 10 · PEDIDO · 2026-12-21
+- Qué: la carpeta de Proyectos explica el candado («el código no es público»), la tarjeta lo anuncia al lector de pantalla y las fichas marcadas con `demo: true` (supermcp, skillsf99) traen «Pedir una demo», un correo con el asunto puesto.
+- Por qué: issue #17, POR-7 del estudio de UX: los proyectos con candado no decían qué esperar.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 15/base 15, build ok, secretos, frontera); Playwright en 1440 × 900 y 390 × 844: leyenda en Destacados, «(código no público)» en las tarjetas, demo solo en supermcp y skillsf99 con su mailto; capturas revisadas; sin errores.
+- Rinde: producto
+- Skills: ux-copy (la leyenda y el botón), browser-qa, verification-before-completion
+- Revisión: subagente (corregido: «código privado» no era cierto para Brunell.io ni Media Master, y la demo se ofrecía en un trabajo de cliente)
+- Issues: Refs #17
+- PR: #27
+- Siguiente: #17 POR-6 (tarjetas compactas en el teléfono); que el dueño diga si Brunell.io y Media Master ofrecen demo; Escape en «Correo nuevo» pierde lo escrito.
+
+## Loop 11 · PEDIDO · 2026-12-22
+- Qué: en el teléfono, la carpeta de Proyectos usa tarjetas compactas (miniatura a la izquierda, nombre y línea en dos renglones) y la fila de categorías muestra barra fina y se desvanece en el borde derecho.
+- Por qué: issue #17, POR-6 del estudio de UX: ver los cinco destacados pedía mucho desplazamiento y las categorías se cortaban sin aviso.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 15/base 15, build ok, secretos, frontera); Playwright: en 390 × 844 la grilla pasó de 1512 px de alto con 532 visibles a 534/534 (tarjetas de 299 a 86 px); 620 y 759 px en una columna sin desplazar; 1440 × 900 igual que antes; con github.com elegida, la categoría queda a 32 px del borde (fuera del desvanecido); un nombre de repo sin guiones simulado se parte dentro de la tarjeta; capturas revisadas; sin errores.
+- Rinde: producto
+- Skills: browser-qa (medidas y capturas en Playwright, con la API de GitHub simulada), verification-before-completion
+- Revisión: subagente (corregido: el desvanecido tapaba la categoría elegida, un nombre sin guiones se salía de la tarjeta, dos columnas dejaban 120 px de texto y la línea de la barra se cortaba)
+- Issues: Refs #17
+- PR: #28
+- Siguiente: que el dueño diga si Brunell.io y Media Master ofrecen demo (#17); Escape en «Correo nuevo» pierde lo escrito.
+
+## Loop 12 · CONTENIDO · 2026-12-22
+- Qué: nada que cambiar; se revisó que lo que dice el sitio siga siendo cierto.
+- Por qué: CONTENIDO era el modo con más deuda (51). Se comparó `src/datos.js`, `src/Vistas.jsx`, `index.html` y el README con sus fuentes: las cifras de supermcp (306 herramientas de 16 servidores, 287.047 → 1.739 bytes, 91 % y 94 %, 617 skills) y de skillsf99 (641 skills, «600+») coinciden con sus README en `dev`; supermcp y skillsf99 siguen privados (API de GitHub); los conteos de `fastfetch` y de las carpetas se calculan en vivo.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 15/base 15, build ok, secretos, frontera); `gh api repos/bfigueroa99/{supermcp,skillsf99}` → private=true; lista de repos públicos leída de api.github.com (28 repos, 2 forks).
+- Rinde: nada (lo verificable está al día; sumar fichas de repos públicos como GraphBranch, Poliglota o r6-replay-lab es decisión del dueño)
+- Skills: verification-before-completion
+- Revisión: propia (sin cambios de código que revisar)
+- Issues: sin pedidos
+- PR: #29
+- Siguiente: si el dueño quiere más destacados, que lo pida en un issue (GraphBranch, Poliglota y r6-replay-lab son públicos y tienen descripción).
+
+## Loop 13 · ACCESIBILIDAD · 2026-12-22
+- Qué: Esc ya no tira un «Correo nuevo» a medio escribir (la ventana se queda y el pie dice cómo descartarlo, en un `status` que se anuncia en cada Esc), y un Esc durante una composición (IME) no cierra ventanas ni borra la búsqueda de Proyectos.
+- Por qué: defecto que vio la revisión del loop 8 (#25): Esc en «Correo nuevo» cerraba la ventana y se perdía lo escrito, sin respetar la composición.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 22/base 22, build ok, secretos, frontera declarada); `test/teclas.test.js` falló sin `src/teclas.js` (ERR_MODULE_NOT_FOUND) y sin `queHaceEsc`; teclado real en Playwright en 1440 × 900 y 390 × 844: antes, con texto, Esc cerraba y el texto se perdía; después sigue abierta con foco en el campo, tras un clic en el pie y al volver desde el dock (foco en la ventana); con Actividades abierta, Esc cierra el menú y el correo sigue; Esc con IME no cierra; vacío, Esc cierra; captura 390 revisada.
+- Rinde: producto
+- Skills: test-driven-development (teclas.test.js), accessibility-review (Esc, foco y status), browser-qa (teclado en Playwright), verification-before-completion
+- Revisión: subagente (corregido: con el foco en la ventana y no en el formulario, Esc seguía cerrando; la decisión pasó a App con data-borrador)
+- Issues: sin pedidos (defecto anotado en el loop 8)
+- PR: #30
+- Siguiente: ninguna prueba de punta a punta corre en la puerta; los casos de teclado se verifican a mano con Playwright.
+
+## Loop 14 · PRUEBAS · 2026-12-22
+- Qué: las órdenes de la Terminal (y el completado con Tab) pasan a `src/terminal.js`, sin React, con 13 pruebas en `test/terminal.test.js`; la Terminal responde igual.
+- Por qué: la directiva pide pruebas de la lógica pura, y las órdenes de la terminal no tenían ninguna.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 35/base 35, build ok, secretos, frontera declarada); las pruebas fallaron sin el módulo y fallan con seis mutaciones a propósito (permiso de privados en `ls -l`, apps de `open` en Tab, filtro de líneas en blanco de `cat`, arte y colores de `fastfetch`, `echo`); Playwright en 1440 × 900 y 390 × 844: arranque, `fastfetch`, `ls -l`, `cat`, `escena noche`, orden desconocida y Tab, sin errores en la consola.
+- Rinde: evidencia
+- Skills: test-driven-development (terminal.test.js), browser-qa, verification-before-completion
+- Revisión: subagente (sin defectos de código; corregido: pruebas que no atrapaban su error o dependían de datos.js)
+- Issues: sin pedidos
+- PR: #31
+
+## Loop 15 · PULIDO · 2026-12-22
+- Qué: en el teléfono, las dos notas («Cómo trabajo» y «Ahora») se ven enteras arriba de la ventana de Notas, repartiendo el ancho; el subtítulo se corta con «…».
+- Por qué: la fila medía 415 px con 378 visibles en 390 y «Ahora» quedaba cortada sin señal de desplazamiento (visto al recorrer las ventanas).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 35/base 35, build ok, secretos, frontera); Playwright: 390 × 844 de 415/378 a 378/378; 360 × 740 de 415/348 a 348/348; 300 × 640 (como un zoom) 288/288 sin desborde; 1440 × 900 igual; capturas revisadas.
+- Rinde: producto
+- Skills: browser-qa (medidas y capturas en Playwright), verification-before-completion
+- Revisión: subagente (sin defectos; corregido: con zoom la fila volvía a desbordar, ahora las notas se encogen)
+- Issues: sin pedidos
+- PR: #32
+
+## Loop 16 · RENDIMIENTO · 2026-12-22
+- Qué: mientras las ventanas tapan la escena (en el teléfono, cualquier ventana menos la tarjeta de Bienvenida; en el escritorio, una maximizada), sus 25 animaciones infinitas se pausan; con Actividades abierta, o al cerrar la ventana, siguen.
+- Por qué: en SVG esas animaciones corren en el hilo principal; con una ventana abierta en el teléfono costaban unos 90 ms cada 5 s con la página quieta, sin que nadie las viera.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 42/base 42, build ok, secretos, frontera declarada); `test/escena.test.js` falló sin `src/escena.js`; Playwright 390 × 844 con Notas abierta, 5 s quieto, 3 veces, alternando builds: `dev` 95/90/86 ms y 25 animaciones, esta 0/1/2 ms y 0; casos de teléfono, escritorio (maximizar y restaurar) y Actividades verificados; `dist/assets` de 270.004 a 270.232 bytes.
+- Rinde: producto
+- Skills: browser-qa (métricas de Chrome en Playwright), verification-before-completion
+- Revisión: subagente (sin defectos; corregido: con Actividades la escena se veía quieta detrás del desenfoque)
+- Issues: sin pedidos
+- PR: #33
+- Siguiente: Vercel no hace vistas previas hasta que pase su límite diario del plan gratuito (desde #31); `ventanaPlena` (avisos) y `escenaCubierta` usan criterios parecidos que podrían unificarse.
+
+## Loop 17 · META · 2026-12-22
+- Qué: `loop/LECCIONES.md` suma L-2 (filas cortadas sin aviso en el teléfono, vista 2), L-3 (pruebas que no atrapan su error, vista 2) y L-4 (la build no avisa de un nombre sin importar, vista 1); la pregunta de cómo promoverlas va al dueño en #34.
+- Por qué: META era el modo con más deuda (22) y dos lecciones de esta tanda se vieron dos veces; su guarda natural (un recorrido en navegador en la puerta) cambia el entorno de la puerta, que decide el dueño.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 42/base 42, build ok, secretos, frontera); la puerta no se tocó; las citas de cada lección comprobadas contra #28, #30, #31 y #32.
+- Rinde: loop
+- Skills: verification-before-completion
+- Revisión: propia (solo texto; cada cita comprobada)
+- Issues: Refs #34
+- PR: #35
+- Siguiente: según lo que responda el dueño en #34, un paso de humo en navegador en la puerta.
+
+## Loop 18 · CONTENIDO · 2026-12-22
+- Qué: el README y los comentarios de `src/Vistas.jsx` y `src/datos.js` ya no llaman «trabajo para terceros» a Media Master: uno es trabajo para un cliente (Brunell.io) y el otro, la tesis.
+- Por qué: lo visto en el loop 12; `src/datos.js` dice «Trabajo para Brunell.io» y «Proyecto de tesis».
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 42/base 42, build ok, secretos, frontera); `grep` de «terceros» y «cliente» sin otras menciones equivocadas.
+- Rinde: borde (el README del repo; el sitio no cambia)
+- Skills: verification-before-completion
+- Revisión: propia (solo texto, contra `src/datos.js`)
+- Issues: sin pedidos
+- PR: #36
+
+## Loop 19 · ACCESIBILIDAD · 2026-12-22
+- Qué: en Notas, el subtítulo de la nota activa usa el color de texto principal (no llegaba a 4,5:1) y la hoja de la nota lleva tabIndex y el título como nombre, para llegar con Tab y desplazarla con el teclado; su anillo de foco va por dentro.
+- Por qué: axe-core 4.10.2 sobre cada ventana marcó en Notas `color-contrast` (4,44:1 de día, 3,9:1 de noche) y `scrollable-region-focusable`, los dos serios.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 42/base 42, build ok, secretos, frontera); axe en 1440 × 900 y 390 × 844, de día y de noche: los dos hallazgos desaparecen en los cuatro casos; Playwright: Tab llega a la hoja, Re Pág la desplaza (0 → 154 px en 390, 0 → 137 en 1440), nombre «Cómo trabajo»; captura del foco revisada.
+- Rinde: producto
+- Skills: accessibility-review (axe y teclado), browser-qa, verification-before-completion
+- Revisión: subagente (sin defectos; vio que el id es único y que el nombre sigue a la nota elegida)
+- Issues: sin pedidos
+- PR: #37
+- Siguiente: de día, el anillo de foco global (`--foco`, azul al 60 %) da 2,42:1 sobre blanco, bajo el 3:1 de WCAG 1.4.11; subirlo toca el acento azul, que LOOP.md §1 reserva al dueño. Queda `region` (moderado) de los íconos del escritorio.
+
+## Loop 20 · PRUEBAS · 2026-12-22
+- Qué: el aviso de la última actividad en GitHub (`resumirEvento`), la ficha de un repo público (`aProyecto`) y el filtro de la carpeta github.com (`reposPublicos`) pasan de `App.jsx` a `src/github.js`, sin cambiar lo que hacen, con 6 pruebas en `test/github-fichas.test.js`.
+- Por qué: eran la lógica pura sin prueba que quedaba en `App.jsx`.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 48/base 48, build ok, secretos, frontera declarada); las pruebas fallaron sin las funciones y fallan con seis mutaciones (forks, minúsculas al comparar y en el slug, repo/rama en `CreateEvent`, tipos desconocidos, ignorar `pushed_at`); Playwright 1440 × 900 (L-4): github.com con 24 repos sin `mike` ni `Portafolio`, la ficha abre, sin errores del sitio (un 403 de api.github.com por límite de consultas sin autenticar, ajeno al cambio).
+- Rinde: evidencia
+- Skills: test-driven-development (github-fichas.test.js), browser-qa, verification-before-completion
+- Revisión: subagente (sin defectos; corregido: la prueba de `aProyecto` pasaba ignorando `pushed_at` y la de `reposPublicos` daba por hecho datos.js)
+- Issues: sin pedidos
+- PR: #38
+
+## Loop 21 · PULIDO · 2026-12-22
+- Qué: en pantallas táctiles (`pointer: coarse`), los campos donde se escribe pasan a 16 px (Terminal, búsqueda de Archivos, Asunto y Mensaje del Correo, buscador de Actividades), y Safari de iOS ya no acerca la página al tocarlos; el prompt de la Terminal sigue al tamaño del historial. En el escritorio no cambia nada.
+- Por qué: el pendiente del loop 3 («El zoom de iOS en campos de 14px… para PULIDO»); los cinco campos tenían entre 12 y 15 px.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 48/base 48, build ok, secretos, frontera); Playwright con iPhone 13: los cinco campos en 16 px, el prompt y `.terminal` en 12 px y sin desborde de la página ni de la Terminal tras `help`; en 1440 × 900 quedan 13,5 / 14 / 14 / 15 / 14,5 px; sin errores de página; capturas de la Terminal y el Correo revisadas. El zoom en sí no se puede reproducir en Chromium.
+- Rinde: producto
+- Skills: browser-qa, verification-before-completion
+- Revisión: subagente (corregido: faltaba la búsqueda de Archivos, y la línea de la Terminal saltaba de 16 a 12 px al dar Enter)
+- Issues: sin pedidos
+- PR: #39
+
+## Loop 22 · CONTENIDO · 2026-12-22
+- Qué: el texto alternativo de la imagen para compartir (`og:image:alt` en `index.html`) nombra lo que se ve: la bienvenida, la Terminal con fastfetch y las carpetas de los proyectos, al arrebol.
+- Por qué: decía «la ventana de bienvenida y sus proyectos … al atardecer»; `public/og.png` muestra además la Terminal, y el sitio llama «Arrebol» a esa fase (`src/hora.js`).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 48/base 48, build ok, secretos, frontera); `public/og.png` mirada contra el texto nuevo; `dist/index.html` lleva el texto nuevo.
+- Rinde: producto (lo que lee un lector de pantalla en la tarjeta del enlace compartido)
+- Skills: verification-before-completion
+- Revisión: propia (una línea de texto, contra la imagen)
+- Issues: sin pedidos
+- PR: #40
+- Siguiente: la API de GitHub de la cuenta no se pudo consultar desde la sesión (proxy), así que la lista de repos públicos no se comparó con `reposConFicha`.
+
+## Loop 23 · ACCESIBILIDAD · 2026-12-22
+- Qué: los íconos de proyectos del escritorio van dentro de un landmark propio (`nav` «Proyectos en el escritorio», como el dock); el lector de pantalla ya los ofrece en su lista de regiones. Con Actividades abierta se oculta el landmark entero.
+- Por qué: el pendiente del loop 19: axe-core 4.10.2 marcaba `region` (moderado) en la lista, que estaba fuera de toda región.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 48/base 48, build ok, secretos, frontera); axe en 1440 × 900: de `region` a ninguna violación (en 390 × 844 la lista no se dibuja y ya daba 0); la caja de la lista sigue en x 1330, y 44, 100 × 527; Playwright: Tab llega a «supermcp» y Enter abre su ficha; el árbol de accesibilidad muestra «Proyectos en el escritorio» y «Dock», y con Actividades abierta solo «Dock»; captura revisada.
+- Rinde: producto
+- Skills: accessibility-review (axe y teclado), browser-qa, verification-before-completion
+- Revisión: subagente (corregido: con Actividades abierta el nav quedaba visible y vacío)
+- Issues: sin pedidos
+- PR: #41
+- Siguiente: la miniatura de supermcp dice «617 skills» y la ficha de skillsf99 «600+»; el README de skillsf99 cuenta 655 en `skills/`.
+
+## Loop 24 · RENDIMIENTO · 2026-12-22
+- Qué: de día, los 20 titileos que no se ven (19 estrellas y la baliza de la antena, con opacidad 0 en la paleta) se pausan, como cuando una ventana tapa la escena; al amanecer, al arrebol y de noche siguen igual. `titileosApagados` en `src/escena.js`, con 3 pruebas.
+- Por qué: con el escritorio quieto de día corrían 25 animaciones, 20 de ellas invisibles, y costaban unos 100 a 140 ms del hilo principal cada 5 s.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 51/base 51, build ok, secretos, frontera declarada); las 3 pruebas fallaron sin `titileosApagados`; Playwright 1440 × 900 de día, 5 s quieto, alternando builds 3 veces: `dev` 103/136/142 ms, 57 a 61 recálculos de estilo y 25 animaciones corriendo; esta 18/22/13 ms, 1 a 2 recálculos y 5 (las nubes); de noche (`escena noche`), las 25 corren en las dos; `dist/assets` de 270.610 a 270.821 bytes.
+- Rinde: producto (menos trabajo con la página quieta, sobre todo en el teléfono)
+- Skills: test-driven-development (escena.test.js), browser-qa (métricas de Chrome en Playwright), verification-before-completion
+- Revisión: subagente (sin defectos; anotó que, al pasar a día, el titileo queda quieto durante el fundido de 1,8 s, sin salto de opacidad)
+- Issues: sin pedidos
+- PR: #42
+- Siguiente: las pruebas no cubren los atributos del JSX ni la regla CSS; un paso de humo en navegador (#34) lo cubriría.
+
+## Loop 25 · PRUEBAS · 2026-12-22
+- Qué: `test/hora-fases.test.js` suma 8 pruebas de `src/hora.js` (la luz de la escena y el reloj de la barra), que no tenían ninguna: el orden de las fases en verano e invierno, las horas de cambio en el solsticio de diciembre y cerca del equinoccio, el mediodía solar, la diferencia de luz entre diciembre y junio, la hora con el horario de verano e invierno de Chile y el cambio de día a la medianoche de Santiago. Corren con la máquina en Asia/Tokyo.
+- Por qué: `faseSolar`, `horaSantiago`, `fechaSantiago`, `diaSantiago` y `fechaLargaSantiago` eran la lógica pura sin prueba que quedaba (cobertura de `hora.js`: 62,8 % de líneas, 12,5 % de funciones).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 59/base 59, build ok, secretos, frontera declarada); 13 mutaciones de `hora.js` (mediodía, estaciones, coseno desfasado, bordes del amanecer y del arrebol, hora local en vez de UTC, sin `h23`, sin zona en cada formateador, mes desde 1) hacen fallar al menos una prueba; pasan con TZ=UTC y TZ=America/Santiago.
+- Rinde: evidencia
+- Skills: test-driven-development (mutaciones en vez de revertir: el código ya existía), verification-before-completion
+- Revisión: subagente (corregido: cuatro mutaciones pasaban, dos de ellas según el TZ de la máquina)
+- Issues: sin pedidos
+- PR: #43
+- Siguiente: `fechaSantiago` depende del CLDR de es-CL de Node («mié 31 dic»); si una versión nueva de Node lo cambia, la prueba lo dirá.
+
+## Loop 26 · CONTENIDO · 2026-12-22
+- Qué: el README («Dónde cambiar las cosas») dice de dónde sale cada texto: lo de Benjamin y sus proyectos, de `src/datos.js`; la Terminal, de `src/terminal.js`; las fichas y el aviso de GitHub, de `src/github.js`; las frases de la luz, de `src/hora.js`; el arranque, de `src/Sistema.jsx`. Suma dónde están las pruebas. El comentario de cabecera de `src/datos.js` dice lo mismo.
+- Por qué: decía «Todo lo que dice el sitio sale de ahí» (`src/datos.js`), y desde los loops 3 y 20 varios textos viven en otros archivos. Las cifras del sitio sí están al día: las de supermcp (306 herramientas de 16 servidores, 287.047 → 1.739 bytes, 91 % y 94 %, 617 skills, gimp 40) coinciden con su README, y las áreas de la miniatura de skillsf99, con su `CATALOGO.md`.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 59/base 59, build ok, secretos, frontera); cada archivo nombrado comprobado con `grep` (`resumirEvento` y `aProyecto` en github.js, `FRASE_FASE` en hora.js, el registro en Sistema.jsx).
+- Rinde: borde (el README del repo; el sitio no cambia)
+- Skills: verification-before-completion
+- Revisión: propia (solo texto, contra el código)
+- Issues: sin pedidos
+- PR: #44
+- Siguiente: la lista de repos públicos sigue sin compararse con `reposConFicha` (la API de la cuenta no responde desde la sesión).
+
+## Loop 27 · PULIDO · 2026-12-22
+- Qué: en el teléfono, el Correo muestra entera la dirección de Para; si no cabe al lado de Copiar, la fila se parte y el botón baja a la derecha. En el escritorio no cambia.
+- Por qué: desde que los campos pasaron a 16 px en pantallas táctiles (loop 21), la dirección se cortaba («bfigueroa@miuande…») en iPhone 13 y Pixel 5 (174 px para 185 de texto).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 59/base 59, build ok, secretos, frontera); Playwright: dirección sin cortar en 320, 360, 375, 390, 412 y 430 px táctiles (dos líneas hasta 390, una desde 412) y en 390, 600 y 1440 px con ratón (una línea, como antes); Copiar sigue diciendo «Copiado»; sin desborde de página ni errores; capturas antes y después en iPhone 13 revisadas.
+- Rinde: producto
+- Skills: browser-qa, verification-before-completion
+- Revisión: subagente (corregido: con `size` la fila se partía sin hacer falta en 412 px y en tres líneas en 360 y 375; ahora la base es 12em)
+- Issues: sin pedidos
+- PR: #45
+- Siguiente: el margen en 412 px es justo (196 px para 186); conviene mirarlo en un iPhone de verdad, cuya fuente puede medir distinto. Sin `:has()` (Safari antes de 15.4) queda como antes, con puntos suspensivos.
+
+## Loop 28 · META · 2026-12-22
+- Qué: la puerta corre `node --test` dos veces, en Asia/Tokyo (UTC+9) y en Pacific/Honolulu (UTC−10) (`ZONAS_PRUEBAS` en `loop/loop.py`), con 3 pruebas en `PruebasEnOtraZona`; si falla en una, la puerta es roja y nombra la zona. `loop/LECCIONES.md`: L-3 pasa a visto 3 y queda promovida en parte; suma L-5 (una regla global para el teléfono cortó el Correo).
+- Por qué: L-3 se vio por tercera vez en el loop 25 (#43): dos mutaciones de `src/hora.js` pasaban o fallaban según el TZ de la máquina. Antes, la puerta corría en la zona de quien la corriera.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 30, check ok, pruebas 59/base 59, build ok, secretos, frontera declarada); con el `loop.py` anterior, 2 de las 3 pruebas nuevas fallan (y con el de dev, las 3); las 59 del sitio pasan en Tokio, Honolulu, UTC y Santiago.
+- Rinde: loop
+- Skills: test-driven-development (PruebasEnOtraZona), verification-before-completion
+- Revisión: subagente (corregido: solo Tokio no atrapaba errores al oeste de UTC, como en Chile; y L-3 daba por existente el recorrido en navegador de #34)
+- Issues: Refs #34
+- PR: #46
+- Siguiente: la otra mitad de L-3 y toda L-2 siguen esperando la respuesta del dueño en #34.
+
+## Loop 29 · ACCESIBILIDAD · 2026-12-22
+- Qué: el título de una ventana de atrás se sigue apagando, pero se lee (opacidad 0,75 en vez de 0,55; los controles siguen al 0,55). La columna «Hecho con / En cifras» de la ficha deja de ser un `aside` dentro de la región de la ventana.
+- Por qué: axe-core 4.10.2 sobre cada ventana y cada menú de la barra, en 390 × 844 y 1440 × 900, de día y de noche: `color-contrast` (serio) en el título inactivo, 3,59:1 sobre la barra clara, y `landmark-complementary-is-top-level` (moderado) en la ficha.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 30, check ok, pruebas 59/base 59, build ok, secretos, frontera); axe otra vez en los ocho recorridos: los dos hallazgos desaparecen; título inactivo 6,64:1 en la barra clara, 8,34 en la oscura y 9,85 en la Terminal (cálculo de la revisión); captura con tres ventanas de atrás revisada.
+- Rinde: producto
+- Skills: accessibility-review (axe), browser-qa, verification-before-completion
+- Revisión: subagente (sin defectos)
+- Issues: sin pedidos
+- PR: #47
+- Siguiente: queda un hallazgo serio que no es del loop: en Ajustes rápidos, el texto de la pastilla activa (blanco sobre el acento #3584e4) da 3,76:1, y su subtítulo (#cde0f8) 2,8:1; arreglarlo toca el acento azul, que LOOP.md §1 reserva al dueño.
+
+## Loop 30 · CONTENIDO · 2026-12-22
+- Qué: nada que cambiar; se volvió a revisar que lo que dice el sitio siga siendo cierto.
+- Por qué: CONTENIDO volvió a ser el modo con más deuda (9), tres iteraciones después del loop 26, que ya lo había revisado entero. Lo verificable sigue al día: supermcp (306 herramientas de 16 servidores, 617 skills) contra su README; skillsf99 («600+»; su `CATALOGO.md` cuenta 663 en `skills/`).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 30, check ok, pruebas 59/base 59, build ok, secretos, frontera); `grep` de las cifras en `src/datos.js` y `src/Vistas.jsx` contra los README y el CATALOGO en `dev`/`master` de cada repo.
+- Rinde: nada (lo verificable está al día; la lista de repos públicos no se puede leer desde la sesión: el proxy niega la API de la cuenta y la página de GitHub)
+- Skills: verification-before-completion
+- Revisión: propia (sin cambios de código que revisar)
+- Issues: sin pedidos
+- PR: #48
+- Siguiente: comparar los repos públicos con `reposConFicha` desde una sesión que alcance api.github.com/users/bfigueroa99/repos.
+
+## Loop 31 · PRUEBAS · 2026-12-22
+- Qué: `test/terminal-ordenes.test.js` suma 8 pruebas de órdenes de la Terminal que no tenían prueba: `ls` sin `-l` (propios, github, vacío, sus alias y la clase de carpeta), `experiencia`, `date` con la hora de Santiago (reloj fijado con `mock.timers`), los gestores de paquetes de otras distros, los editores y el saludo.
+- Por qué: eran las líneas sin cubrir de `src/terminal.js` (95,5 % de líneas, 85,9 % de ramas).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 30, check ok, pruebas 67/base 67, build ok, secretos, frontera declarada); pasan en Asia/Tokyo y Pacific/Honolulu; 16 mutaciones de `terminal.js` atrapadas; `pad` → `padEnd` sobrevive porque con los datos de hoy (períodos de hasta 10 caracteres) dan lo mismo, y un período de 12 caracteres ya no rompe la prueba.
+- Rinde: evidencia
+- Skills: test-driven-development (mutaciones: el código ya existía), verification-before-completion
+- Revisión: subagente (corregido: la prueba de experiencia no calculaba la columna como el código; sumados `fecha`, la segunda línea de apt, `t-dir` y un alias en mayúsculas)
+- Issues: sin pedidos
+- PR: #49
+- Siguiente: `ls <cualquier cosa>` que no sea `github` lista los proyectos propios, cuando bash daría «No existe el archivo o el directorio»; las pruebas no lo fijan.

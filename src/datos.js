@@ -1,5 +1,6 @@
-// Todo lo que dice el sitio sale de aquí. La experiencia y la formación vienen del CV
-// (tmp.pdf, mayo de 2026); supermcp y skillsf99, de sus README.
+// Lo que dice el sitio de Benjamin y de sus proyectos sale de aquí (la Terminal, los avisos de GitHub
+// y las frases de la luz tienen su propio archivo: README, «Dónde cambiar las cosas»). La experiencia
+// y la formación vienen del CV (tmp.pdf, mayo de 2026); supermcp y skillsf99, de sus README.
 
 export const perfil = {
   nombre: 'Benjamin Figueroa Guzman',
@@ -83,7 +84,9 @@ export const categorias = [
 ];
 
 // `vista` elige el dibujo de la miniatura (Vistas.jsx). `codigo` vacío quiere decir que el
-// repo es privado o que el trabajo es de un cliente: la ficha lo dice en vez de enlazar a un 404.
+// código no es público (un repo privado, un trabajo para un cliente o la tesis): la ficha lo dice
+// en su `nota` en vez de enlazar a un 404.
+// `demo: true` muestra «Pedir una demo» en la ficha: solo donde Benjamin puede ofrecerla (#17).
 export const proyectos = [
   {
     slug: 'supermcp',
@@ -106,6 +109,7 @@ export const proyectos = [
     hechoCon: ['Python', 'FastMCP', 'MCP 2025-11-25 y 2026-07-28', 'Sandbox Monty', 'uv'],
     codigo: '',
     nota: 'Repositorio privado',
+    demo: true,
   },
   {
     slug: 'skillsf99',
@@ -128,6 +132,7 @@ export const proyectos = [
     hechoCon: ['Python', 'Agent Skills', 'Claude Code', 'Codex'],
     codigo: '',
     nota: 'Repositorio privado',
+    demo: true,
   },
   {
     slug: 'brunell',

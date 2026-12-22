@@ -1,5 +1,6 @@
-// Miniaturas de los proyectos, dibujadas en SVG. Dos de los proyectos son privados y otros dos
-// son trabajo para terceros, así que no hay capturas que mostrar: cada dibujo resume qué hace.
+// Miniaturas de los proyectos, dibujadas en SVG. Dos de los proyectos son privados, uno es un
+// trabajo para un cliente (Brunell.io) y otro, la tesis (Media Master), así que no hay capturas que
+// mostrar: cada dibujo resume qué hace.
 
 const Marco = ({ fondo, children, etiqueta }) => (
   <svg viewBox="0 0 320 200" role="img" aria-label={etiqueta} preserveAspectRatio="xMidYMid slice">

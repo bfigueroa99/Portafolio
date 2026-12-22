@@ -1,4 +1,5 @@
 import Vista from '../Vistas.jsx';
+import { perfil } from '../datos.js';
 import { Candado, Externo } from '../Iconos.jsx';
 
 export default function Proyecto({ p }) {
@@ -34,6 +35,11 @@ export default function Proyecto({ p }) {
               <Candado /> {p.nota}
             </span>
           )}
+          {!p.codigo && p.demo && (
+            <a className="boton" href={`mailto:${perfil.correo}?subject=${encodeURIComponent(`Demo de ${p.nombre}`)}`} data-autofoco>
+              Pedir una demo
+            </a>
+          )}
         </div>
       </div>
       <div className="ficha-columnas">
@@ -43,7 +49,7 @@ export default function Proyecto({ p }) {
             <p key={t}>{t}</p>
           ))}
         </section>
-        <aside>
+        <div>
           {p.hechoCon.length > 0 && (
             <>
               <h4 className="rotulo">Hecho con</h4>
@@ -67,7 +73,7 @@ export default function Proyecto({ p }) {
               </dl>
             </>
           )}
-        </aside>
+        </div>
       </div>
     </article>
   );

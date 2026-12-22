@@ -2,7 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Escena from './Escena.jsx';
 import Ventana, { ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK } from './Ventana.jsx';
 import { Actividades, AjustesRapidos, Arranque, Aviso, Calendario } from './Sistema.jsx';
-import { enlaces, perfil, proyectos as curados, reposConFicha } from './datos.js';
+import { enlaces, perfil, proyectos as curados } from './datos.js';
+import { enComposicion, queHaceEsc } from './teclas.js';
+import { CLAVE_VISITA, verArranque } from './arranque.js';
+import { escenaCubierta } from './escena.js';
+import { CLAVE_GITHUB, datosGithub, leerCacheGithub, reposPublicos, resumirEvento } from './github.js';
 import { faseSolar, fechaSantiago, FRASE_FASE, haceCuanto, horaSantiago, NOMBRE_FASE, useReloj } from './hora.js';
 import {
   Bateria,
@@ -60,11 +64,10 @@ const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 function useGithub() {
   const [estado, setEstado] = useState({ cargando: true, repos: [], evento: null });
   useEffect(() => {
-    const CLAVE = 'gh-v1';
     try {
-      const guardado = JSON.parse(sessionStorage.getItem(CLAVE) || 'null');
-      if (guardado && Date.now() - guardado.cuando < 10 * 60 * 1000) {
-        setEstado({ cargando: false, ...guardado.datos });
+      const guardado = leerCacheGithub(sessionStorage.getItem(CLAVE_GITHUB));
+      if (guardado) {
+        setEstado({ ...guardado, cargando: false });
         return undefined;
       }
     } catch {
@@ -80,58 +83,20 @@ function useGithub() {
       pedir(`users/${perfil.github}/events/public?per_page=20`),
     ]).then(([r, e]) => {
       if (ctrl.signal.aborted) return;
-      const repos = r.status === 'fulfilled' && Array.isArray(r.value) ? r.value : [];
-      const eventos = e.status === 'fulfilled' && Array.isArray(e.value) ? e.value : [];
+      const { repos, eventos, guardar } = datosGithub(r, e);
       const datos = { repos, evento: resumirEvento(eventos) };
       setEstado({ cargando: false, ...datos });
-      try {
-        sessionStorage.setItem(CLAVE, JSON.stringify({ cuando: Date.now(), datos }));
-      } catch {
-        // Igual que arriba: sin caché no pasa nada.
+      if (guardar) {
+        try {
+          sessionStorage.setItem(CLAVE_GITHUB, JSON.stringify({ cuando: Date.now(), datos }));
+        } catch {
+          // Igual que arriba: sin caché no pasa nada.
+        }
       }
     });
     return () => ctrl.abort();
   }, []);
   return estado;
-}
-
-function resumirEvento(eventos) {
-  for (const ev of eventos) {
-    const repo = ev.repo?.name?.split('/')[1];
-    if (!repo) continue;
-    const texto = {
-      PushEvent: `Benjamin hizo push a ${repo}.`,
-      CreateEvent: ev.payload?.ref_type === 'repository' ? `Benjamin creó ${repo}.` : `Benjamin abrió una rama en ${repo}.`,
-      PullRequestEvent: `Benjamin ${ev.payload?.action === 'closed' ? 'cerró' : 'abrió'} un pull request en ${repo}.`,
-      WatchEvent: `Benjamin marcó con estrella ${repo}.`,
-      ReleaseEvent: `Benjamin publicó una versión de ${repo}.`,
-      IssuesEvent: `Benjamin movió un issue en ${repo}.`,
-    }[ev.type];
-    if (texto) return { texto, cuando: ev.created_at };
-  }
-  return null;
-}
-
-function aProyecto(repo) {
-  return {
-    slug: `gh-${repo.name.toLowerCase()}`,
-    nombre: repo.name,
-    categoria: 'github',
-    etiqueta: 'GitHub',
-    anio: (repo.created_at || '').slice(0, 4),
-    repo: true,
-    lenguaje: repo.language,
-    estrellas: repo.stargazers_count,
-    linea: repo.description || 'Sin descripción todavía.',
-    descripcion: [
-      repo.description || 'Este repo todavía no tiene descripción en GitHub.',
-      `Último cambio: ${haceCuanto(repo.pushed_at)}.`,
-    ],
-    hechoCon: repo.language ? [repo.language] : [],
-    cifras: [],
-    codigo: repo.html_url,
-    sitio: repo.homepage || '',
-  };
 }
 
 // ---------------------------------------------------------------------------------------
@@ -145,7 +110,7 @@ export default function App() {
 
   const [encendida, setEncendida] = useState(() => {
     try {
-      return sinMovimiento() || sessionStorage.getItem('encendida') === '1';
+      return !verArranque({ sinMovimiento: sinMovimiento(), sesion: sessionStorage, local: localStorage });
     } catch {
       return true;
     }
@@ -160,14 +125,19 @@ export default function App() {
   const github = useGithub();
 
   const todos = useMemo(() => {
-    const repos = github.repos.filter((r) => !r.fork && !reposConFicha.has(r.name.toLowerCase())).map(aProyecto);
-    return [...curados, ...repos];
+    return [...curados, ...reposPublicos(github.repos)];
   }, [github.repos]);
 
   useEffect(() => {
     document.documentElement.dataset.tema = tema;
     document.documentElement.dataset.fase = fase;
   }, [tema, fase]);
+
+  // Con la escena tapada por las ventanas, sus animaciones se pausan (styles.css, data-cubierta).
+  const cubierta = escenaCubierta(ventanas, movil, menu);
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-cubierta', cubierta);
+  }, [cubierta]);
 
   useEffect(() => {
     const medir = () => setMovil(esMovil());
@@ -184,6 +154,9 @@ export default function App() {
   // ----- ventanas ------------------------------------------------------------------------
   const abrir = useCallback((app, extra = {}) => {
     const id = extra.id || app;
+    // En el teléfono una ventana llena la pantalla bajo la barra, justo donde sale el aviso:
+    // al abrirla, los avisos se guardan en el calendario, como al desplegar un menú (#14).
+    if (esMovil() && app !== 'inicio') setAvisos([]);
     setVentanas((vs) => {
       zTope.current += 1;
       const ya = vs.find((v) => v.id === id);
@@ -258,16 +231,33 @@ export default function App() {
   const visibles = ventanas.filter((v) => !v.min);
   const activa = visibles.reduce((a, v) => (!a || v.z > a.z ? v : a), null);
 
-  // Esc cierra primero lo desplegado y después la ventana de adelante.
+  // Esc cierra primero lo desplegado y después la ventana de adelante. Si era la última, el foco
+  // vuelve a su botón del dock y no se pierde en la página (#16); si queda otra, la toma esa ventana.
   useEffect(() => {
     const tecla = (e) => {
-      if (e.key !== 'Escape') return;
-      if (menu) setMenu(null);
-      else if (activa) acciones.cerrar(activa.id);
+      // Un Esc durante una composición (IME) es del editor del teclado, no cierra nada.
+      if (e.key !== 'Escape' || enComposicion(e)) return;
+      // Una ventana con un borrador (Correo nuevo con texto) se marca con data-borrador: Esc no
+      // la cierra, esté donde esté el foco, y le avisa para que diga cómo descartarlo.
+      const seccion = activa && document.querySelector(`.ventana[data-ventana="${CSS.escape(activa.id)}"]`);
+      const accion = queHaceEsc({ menu, activa, borrador: Boolean(seccion?.hasAttribute('data-borrador')) });
+      if (accion === 'menu') setMenu(null);
+      else if (accion === 'retener') seccion.dispatchEvent(new CustomEvent('esc-retenido'));
+      else if (accion === 'cerrar') {
+        const ultima = visibles.length === 1;
+        const grupo = grupoDe(activa.app);
+        acciones.cerrar(activa.id);
+        if (ultima) {
+          requestAnimationFrame(() => {
+            const boton = document.querySelector(`.dock [data-grupo="${grupo}"]`) || document.querySelector('.dock .dock-grilla');
+            boton?.focus();
+          });
+        }
+      }
     };
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
-  }, [menu, activa, acciones]);
+  }, [menu, activa, visibles.length, acciones]);
 
   // La tecla Super sola (sin combinarla con otra) abre y cierra Actividades, como en GNOME.
   useEffect(() => {
@@ -290,19 +280,28 @@ export default function App() {
 
   // ----- avisos ------------------------------------------------------------------------
   const cerrarAviso = useCallback((id) => setAvisos((as) => as.filter((a) => a.id !== id)), []);
+  // En el teléfono, una ventana abierta (que no sea la tarjeta de Bienvenida) llena la pantalla.
+  const ventanaPlena = useRef(false);
+  useEffect(() => {
+    ventanaPlena.current = ventanas.some((v) => !v.min && v.id !== 'inicio');
+  }, [ventanas]);
+
   const avisar = useCallback((a) => {
     // En el teléfono, uno a la vez y por menos tiempo: tapan lo que uno está leyendo.
     const telefono = esMovil();
-    setAvisos((as) => [...as.filter((x) => x.id !== a.id), telefono ? { ...a, dura: 6000 } : a].slice(telefono ? -1 : -2));
     setNotis((ns) => [a, ...ns.filter((x) => x.id !== a.id)]);
+    // Sobre una ventana que llena la pantalla, el aviso va directo al calendario (#14).
+    if (telefono && ventanaPlena.current) return;
+    setAvisos((as) => [...as.filter((x) => x.id !== a.id), telefono ? { ...a, dura: 6000 } : a].slice(telefono ? -1 : -2));
   }, []);
 
   const terminarArranque = useCallback(() => {
     setEncendida(true);
     try {
       sessionStorage.setItem('encendida', '1');
+      localStorage.setItem(CLAVE_VISITA, '1');
     } catch {
-      // Sin sessionStorage el arranque se ve de nuevo la próxima vez; no es grave.
+      // Sin almacenamiento el arranque se puede ver de nuevo la próxima vez; no es grave.
     }
   }, []);
 
@@ -408,7 +407,12 @@ export default function App() {
           className={`barra-boton barra-reloj ${menu === 'calendario' ? 'abierta' : ''}`}
           onClick={() => alternar('calendario')}
           aria-expanded={menu === 'calendario'}
-          aria-label={`${fechaSantiago(ahora)}, ${horaSantiago(ahora)} en Santiago. Calendario y avisos`}
+          aria-label={
+            // Empieza con lo que se ve (WCAG 2.5.3): en el teléfono la fecha va oculta y se ve solo la hora.
+            movil
+              ? `${horaSantiago(ahora)}, ${fechaSantiago(ahora)}, Santiago. Calendario y avisos`
+              : `${fechaSantiago(ahora)} ${horaSantiago(ahora)}, Santiago. Calendario y avisos`
+          }
         >
           <span className="barra-fecha">{fechaSantiago(ahora)}</span>
           <time dateTime={ahora.toISOString()}>{horaSantiago(ahora)}</time>
@@ -430,18 +434,22 @@ export default function App() {
       </header>
 
       {!movil && (
-        <ul className="escritorio-iconos" aria-label="Proyectos en el escritorio">
-          {curados.map((p) => (
-            <li key={p.slug}>
-              <button type="button" className="icono-escritorio" onClick={() => abrirProyecto(p.slug)}>
-                <span className="icono-escritorio-carpeta">
-                  <Carpeta emblema={p.codigo ? (p.sitio ? 'red' : undefined) : 'candado'} />
-                </span>
-                <span className="icono-escritorio-nombre">{p.nombre}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        // Un landmark propio, como el dock: así el lector de pantalla los encuentra y no quedan
+        // fuera de toda región (axe, `region`). El nav no lleva estilo: la lista se ubica igual.
+        <nav className="escritorio-nav" aria-label="Proyectos en el escritorio">
+          <ul className="escritorio-iconos">
+            {curados.map((p) => (
+              <li key={p.slug}>
+                <button type="button" className="icono-escritorio" onClick={() => abrirProyecto(p.slug)}>
+                  <span className="icono-escritorio-carpeta">
+                    <Carpeta emblema={p.codigo ? (p.sitio ? 'red' : undefined) : 'candado'} />
+                  </span>
+                  <span className="icono-escritorio-nombre">{p.nombre}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
 
       <main className="ventanas" aria-label={`La compu de ${perfil.nombrePila}`}>
@@ -489,6 +497,7 @@ export default function App() {
               className={`dock-app ${alFrente ? 'al-frente' : ''}`}
               onClick={() => abrirDesdeDock(id)}
               aria-label={APPS[id].nombre}
+              data-grupo={id}
             >
               <Icono />
               <span className="dock-nombre" aria-hidden="true">

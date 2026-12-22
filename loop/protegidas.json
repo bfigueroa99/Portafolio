@@ -1,0 +1,4 @@
+{
+  "ramas": ["master", "dev", "gh-pages"],
+  "porque": "master es el release (lo promueve el dueño), dev se cambia solo por PR fusionado y gh-pages es la publicación vieja: ninguna se empuja a mano ni se borra"
+}

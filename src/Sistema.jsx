@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { diaSantiago, fechaLargaSantiago, FASES, FRASE_FASE, horaSantiago, NOMBRE_FASE } from './hora.js';
+import { textoBuscable } from './buscar.js';
+import { enComposicion } from './teclas.js';
 import { Apagar, Bateria, Campana, Carpeta, IconoFase, Lupa, Red } from './Iconos.jsx';
 import Vista from './Vistas.jsx';
 
@@ -66,12 +68,13 @@ export function Arranque({ alTerminar, fase, quieto }) {
 // ---------------------------------------------------------------------------------------
 export function Aviso({ a, cerrar }) {
   useEffect(() => {
-    const t = setTimeout(() => cerrar(a.id), a.dura || 9000);
+    const t = setTimeout(() => cerrar(a.id), a.dura || 7000);
     return () => clearTimeout(t);
   }, [a, cerrar]);
   const Icono = a.icono;
   return (
-    <div className="aviso" role="status" onClick={(e) => !e.target.closest('button') && cerrar(a.id)}>
+    // Solo la × lo cierra: tocar el cuerpo para leerlo no lo hace desaparecer (#17).
+    <div className="aviso" role="status">
       <span className="aviso-icono">
         <Icono />
       </span>
@@ -259,13 +262,13 @@ function Previa({ v, todos }) {
 export function Actividades({ apps, enlaces, ventanas, iconoDe, todos, abrir, abrirProyecto, cerrarVentana, cerrar }) {
   const [q, setQ] = useState('');
   const campo = useRef(null);
-  const filtro = q.trim().toLowerCase();
+  const filtro = textoBuscable(q.trim());
 
   useEffect(() => {
     campo.current?.focus({ preventScroll: true });
   }, []);
 
-  const coincide = (texto) => texto.toLowerCase().includes(filtro);
+  const coincide = (texto) => textoBuscable(texto).includes(filtro);
   const appsVisibles = apps.filter((a) => !filtro || coincide(`${a.nombre} ${a.claves || ''}`));
   const enlacesVisibles = enlaces.filter((e) => !filtro || coincide(e.titulo));
   const proyectos = filtro ? todos.filter((p) => coincide(`${p.nombre} ${p.linea} ${p.etiqueta}`)).slice(0, 6) : [];
@@ -280,6 +283,12 @@ export function Actividades({ apps, enlaces, ventanas, iconoDe, todos, abrir, ab
   };
 
   const tecla = (e) => {
+    // Durante una composición, Enter y Escape pertenecen al editor del teclado
+    // (Safari la cierra antes del keydown: ese Enter llega con keyCode 229).
+    if (enComposicion(e)) {
+      e.stopPropagation();
+      return;
+    }
     if (e.key === 'Escape' && q) {
       // Primero se borra la búsqueda; el siguiente Esc cierra Actividades.
       e.stopPropagation();

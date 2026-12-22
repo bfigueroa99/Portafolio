@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { categorias, perfil } from '../datos.js';
 import Vista from '../Vistas.jsx';
+import { enComposicion } from '../teclas.js';
 import { Adelante, Atras, Candado, CarpetaSimbolica, Estrella, Globo, Inicio, Lupa } from '../Iconos.jsx';
 
 // Archivos, al estilo de Nautilus: lugares a la izquierda, barra de ruta arriba y la grilla.
@@ -92,6 +93,10 @@ export default function Proyectos({ todos, cargandoGithub, abrirProyecto }) {
               aria-label="Buscar en esta carpeta"
               autoFocus
               onKeyDown={(e) => {
+                if (enComposicion(e)) {
+                  e.stopPropagation();
+                  return;
+                }
                 if (e.key === 'Escape') {
                   e.stopPropagation();
                   setBuscando(false);
@@ -145,13 +150,24 @@ export default function Proyectos({ todos, cargandoGithub, abrirProyecto }) {
                   </span>
                   <span className="tarjeta-nombre">
                     {p.nombre}
-                    {!p.codigo && <Candado />}
+                    {!p.codigo && (
+                      <>
+                        <Candado />
+                        <span className="visualmente-oculto"> (código no público)</span>
+                      </>
+                    )}
                   </span>
                   <span className="tarjeta-linea">{p.linea}</span>
                 </button>
               </li>
             ))}
           </ul>
+        )}
+        {visibles.some((p) => !p.codigo) && (
+          // Qué pasa al abrir una carpeta con candado, antes de abrirla (#17, POR-7).
+          <p className="finder-leyenda">
+            <Candado /> Con candado: el código no es público. La ficha cuenta de qué se trata.
+          </p>
         )}
       </div>
     </div>

@@ -209,6 +209,18 @@ a {
   }
 }
 
+/* Con la escena tapada por una ventana (en el teléfono, o maximizada), sus animaciones se
+   pausan: en SVG corren en el hilo principal y nadie las ve (src/escena.js). */
+[data-cubierta] .escena * {
+  animation-play-state: paused;
+}
+
+/* Lo mismo con un titileo cuya capa no se ve en la fase (de día, las estrellas y la baliza). */
+.escena[data-sin-estrellas] .titila,
+.escena[data-sin-luces] .escena-baliza {
+  animation-play-state: paused;
+}
+
 /* ------------------------------------------------------------------ barra superior (GNOME) */
 
 .barra {
@@ -616,7 +628,12 @@ a {
   filter: brightness(0.9);
 }
 
-.ventana:not(.activa) .ventana-titulo,
+/* Una ventana de atrás se apaga, como en GNOME, pero su título se sigue leyendo: al 0,55 daba 3,6:1 sobre la
+   barra clara; al 0,75 pasa el 4,5:1 de WCAG 1.4.3 (axe, loop 29). Los controles no son texto y siguen al 0,55. */
+.ventana:not(.activa) .ventana-titulo {
+  opacity: 0.75;
+}
+
 .ventana:not(.activa) .ventana-controles {
   opacity: 0.55;
 }
@@ -967,6 +984,17 @@ kbd {
   font-size: 14px;
 }
 
+.finder-leyenda {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 14px 12px;
+  border-top: 1px solid var(--linea);
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+
 .finder-grilla {
   flex: 1;
   display: grid;
@@ -1079,6 +1107,7 @@ kbd {
 
 .ficha-acciones {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -1245,6 +1274,16 @@ kbd {
 
 .notas-item.activa {
   background: var(--chip-fuerte);
+}
+
+/* La hoja llena la ventana: el anillo de foco va por dentro, o el borde de la ventana lo corta. */
+.notas-hoja:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Sobre el fondo de la nota activa, el gris suave no llegaba a 4,5:1 (4,44 de día, 3,9 de noche). */
+.notas-item.activa span {
+  color: var(--tinta);
 }
 
 .notas-hoja {
@@ -1426,10 +1465,26 @@ kbd {
 }
 
 .correo-para {
-  flex: 1;
   font-weight: 550;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* La fila de Para se parte cuando la dirección no cabe al lado de Copiar (en el teléfono, con
+   los campos a 16 px): el botón baja a la derecha y la dirección se lee entera. */
+.correo-campo:has(.correo-para) {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.correo-campo:has(.correo-para) .boton {
+  margin-left: auto;
+}
+
+/* Más específico que `.correo-campo input` (flex: 1, que la dejaría encoger sin partir la fila).
+   12em es el ancho de la dirección con un poco de aire (186 px a 16 px): si no cabe, Copiar baja. */
+.correo-campo:has(.correo-para) .correo-para {
+  flex: 1 1 12em;
 }
 
 .correo-campo input {
@@ -1440,6 +1495,11 @@ kbd {
   outline: none;
   background: none;
   font-size: 14px;
+}
+
+.correo-campo .correo-para:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 3px;
 }
 
 .correo-mensaje {
@@ -1513,13 +1573,13 @@ kbd {
 
 /* ------------------------------------------------------------------ avisos (banners de GNOME) */
 
+/* En el escritorio, abajo a la derecha: arriba tapaban la barra de título y los controles de las ventanas (#14). */
 .avisos {
   position: fixed;
-  top: calc(var(--alto-barra) + 8px);
-  left: 50%;
+  right: 12px;
+  bottom: calc(var(--alto-dock) + 12px);
   z-index: 6000;
-  width: min(420px, calc(100vw - 16px));
-  transform: translateX(-50%);
+  width: min(380px, calc(100vw - 16px));
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1531,7 +1591,7 @@ kbd {
   position: relative;
   display: flex;
   gap: 12px;
-  padding: 12px 40px 12px 12px;
+  padding: 12px 44px 12px 12px;
   border-radius: 14px;
   color: var(--shell-tinta);
   background: var(--shell-fondo);
@@ -1543,6 +1603,13 @@ kbd {
 }
 
 @keyframes entrar-aviso {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes bajar-aviso {
   from {
     opacity: 0;
     transform: translateY(-16px);
@@ -1583,12 +1650,13 @@ kbd {
   color: rgba(255, 255, 255, 0.6);
 }
 
+/* 32 px: con 22 en el teléfono era fácil cerrar el aviso equivocado (WCAG 2.5.8, #17). */
 .aviso-cerrar {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 22px;
-  height: 22px;
+  top: 6px;
+  right: 6px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -1914,7 +1982,7 @@ button.pastilla.activa:hover {
 
 /* En Actividades las ventanas se vuelven miniaturas: las de verdad se esconden. */
 .compu[data-menu='actividades'] .ventanas,
-.compu[data-menu='actividades'] .escritorio-iconos {
+.compu[data-menu='actividades'] .escritorio-nav {
   visibility: hidden;
 }
 
@@ -2311,12 +2379,16 @@ button.pastilla.activa:hover {
   animation: titila 1s steps(2) infinite;
 }
 
+/* Que se vea: quien llega por un enlace tiene que saber que puede saltarlo (#15). */
 .arranque-saltar {
   position: absolute;
   right: 16px;
   bottom: 14px;
-  font-size: 12px;
-  color: #6b6b70;
+  padding: 6px 12px;
+  border: 1px solid #55555c;
+  border-radius: 999px;
+  font-size: 14px;
+  color: #e6e6e9;
 }
 
 /* ------------------------------------------------------------------ teléfono */
@@ -2325,6 +2397,17 @@ button.pastilla.activa:hover {
   :root {
     --ancho-dock: 0px;
     --alto-dock: 72px;
+  }
+
+  /* En el teléfono, arriba: abajo está la tarjeta de Bienvenida, y una ventana que se abre guarda el aviso. */
+  .avisos {
+    top: calc(var(--alto-barra) + 8px);
+    right: 8px;
+    bottom: auto;
+  }
+
+  .avisos .aviso {
+    animation-name: bajar-aviso;
   }
 
   .barra-fecha {
@@ -2472,12 +2555,33 @@ button.pastilla.activa:hover {
     grid-template-rows: auto 1fr;
   }
 
+  /* Las categorías se desplazan de lado: la barra fina deja ver que hay más (#17, POR-6). */
   .finder-lado {
     flex-direction: row;
     overflow-x: auto;
-    padding: 8px 10px;
-    box-shadow: inset 0 -1px var(--linea);
-    scrollbar-width: none;
+    padding: 8px 10px 6px;
+    scrollbar-width: thin;
+    /* La categoría que recibe el foco o el clic queda fuera del desvanecido. */
+    scroll-padding-inline: 0 32px;
+    /* En táctil la barra no se ve hasta tocarla: el borde derecho se desvanece y avisa que sigue. */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+
+  /* Al final del desplazamiento, la última categoría queda fuera del desvanecido. */
+  .finder-lado::after {
+    content: '';
+    flex: none;
+    width: 20px;
+  }
+
+  /* El fondo y la línea de la barra van en el contenedor: así el desvanecido no los corta. */
+  .finder {
+    background: var(--vent-lado);
+  }
+
+  .finder-contenido {
+    box-shadow: inset 0 1px var(--linea);
   }
 
   .finder-rotulo {
@@ -2489,9 +2593,33 @@ button.pastilla.activa:hover {
     gap: 8px;
   }
 
+  /* Con la miniatura a la izquierda, una sola columna deja lugar al texto. */
   .finder-grilla {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     padding: 10px;
+  }
+
+  /* En el teléfono, tarjetas compactas: la miniatura a la izquierda y el texto en dos líneas,
+     para ver los cinco destacados casi sin desplazarse (#17, POR-6). */
+  .tarjeta {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: start;
+    padding: 8px;
+  }
+
+  .tarjeta-vista {
+    grid-row: 1 / 3;
+    margin-bottom: 0;
+  }
+
+  .tarjeta-nombre {
+    min-width: 0;
+    padding-top: 2px;
+    overflow-wrap: anywhere;
   }
 
   .ficha {
@@ -2522,9 +2650,11 @@ button.pastilla.activa:hover {
     box-shadow: inset 0 -1px var(--linea);
   }
 
+  /* Las notas reparten el ancho: las dos se ven enteras en el teléfono, con el subtítulo
+     cortado con «…». Con poco ancho (o con zoom) se encogen en vez de desbordar la fila. */
   .notas-item {
-    flex: none;
-    max-width: 220px;
+    flex: 1 1 140px;
+    min-width: 0;
   }
 
   .notas-hoja {
@@ -2564,12 +2694,6 @@ button.pastilla.activa:hover {
   }
 }
 
-@media (max-width: 400px) {
-  .finder-grilla {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -2577,5 +2701,17 @@ button.pastilla.activa:hover {
     animation-duration: 0.001s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001s !important;
+  }
+}
+
+/* En pantallas táctiles, los campos van a 16 px: con menos, Safari de iOS acerca la página al tocarlos y no la
+   vuelve a alejar. En la Terminal sube solo el campo: el prompt sigue al tamaño del historial. */
+@media (pointer: coarse) {
+  .terminal-linea input,
+  .finder-busqueda,
+  .correo-campo input,
+  .correo-mensaje textarea,
+  .actividades-buscar input {
+    font-size: 16px;
   }
 }
