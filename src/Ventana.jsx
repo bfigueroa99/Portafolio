@@ -108,6 +108,7 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
       style={estilo}
       role="dialog"
       aria-label={v.titulo}
+      data-ventana={v.id}
       aria-hidden={v.min || undefined}
       tabIndex={-1}
       onPointerDownCapture={() => acciones.enfocar(v.id)}

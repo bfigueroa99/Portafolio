@@ -3,6 +3,7 @@ import Escena from './Escena.jsx';
 import Ventana, { ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK } from './Ventana.jsx';
 import { Actividades, AjustesRapidos, Arranque, Aviso, Calendario } from './Sistema.jsx';
 import { enlaces, perfil, proyectos as curados, reposConFicha } from './datos.js';
+import { enComposicion, queHaceEsc } from './teclas.js';
 import { CLAVE_VISITA, verArranque } from './arranque.js';
 import { CLAVE_GITHUB, datosGithub, leerCacheGithub } from './github.js';
 import { faseSolar, fechaSantiago, FRASE_FASE, haceCuanto, horaSantiago, NOMBRE_FASE, useReloj } from './hora.js';
@@ -268,9 +269,15 @@ export default function App() {
   // vuelve a su botón del dock y no se pierde en la página (#16); si queda otra, la toma esa ventana.
   useEffect(() => {
     const tecla = (e) => {
-      if (e.key !== 'Escape') return;
-      if (menu) setMenu(null);
-      else if (activa) {
+      // Un Esc durante una composición (IME) es del editor del teclado, no cierra nada.
+      if (e.key !== 'Escape' || enComposicion(e)) return;
+      // Una ventana con un borrador (Correo nuevo con texto) se marca con data-borrador: Esc no
+      // la cierra, esté donde esté el foco, y le avisa para que diga cómo descartarlo.
+      const seccion = activa && document.querySelector(`.ventana[data-ventana="${CSS.escape(activa.id)}"]`);
+      const accion = queHaceEsc({ menu, activa, borrador: Boolean(seccion?.hasAttribute('data-borrador')) });
+      if (accion === 'menu') setMenu(null);
+      else if (accion === 'retener') seccion.dispatchEvent(new CustomEvent('esc-retenido'));
+      else if (accion === 'cerrar') {
         const ultima = visibles.length === 1;
         const grupo = grupoDe(activa.app);
         acciones.cerrar(activa.id);
