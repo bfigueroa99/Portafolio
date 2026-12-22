@@ -799,11 +799,6 @@ kbd {
   text-align: left;
 }
 
-/* Cada mitad va entera: si no caben juntas, la segunda baja completa (no «Santiago ·» arriba y la hora abajo). */
-.inicio-pista span {
-  white-space: nowrap;
-}
-
 .inicio-pista:hover span:last-child {
   color: var(--tinta);
 }
