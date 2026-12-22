@@ -187,3 +187,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #34
 - PR: #35
 - Siguiente: según lo que responda el dueño en #34, un paso de humo en navegador en la puerta.
+
+## Loop 18 · CONTENIDO · 2026-12-22
+- Qué: el README y los comentarios de `src/Vistas.jsx` y `src/datos.js` ya no llaman «trabajo para terceros» a Media Master: uno es trabajo para un cliente (Brunell.io) y el otro, la tesis.
+- Por qué: lo visto en el loop 12; `src/datos.js` dice «Trabajo para Brunell.io» y «Proyecto de tesis».
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 42/base 42, build ok, secretos, frontera); `grep` de «terceros» y «cliente» sin otras menciones equivocadas.
+- Rinde: borde (el README del repo; el sitio no cambia)
+- Skills: verification-before-completion
+- Revisión: propia (solo texto, contra `src/datos.js`)
+- Issues: sin pedidos
+- PR: #36
