@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { borradorConTexto, enComposicion } from '../src/teclas.js';
+import { borradorConTexto, enComposicion, queHaceEsc } from '../src/teclas.js';
 
 test('un Escape durante una composición es del editor del teclado', () => {
   assert.equal(enComposicion({ key: 'Escape', isComposing: true }), true);
@@ -23,4 +23,17 @@ test('un correo con asunto o mensaje es un borrador que Esc no tira', () => {
 test('un correo vacío o con solo espacios se puede cerrar con Esc', () => {
   assert.equal(borradorConTexto('', ''), false);
   assert.equal(borradorConTexto('  ', '\n\t'), false);
+});
+
+test('Esc cierra primero lo desplegado, aunque haya un borrador', () => {
+  assert.equal(queHaceEsc({ menu: 'actividades', activa: { id: 'contacto' }, borrador: true }), 'menu');
+});
+
+test('Esc retiene la ventana de adelante si tiene un borrador, y si no la cierra', () => {
+  assert.equal(queHaceEsc({ menu: null, activa: { id: 'contacto' }, borrador: true }), 'retener');
+  assert.equal(queHaceEsc({ menu: null, activa: { id: 'contacto' }, borrador: false }), 'cerrar');
+});
+
+test('sin menú ni ventanas, Esc no hace nada', () => {
+  assert.equal(queHaceEsc({ menu: null, activa: null, borrador: false }), 'nada');
 });
