@@ -272,3 +272,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #43
 - Siguiente: `fechaSantiago` depende del CLDR de es-CL de Node («mié 31 dic»); si una versión nueva de Node lo cambia, la prueba lo dirá.
+
+## Loop 26 · CONTENIDO · 2026-12-22
+- Qué: el README («Dónde cambiar las cosas») dice de dónde sale cada texto: lo de Benjamin y sus proyectos, de `src/datos.js`; la Terminal, de `src/terminal.js`; las fichas y el aviso de GitHub, de `src/github.js`; las frases de la luz, de `src/hora.js`; el arranque, de `src/Sistema.jsx`. Suma dónde están las pruebas. El comentario de cabecera de `src/datos.js` dice lo mismo.
+- Por qué: decía «Todo lo que dice el sitio sale de ahí» (`src/datos.js`), y desde los loops 3 y 20 varios textos viven en otros archivos. Las cifras del sitio sí están al día: las de supermcp (306 herramientas de 16 servidores, 287.047 → 1.739 bytes, 91 % y 94 %, 617 skills, gimp 40) coinciden con su README, y las áreas de la miniatura de skillsf99, con su `CATALOGO.md`.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 59/base 59, build ok, secretos, frontera); cada archivo nombrado comprobado con `grep` (`resumirEvento` y `aProyecto` en github.js, `FRASE_FASE` en hora.js, el registro en Sistema.jsx).
+- Rinde: borde (el README del repo; el sitio no cambia)
+- Skills: verification-before-completion
+- Revisión: propia (solo texto, contra el código)
+- Issues: sin pedidos
+- PR: #44
+- Siguiente: la lista de repos públicos sigue sin compararse con `reposConFicha` (la API de la cuenta no responde desde la sesión).
