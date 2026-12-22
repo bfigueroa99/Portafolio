@@ -2517,8 +2517,9 @@ button.pastilla.activa:hover {
     flex-direction: row;
     overflow-x: auto;
     padding: 8px 10px 6px;
-    box-shadow: inset 0 -1px var(--linea);
     scrollbar-width: thin;
+    /* La categoría que recibe el foco o el clic queda fuera del desvanecido. */
+    scroll-padding-inline: 0 32px;
     /* En táctil la barra no se ve hasta tocarla: el borde derecho se desvanece y avisa que sigue. */
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
     mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
@@ -2531,6 +2532,15 @@ button.pastilla.activa:hover {
     width: 20px;
   }
 
+  /* El fondo y la línea de la barra van en el contenedor: así el desvanecido no los corta. */
+  .finder {
+    background: var(--vent-lado);
+  }
+
+  .finder-contenido {
+    box-shadow: inset 0 1px var(--linea);
+  }
+
   .finder-rotulo {
     display: none;
   }
@@ -2540,8 +2550,9 @@ button.pastilla.activa:hover {
     gap: 8px;
   }
 
+  /* Con la miniatura a la izquierda, una sola columna deja lugar al texto. */
   .finder-grilla {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     padding: 10px;
   }
 
@@ -2565,6 +2576,7 @@ button.pastilla.activa:hover {
   .tarjeta-nombre {
     min-width: 0;
     padding-top: 2px;
+    overflow-wrap: anywhere;
   }
 
   .ficha {
@@ -2634,12 +2646,6 @@ button.pastilla.activa:hover {
 
   .terminal {
     font-size: 12px;
-  }
-}
-
-@media (max-width: 559px) {
-  .finder-grilla {
-    grid-template-columns: 1fr;
   }
 }
 
