@@ -49,7 +49,7 @@ export default function Proyecto({ p }) {
             <p key={t}>{t}</p>
           ))}
         </section>
-        <aside>
+        <div>
           {p.hechoCon.length > 0 && (
             <>
               <h4 className="rotulo">Hecho con</h4>
@@ -73,7 +73,7 @@ export default function Proyecto({ p }) {
               </dl>
             </>
           )}
-        </aside>
+        </div>
       </div>
     </article>
   );
