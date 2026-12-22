@@ -50,8 +50,8 @@ RETOMAR, OCUPADA, SIN_PERMISO, SIN_REMOTO = 10, 11, 12, 13
 
 # ---------------------------------------------------------------- utilidades
 
-def sh(*args: str, cwd: Path | None = None, timeout: int = 120) -> subprocess.CompletedProcess:
-    return subprocess.run(list(args), cwd=cwd or RAIZ, capture_output=True, text=True, timeout=timeout)
+def sh(*args: str, cwd: Path | None = None, timeout: int = 120, env: dict | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(list(args), cwd=cwd or RAIZ, capture_output=True, text=True, timeout=timeout, env=env)
 
 
 def git(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
@@ -383,6 +383,11 @@ def paso_check() -> tuple[str, str]:
     return ("verde", "ok") if not errores else ("rojo", "\n".join(errores))
 
 
+# L-3: dos zonas sin horario de verano, una a cada lado de UTC y ninguna la de Santiago. Una prueba que dependa de la
+# hora local de la máquina falla en alguna de las dos, y no según dónde corra la puerta.
+ZONAS_PRUEBAS = ("Asia/Tokyo", "Pacific/Honolulu")  # UTC+9 y UTC-10
+
+
 def paso_pruebas(base: dict) -> tuple[str, str]:
     arch = archivos_prueba()
     if not arch:
@@ -391,12 +396,14 @@ def paso_pruebas(base: dict) -> tuple[str, str]:
         return "verde", "0 pruebas (base 0)"
     if not shutil.which("node"):
         return "entorno", "no hay node"
-    r = sh("node", "--test", *arch, timeout=600)
-    m = re.search(r"^# pass (\d+)", r.stdout, re.M)
-    n = int(m.group(1)) if m else 0
-    if r.returncode != 0:
-        fallas = [l for l in r.stdout.splitlines() if l.startswith("not ok") or "Error" in l][:30]
-        return "rojo", "\n".join(fallas) or r.stdout[-1500:]
+    n = 0
+    for zona in ZONAS_PRUEBAS:
+        r = sh("node", "--test", *arch, timeout=600, env={**os.environ, "TZ": zona})
+        m = re.search(r"^# pass (\d+)", r.stdout, re.M)
+        n = int(m.group(1)) if m else 0
+        if r.returncode != 0:
+            fallas = [l for l in r.stdout.splitlines() if l.startswith("not ok") or "Error" in l][:30]
+            return "rojo", f"con TZ={zona}:\n" + ("\n".join(fallas) or r.stdout[-1500:])
     if n < base.get("pruebas", 0):
         return "rojo", f"{n} pruebas, menos que la base ({base['pruebas']})"
     return "verde", f"{n} pruebas (base {base.get('pruebas', 0)})"
