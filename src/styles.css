@@ -209,6 +209,12 @@ a {
   }
 }
 
+/* Con la escena tapada por una ventana (en el teléfono, o maximizada), sus animaciones se
+   pausan: en SVG corren en el hilo principal y nadie las ve (src/escena.js). */
+[data-cubierta] .escena * {
+  animation-play-state: paused;
+}
+
 /* ------------------------------------------------------------------ barra superior (GNOME) */
 
 .barra {
