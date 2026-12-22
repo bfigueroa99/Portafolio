@@ -294,3 +294,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #45
 - Siguiente: el margen en 412 px es justo (196 px para 186); conviene mirarlo en un iPhone de verdad, cuya fuente puede medir distinto. Sin `:has()` (Safari antes de 15.4) queda como antes, con puntos suspensivos.
+
+## Loop 28 · META · 2026-12-22
+- Qué: la puerta corre `node --test` dos veces, en Asia/Tokyo (UTC+9) y en Pacific/Honolulu (UTC−10) (`ZONAS_PRUEBAS` en `loop/loop.py`), con 3 pruebas en `PruebasEnOtraZona`; si falla en una, la puerta es roja y nombra la zona. `loop/LECCIONES.md`: L-3 pasa a visto 3 y queda promovida en parte; suma L-5 (una regla global para el teléfono cortó el Correo).
+- Por qué: L-3 se vio por tercera vez en el loop 25 (#43): dos mutaciones de `src/hora.js` pasaban o fallaban según el TZ de la máquina. Antes, la puerta corría en la zona de quien la corriera.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 30, check ok, pruebas 59/base 59, build ok, secretos, frontera declarada); con el `loop.py` anterior, 2 de las 3 pruebas nuevas fallan (y con el de dev, las 3); las 59 del sitio pasan en Tokio, Honolulu, UTC y Santiago.
+- Rinde: loop
+- Skills: test-driven-development (PruebasEnOtraZona), verification-before-completion
+- Revisión: subagente (corregido: solo Tokio no atrapaba errores al oeste de UTC, como en Chile; y L-3 daba por existente el recorrido en navegador de #34)
+- Issues: Refs #34
+- PR: #46
+- Siguiente: la otra mitad de L-3 y toda L-2 siguen esperando la respuesta del dueño en #34.
