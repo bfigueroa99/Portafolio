@@ -23,6 +23,10 @@ test('ls lista los proyectos propios en una fila, sin los repos de GitHub, y dic
   }
 });
 
+test('ls marca cada proyecto como carpeta (t-dir), como el color de ls en bash', () => {
+  assert.deepEqual(ejecutar('ls', ctx())[0].partes, [['secreto', 't-dir'], ['  ', ''], ['abierto', 't-dir'], ['  ', '']]);
+});
+
 test('ls github lista solo los repos, con una pista más corta', () => {
   assert.equal(texto(ejecutar('ls github', ctx())), 'gh-x  \nopen <nombre> abre la ficha.');
   assert.equal(texto(ejecutar('ls github/', ctx())), 'gh-x  \nopen <nombre> abre la ficha.');
@@ -37,7 +41,9 @@ test('experiencia da una línea por trabajo, con el período en una columna de 1
   assert.equal(salida.length, experiencia.length);
   salida.forEach((l, i) => {
     const e = experiencia[i];
-    assert.deepEqual(l.partes, [[e.periodo.padEnd(12), 't-tenue'], [`${e.cargo} en ${e.lugar}`, '']]);
+    // Como el `pad` de terminal.js: hasta 12 columnas, y siempre al menos un espacio antes del cargo.
+    const columna = e.periodo + ' '.repeat(Math.max(1, 12 - [...e.periodo].length));
+    assert.deepEqual(l.partes, [[columna, 't-tenue'], [`${e.cargo} en ${e.lugar}`, '']]);
   });
 });
 
@@ -45,7 +51,9 @@ test('date dice la fecha y la hora de Santiago, no las de la máquina', () => {
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-22T11:00:00Z') });
   try {
     assert.deepEqual(ejecutar('date', ctx()), ['mar 22 dic 08:00 (hora de Santiago)']);
-    assert.deepEqual(ejecutar('hora', ctx()), ['mar 22 dic 08:00 (hora de Santiago)']);
+    for (const alias of ['hora', 'fecha']) {
+      assert.deepEqual(ejecutar(alias, ctx()), ['mar 22 dic 08:00 (hora de Santiago)'], alias);
+    }
   } finally {
     mock.timers.reset();
   }
@@ -53,9 +61,11 @@ test('date dice la fecha y la hora de Santiago, no las de la máquina', () => {
 
 test('los gestores de paquetes de otras distros responden como apt sin permiso', () => {
   const apt = ejecutar('apt install cowsay', ctx());
-  assert.equal(apt.length, 2);
-  assert.match(apt[0].error, /^E: No se pudo abrir el fichero de bloqueo/);
-  for (const orden of ['apt-get install x', 'dnf install x', 'pacman -S x']) {
+  assert.deepEqual(apt, [
+    { error: 'E: No se pudo abrir el fichero de bloqueo «/var/lib/dpkg/lock-frontend» - open (13: Permiso denegado)' },
+    { error: 'E: No se pudo obtener el bloqueo de la interfaz de dpkg, ¿es usted superusuario?' },
+  ]);
+  for (const orden of ['apt-get install x', 'dnf install x', 'pacman -S x', 'DNF install x']) {
     assert.deepEqual(ejecutar(orden, ctx()), apt, orden);
   }
 });
