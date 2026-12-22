@@ -2678,10 +2678,10 @@ button.pastilla.activa:hover {
 }
 
 /* En pantallas táctiles, los campos van a 16 px: con menos, Safari de iOS acerca la página al tocarlos y no la
-   vuelve a alejar. La línea de la Terminal sube entera para que el prompt y lo que se escribe midan lo mismo. */
+   vuelve a alejar. En la Terminal sube solo el campo: el prompt sigue al tamaño del historial. */
 @media (pointer: coarse) {
-  .terminal-linea,
   .terminal-linea input,
+  .finder-busqueda,
   .correo-campo input,
   .correo-mensaje textarea,
   .actividades-buscar input {
