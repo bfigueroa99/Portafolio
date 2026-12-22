@@ -208,3 +208,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #37
 - Siguiente: de día, el anillo de foco global (`--foco`, azul al 60 %) da 2,42:1 sobre blanco, bajo el 3:1 de WCAG 1.4.11; subirlo toca el acento azul, que LOOP.md §1 reserva al dueño. Queda `region` (moderado) de los íconos del escritorio.
+
+## Loop 20 · PRUEBAS · 2026-12-22
+- Qué: el aviso de la última actividad en GitHub (`resumirEvento`), la ficha de un repo público (`aProyecto`) y el filtro de la carpeta github.com (`reposPublicos`) pasan de `App.jsx` a `src/github.js`, sin cambiar lo que hacen, con 6 pruebas en `test/github-fichas.test.js`.
+- Por qué: eran la lógica pura sin prueba que quedaba en `App.jsx`.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 27, check ok, pruebas 48/base 48, build ok, secretos, frontera declarada); las pruebas fallaron sin las funciones y fallan con seis mutaciones (forks, minúsculas al comparar y en el slug, repo/rama en `CreateEvent`, tipos desconocidos, ignorar `pushed_at`); Playwright 1440 × 900 (L-4): github.com con 24 repos sin `mike` ni `Portafolio`, la ficha abre, sin errores del sitio (un 403 de api.github.com por límite de consultas sin autenticar, ajeno al cambio).
+- Rinde: evidencia
+- Skills: test-driven-development (github-fichas.test.js), browser-qa, verification-before-completion
+- Revisión: subagente (sin defectos; corregido: la prueba de `aProyecto` pasaba ignorando `pushed_at` y la de `reposPublicos` daba por hecho datos.js)
+- Issues: sin pedidos
+- PR: #38
