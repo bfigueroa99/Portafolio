@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 // Miniaturas de los proyectos, dibujadas en SVG. Dos de los proyectos son privados, uno es un
 // trabajo para un cliente (Brunell.io) y otro, la tesis (Media Master), así que no hay capturas que
 // mostrar: cada dibujo resume qué hace.
@@ -177,15 +179,16 @@ function MediaMaster() {
 }
 
 function Portafolio() {
+  const cielo = useId();
   return (
     <Marco fondo="#2f3b72" etiqueta="Este escritorio sobre la cordillera">
       <defs>
-        <linearGradient id="mini-cielo" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={cielo} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#28336a" />
           <stop offset="1" stopColor="#ee987b" />
         </linearGradient>
       </defs>
-      <rect width="320" height="200" fill="url(#mini-cielo)" />
+      <rect width="320" height="200" fill={`url(#${cielo})`} />
       <path d="M0 132 40 104 70 116 112 78 140 98 176 84 214 60 250 96 286 88 320 110V200H0Z" fill="#a86f8a" />
       <path d="M104 86 112 78 120 88ZM206 68 214 60 224 72ZM170 90 176 84 182 92Z" fill="#ffc7b6" />
       <path d="M0 150 60 138 130 146 200 136 260 144 320 138V200H0Z" fill="#584262" />
