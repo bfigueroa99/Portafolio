@@ -1,9 +1,5 @@
 import { useEffect, useRef } from 'react';
-
-export const ALTO_BARRA = 32;
-// En el escritorio el dock va a la izquierda (como en Ubuntu); en el teléfono, abajo.
-export const ANCHO_DOCK = 68;
-export const ALTO_DOCK_MOVIL = 72;
+import { ALTO_BARRA } from './lugar.js';
 
 // Si la última interacción fue con el teclado, el foco entra al primer control de la ventana;
 // con mouse o dedo se queda en la ventana misma, sin anillo de foco que nadie pidió.

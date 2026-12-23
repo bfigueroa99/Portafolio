@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Escena from './Escena.jsx';
-import Ventana, { ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK } from './Ventana.jsx';
+import Ventana from './Ventana.jsx';
 import { Actividades, AjustesRapidos, Arranque, Avisos, Calendario } from './Sistema.jsx';
 import { enlaces, perfil, proyectos as curados } from './datos.js';
 import { enComposicion, enterRepetido, queHaceEsc } from './teclas.js';
 import { CLAVE_VISITA, verArranque } from './arranque.js';
 import { escenaCubierta } from './escena.js';
+import { acomodar, ANCHO_MOVIL, ubicar } from './lugar.js';
 import { CLAVE_GITHUB, datosGithub, leerCacheGithub, reposPublicos, resumirEvento } from './github.js';
 import { faseSolar, fechaSantiago, FRASE_FASE, haceCuanto, horaSantiago, NOMBRE_FASE, useReloj } from './hora.js';
 import {
@@ -55,7 +56,8 @@ const iconoDe = (app) => APPS[grupoDe(app)]?.icono || IconoArchivos;
 // Con la escena fijada a mano, el sol se pone donde se ve bien para esa fase.
 const AVANCE_MANUAL = { amanecer: 0.165, dia: 0.24, atardecer: 0.98, noche: 1.3 };
 
-const esMovil = () => window.innerWidth < 760;
+const esMovil = () => window.innerWidth < ANCHO_MOVIL;
+const pantalla = () => ({ ancho: window.innerWidth, alto: window.innerHeight });
 const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------------------------------------------------------------------------------------
@@ -140,7 +142,13 @@ export default function App() {
   }, [cubierta]);
 
   useEffect(() => {
-    const medir = () => setMovil(esMovil());
+    const medir = () => {
+      setMovil(esMovil());
+      setVentanas((vs) => {
+        const nuevas = vs.map((v) => acomodar(v, pantalla()));
+        return nuevas.every((v, i) => v === vs[i]) ? vs : nuevas;
+      });
+    };
     window.addEventListener('resize', medir);
     return () => window.removeEventListener('resize', medir);
   }, []);
@@ -173,25 +181,8 @@ export default function App() {
       const ya = vs.find((v) => v.id === id);
       if (ya) return vs.map((v) => (v.id === id ? { ...v, min: false, z: zTope.current } : v));
       const base = APPS[app] || {};
-      const ancho = window.innerWidth;
-      const alto = window.innerHeight;
-      const enTelefono = esMovil();
-      // El dock ocupa la izquierda en el escritorio y abajo en el teléfono.
-      const izq = enTelefono ? 0 : ANCHO_DOCK;
-      const abajo = enTelefono ? ALTO_DOCK_MOVIL : 0;
-      const w = Math.min(extra.w || base.w, ancho - izq - 32);
-      const hMax = alto - ALTO_BARRA - abajo - 24;
-      const h = base.h === null ? null : Math.min(extra.h || base.h, hMax);
       const abiertas = vs.filter((v) => !v.min).length;
-      const desfase = (abiertas % 6) * 28;
-      let x = Math.round(izq + (ancho - izq - w) / 2 + desfase - 60);
-      let y = Math.round(ALTO_BARRA + Math.max(16, (hMax - (h || 380)) / 2) + desfase - 20);
-      if (app === 'inicio') {
-        x = izq + Math.round(Math.max(24, (ancho - izq) * 0.06));
-        y = ALTO_BARRA + Math.round(Math.max(24, alto * 0.1));
-      }
-      x = Math.min(Math.max(izq + 8, x), Math.max(izq + 8, ancho - w - 8));
-      y = Math.max(ALTO_BARRA + 8, Math.min(y, alto - abajo - (h || 420) - 12));
+      const lugar = ubicar({ w: extra.w || base.w, h: base.h === null ? null : extra.h || base.h, esInicio: app === 'inicio' }, abiertas, pantalla());
       return [
         ...vs,
         {
@@ -201,10 +192,7 @@ export default function App() {
           tono: base.tono || 'claro',
           tarjeta: base.tarjeta,
           datos: extra.datos,
-          x,
-          y,
-          w,
-          h,
+          ...lugar,
           z: zTope.current,
           min: false,
           max: false,

@@ -1,4 +1,4 @@
 {
-  "pruebas": 92,
+  "pruebas": 100,
   "nota": "Trinquete: la cantidad de pruebas de node --test solo sube. Subirla se fija en el mismo commit que suma las pruebas; bajarla pide una persona."
 }
