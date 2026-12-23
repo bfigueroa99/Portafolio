@@ -120,13 +120,23 @@ function fastfetch(ctx) {
   });
 }
 
+// Una ruta de esta compu, sin lo que da lo mismo: `~/proyectos/supermcp/`, `./supermcp` y `supermcp` son la misma
+// carpeta. Vacía es ~/proyectos, donde está todo. Una ruta absoluta de otro lado (`/etc`) queda como vino.
+const ruta = (q) =>
+  q
+    .replace(/\/+$/, '')
+    .replace(/^(~|\.|\/home\/benjamin)(\/|$)/, '')
+    .replace(/^proyectos(\/|$)/, '');
+
+const NO_EXISTE = 'No existe el archivo o el directorio';
+
 export function ejecutar(texto, ctx) {
   const [crudo, ...args] = texto.trim().split(/\s+/);
   const cmd = ALIAS[crudo?.toLowerCase()] || crudo?.toLowerCase();
   const banderas = args.filter((a) => a.startsWith('-'));
   const resto = args.filter((a) => !a.startsWith('-'));
   const arg = resto.join(' ').toLowerCase().replace(/\/$/, '');
-  const buscar = (q) => ctx.proyectos.find((p) => p.slug === q || p.nombre.toLowerCase() === q);
+  const buscar = (q) => ctx.proyectos.find((p) => p.slug === ruta(q) || p.nombre.toLowerCase() === ruta(q));
 
   switch (cmd) {
     case undefined:
@@ -145,8 +155,13 @@ export function ejecutar(texto, ctx) {
     case 'whoami':
       return ['benjamin', { tenue: `${perfil.nombre}, ${perfil.cargo.toLowerCase()} en ${perfil.ciudad}. Prueba fastfetch.` }];
     case 'ls': {
-      const github = arg === 'github';
-      const largo = banderas.some((b) => b.includes('l')) || crudo === 'll';
+      const github = ['github', 'github.com'].includes(ruta(arg));
+      if (ruta(arg) && !github) {
+        return buscar(arg)
+          ? [{ tenue: `Lo de adentro está en su ficha: cat ${buscar(arg).slug} la muestra aquí y open ${buscar(arg).slug} la abre.` }]
+          : [{ error: `ls: no se puede acceder a '${resto.join(' ')}': ${NO_EXISTE}` }];
+      }
+      const largo = banderas.some((b) => /^-[^-]*l/.test(b)) || crudo === 'll';
       const lista = ctx.proyectos.filter((p) => Boolean(p.repo) === github);
       if (!lista.length) {
         return [github ? { tenue: 'github.com no contestó todavía. Prueba en un rato.' } : 'Nada por aquí.'];
@@ -174,21 +189,22 @@ export function ejecutar(texto, ctx) {
       ];
     }
     case 'cd':
-      if (!arg || arg === '~') return [];
+      if (!ruta(arg)) return [];
       return buscar(arg)
         ? [{ tenue: `Aquí las carpetas se abren: open ${buscar(arg).slug}` }]
-        : [{ error: `bash: cd: ${resto.join(' ')}: No existe el archivo o el directorio` }];
+        : [{ error: `bash: cd: ${resto.join(' ')}: ${NO_EXISTE}` }];
     case 'pwd':
       return ['/home/benjamin'];
     case 'open':
     case 'cat': {
       if (!arg) return [{ error: `${crudo}: falta un operando. Prueba ls.` }];
-      if (cmd === 'open' && APPS_ABRIBLES[arg]) {
-        ctx.abrir(APPS_ABRIBLES[arg]);
+      const app = ruta(arg) ? APPS_ABRIBLES[arg] : 'proyectos';
+      if (cmd === 'open' && app) {
+        ctx.abrir(app);
         return [];
       }
       const p = buscar(arg);
-      if (!p) return [{ error: `${crudo}: ${resto.join(' ')}: No existe el archivo o el directorio` }];
+      if (!p) return [{ error: `${crudo}: ${resto.join(' ')}: ${NO_EXISTE}` }];
       if (cmd === 'open') {
         ctx.abrirProyecto(p.slug);
         return [];
