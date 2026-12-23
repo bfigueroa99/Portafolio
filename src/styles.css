@@ -1025,6 +1025,10 @@ kbd {
   color: var(--tinta-suave);
 }
 
+.finder-leyenda svg {
+  flex: none;
+}
+
 .finder-grilla {
   flex: 1;
   display: grid;
@@ -1375,6 +1379,10 @@ kbd {
   font-weight: 600;
   font-size: 24px;
   letter-spacing: -0.02em;
+}
+
+.acerca-cabeza .meta {
+  text-wrap: balance;
 }
 
 .acerca-foto {
@@ -2116,6 +2124,15 @@ button.pastilla.activa:hover {
   transition: box-shadow 0.15s ease;
 }
 
+/* Con muchas ventanas se achican, para que las apps de abajo sigan a la vista. */
+.actividades-ventanas.muchas .miniatura-ventana {
+  width: 150px;
+}
+
+.actividades-ventanas.muchas .miniatura-titulo {
+  max-width: 150px;
+}
+
 .miniatura-ventana--oscura {
   background: #1d1d20;
 }
@@ -2156,25 +2173,31 @@ button.pastilla.activa:hover {
   background: var(--chip-fuerte);
 }
 
-.previa span:nth-child(1) {
-  width: 55%;
-  height: 12px;
+.previa--dibujo {
+  padding: 0;
 }
 
-.previa span:nth-child(2) {
-  width: 90%;
+.previa--dibujo svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--chip-fuerte);
 }
 
-.previa span:nth-child(3) {
-  width: 75%;
+.previa-titulo {
+  fill: var(--tinta-suave);
+  opacity: 0.45;
 }
 
-.previa span:nth-child(4) {
-  width: 40%;
-  height: 14px;
-  margin-top: 4px;
-  border-radius: 7px;
-  background: var(--primario);
+.previa-lado {
+  fill: var(--vent-lado);
+}
+
+.previa-boton {
+  fill: var(--primario);
+}
+
+.previa-raya {
+  stroke: var(--linea);
 }
 
 .previa--terminal span {
@@ -2184,8 +2207,15 @@ button.pastilla.activa:hover {
 
 .previa--terminal span:nth-child(1) {
   width: 60%;
-  height: 5px;
   background: var(--acento-claro);
+}
+
+.previa--terminal span:nth-child(2) {
+  width: 90%;
+}
+
+.previa--terminal span:nth-child(3) {
+  width: 75%;
 }
 
 .previa--vista {
@@ -2582,7 +2612,8 @@ button.pastilla.activa:hover {
     height: 56px;
   }
 
-  .miniatura-ventana {
+  .miniatura-ventana,
+  .actividades-ventanas.muchas .miniatura-ventana {
     width: 140px;
   }
 
