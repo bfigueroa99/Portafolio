@@ -381,3 +381,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #56
 - Siguiente: cerrar con × la última ventana (o una miniatura de Actividades) deja el foco en la página; en la Terminal, Shift+Tab no sale del campo.
+
+## Loop 36 · PRUEBAS · 2026-12-23
+- Qué: `test/terminal-entradas.test.js` suma 4 pruebas con entradas raras en la Terminal, y las tablas de apps, alias y fases dejan de heredar (`__proto__: null`).
+- Por qué: `open constructor` abría una ventana vacía y `escena constructor` lanzaba un error después de fijar una fase que no existe; las pruebas solo usaban nombres razonables.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 39, check ok, pruebas 71/base 71, build ok, navegador, secretos, frontera); sin el arreglo fallan 2 de las 4 (las otras 2 fijan lo que ya andaba).
+- Rinde: producto
+- Skills: cazar-bugs (de turno, del foco «código»: ninguna de las tres sugeridas calzaba con PRUEBAS), test-driven-development, verification-before-completion
+- Revisión: propia (tres líneas en tablas, con su prueba en rojo primero)
+- Issues: sin pedidos
+- PR: #57
+- Siguiente: `man help` dice que no hay entrada, justo la que `man` sugiere; `ls foo` lista igual; Tab no completa después de un alias (`abrir n`) ni `ls github`; `open ~/supermcp` no reconoce la ruta.

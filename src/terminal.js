@@ -5,7 +5,10 @@
 import { enlaces, experiencia, perfil, stack } from './datos.js';
 import { fechaSantiago, horaSantiago, NOMBRE_FASE } from './hora.js';
 
+// Las tablas donde se busca lo que escribe la persona no heredan nada (`__proto__: null`): si no, `open constructor`
+// encontraba lo que todo objeto trae y abría una ventana vacía.
 const APPS_ABRIBLES = {
+  __proto__: null,
   proyectos: 'proyectos',
   archivos: 'proyectos',
   notas: 'notas',
@@ -35,6 +38,7 @@ const COMANDOS = [
 ];
 
 const ALIAS = {
+  __proto__: null,
   ayuda: 'help',
   '?': 'help',
   neofetch: 'fastfetch',
@@ -66,7 +70,7 @@ const ALIAS = {
 
 const pad = (s, n) => s + ' '.repeat(Math.max(1, n - [...s].length));
 
-const FASE_DE = { amanecer: 'amanecer', dia: 'dia', día: 'dia', arrebol: 'atardecer', atardecer: 'atardecer', noche: 'noche', auto: null };
+const FASE_DE = { __proto__: null, amanecer: 'amanecer', dia: 'dia', día: 'dia', arrebol: 'atardecer', atardecer: 'atardecer', noche: 'noche', auto: null };
 
 // La cordillera en ASCII, para fastfetch. Todas las filas miden lo mismo.
 const ARTE = [
