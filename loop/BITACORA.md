@@ -392,3 +392,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #57
 - Siguiente: `man help` dice que no hay entrada, justo la que `man` sugiere; `ls foo` lista igual; Tab no completa después de un alias (`abrir n`) ni `ls github`; `open ~/supermcp` no reconoce la ruta.
+
+## Loop 37 · PULIDO · 2026-12-23
+- Qué: un aviso que llega con un menú abierto (ajustes, calendario o Actividades) va directo al calendario; ya no aparece encima del menú.
+- Por qué: abrir un menú guardaba los avisos a la vista, pero no los que llegaban después; en el teléfono, el de bienvenida tapaba la mitad de los ajustes rápidos si se abrían en los primeros segundos.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 39, check ok, pruebas 71/base 71, build ok, navegador, secretos, frontera); Playwright, 3 menús × 390 × 844 y 1440 × 900: de 1 o 2 avisos encima a 0 en los seis, y los dos en el calendario; capturas antes y después revisadas.
+- Rinde: producto
+- Skills: click-path-audit (de turno, reserva), browser-qa, verification-before-completion
+- Revisión: propia (una condición, probada en los seis casos contra la build anterior)
+- Issues: sin pedidos
+- PR: #58
+- Siguiente: en el teléfono, «Escribir el correo» ocupa todo el ancho con el texto a la izquierda; al cambiar la luz, los botones grises de una ventana quedan ilegibles cerca de un segundo; «Escriba para buscar» trata de usted y el resto del sitio, de tú.
