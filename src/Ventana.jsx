@@ -89,7 +89,7 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
     acciones.mover(v.id, a.x, a.y);
   };
 
-  const estilo = movil || v.max ? { zIndex: v.z } : { zIndex: v.z, left: v.x, top: v.y, width: v.w, height: v.h || undefined };
+  const estilo = movil || v.max ? { zIndex: v.z } : { zIndex: v.z, left: v.x, top: v.y, width: v.w, height: v.h || undefined, maxHeight: v.h ? undefined : `calc(100% - ${v.y + 8}px)` };
 
   const clases = [
     'ventana',
