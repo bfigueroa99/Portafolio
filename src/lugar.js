@@ -94,3 +94,24 @@ export function despegar(v, x, y, pantalla) {
   const { w, h } = medida(suya, pantalla);
   return { ...v, ...suya, suya: null, max: false, w, h, x: Math.round(x - ((x - desde) / ancho) * w), y: Math.max(ALTO_BARRA + 4, y - 23) };
 }
+
+// Menos que esto y lo de adentro no se lee.
+export const MINIMO = { w: 400, h: 240 };
+
+// La ventana al tirar `dx`, `dy` de un borde o una esquina: `lado` junta norte, sur, este y oeste (`n`, `se`…). Solo se
+// mueve ese lado; el de enfrente queda fijo, y ninguno pasa por debajo del dock, de la barra ni de la orilla.
+export function estirar(v, lado, dx, dy, pantalla) {
+  const { izq, abajo } = libre(pantalla);
+  const [derecha, fondo] = [v.x + v.w, v.y + v.h];
+  const [minW, minH] = [Math.min(MINIMO.w, v.w), Math.min(MINIMO.h, v.h)];
+  let { x, y, w, h } = v;
+  // Una ventana que ya asomaba fuera de la pantalla no salta hacia adentro al tomarla: el límite parte de donde está.
+  if (lado.includes('o')) x = entre(x + dx, Math.min(x, izq + 8), derecha - minW);
+  if (lado.includes('e')) w = entre(w + dx, minW, Math.max(derecha, pantalla.ancho - 8) - x);
+  if (lado.includes('n')) y = entre(y + dy, Math.min(y, ALTO_BARRA + 8), fondo - minH);
+  if (lado.includes('s')) h = entre(h + dy, minH, Math.max(fondo, abajo - 8) - y);
+  if (lado.includes('o')) w = derecha - x;
+  if (lado.includes('n')) h = fondo - y;
+  if (x === v.x && y === v.y && w === v.w && h === v.h) return v;
+  return { ...v, x, y, w, h, wIdeal: w, hIdeal: h, suya: null };
+}
