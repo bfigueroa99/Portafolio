@@ -3,7 +3,7 @@ import Escena from './Escena.jsx';
 import Ventana, { ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK } from './Ventana.jsx';
 import { Actividades, AjustesRapidos, Arranque, Aviso, Calendario } from './Sistema.jsx';
 import { enlaces, perfil, proyectos as curados } from './datos.js';
-import { enComposicion, queHaceEsc } from './teclas.js';
+import { enComposicion, enterRepetido, queHaceEsc } from './teclas.js';
 import { CLAVE_VISITA, verArranque } from './arranque.js';
 import { escenaCubierta } from './escena.js';
 import { CLAVE_GITHUB, datosGithub, leerCacheGithub, reposPublicos, resumirEvento } from './github.js';
@@ -256,8 +256,20 @@ export default function App() {
     (quien || campo || ventana || document.querySelector('.barra-actividades'))?.focus({ preventScroll: true });
   }, [menu, encendida, activa]);
 
-  // Esc cierra primero lo desplegado y después la ventana de adelante. Si era la última, el foco
-  // vuelve a su botón del dock y no se pierde en la página (#16); si queda otra, la toma esa ventana.
+  // Al cerrar o minimizar la última ventana (con Esc, con sus botones o con `exit`), el foco vuelve a su botón
+  // del dock y no se pierde en la página (#16); si queda otra, la toma esa ventana (Ventana.jsx).
+  const activaAntes = useRef(null);
+  useEffect(() => {
+    const antes = activaAntes.current;
+    activaAntes.current = activa;
+    if (!antes || activa || menu || !encendida) return;
+    const foco = document.activeElement;
+    if (foco !== document.body && !foco.closest('.ventana')) return;
+    const boton = document.querySelector(`.dock [data-grupo="${grupoDe(antes.app)}"]`) || document.querySelector('.dock .dock-grilla');
+    boton?.focus({ preventScroll: true });
+  }, [activa, menu, encendida]);
+
+  // Esc cierra primero lo desplegado y después la ventana de adelante.
   useEffect(() => {
     const tecla = (e) => {
       // Un Esc durante una composición (IME) es del editor del teclado, no cierra nada.
@@ -268,21 +280,17 @@ export default function App() {
       const accion = queHaceEsc({ menu, activa, borrador: Boolean(seccion?.hasAttribute('data-borrador')) });
       if (accion === 'menu') setMenu(null);
       else if (accion === 'retener') seccion.dispatchEvent(new CustomEvent('esc-retenido'));
-      else if (accion === 'cerrar') {
-        const ultima = visibles.length === 1;
-        const grupo = grupoDe(activa.app);
-        acciones.cerrar(activa.id);
-        if (ultima) {
-          requestAnimationFrame(() => {
-            const boton = document.querySelector(`.dock [data-grupo="${grupo}"]`) || document.querySelector('.dock .dock-grilla');
-            boton?.focus();
-          });
-        }
-      }
+      else if (accion === 'cerrar') acciones.cerrar(activa.id);
     };
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
-  }, [menu, activa, visibles.length, acciones]);
+  }, [menu, activa, acciones]);
+
+  useEffect(() => {
+    const frenar = (e) => enterRepetido(e) && e.preventDefault();
+    window.addEventListener('keydown', frenar, true);
+    return () => window.removeEventListener('keydown', frenar, true);
+  }, []);
 
   // La tecla Super sola (sin combinarla con otra) abre y cierra Actividades, como en GNOME.
   useEffect(() => {

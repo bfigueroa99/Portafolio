@@ -141,7 +141,15 @@ export function Calendario({ ahora, fase, notis, limpiar }) {
                 );
               })}
             </ul>
-            <button type="button" className="boton boton--chico" onClick={limpiar}>
+            <button
+              type="button"
+              className="boton boton--chico"
+              onClick={() => {
+                limpiar();
+                // El botón se va con los avisos: el foco se queda en el calendario.
+                raiz.current?.focus({ preventScroll: true });
+              }}
+            >
               Limpiar
             </button>
           </>
@@ -316,12 +324,21 @@ export function Actividades({ apps, enlaces, ventanas, iconoDe, todos, abrir, ab
     }
   };
 
+  // La miniatura se va con su botón: el foco pasa al de al lado o, si no queda ninguna, a Actividades.
+  const raiz = useRef(null);
+  const alCerrar = (e, id) => {
+    const fila = e.currentTarget.closest('li');
+    const vecina = (fila.nextElementSibling || fila.previousElementSibling)?.querySelector('.miniatura-cerrar');
+    (vecina || raiz.current).focus({ preventScroll: !vecina });
+    cerrarVentana(id);
+  };
+
   // Como en GNOME, las minimizadas no salen aquí: vuelven desde el dock.
   const abiertas = ventanas.filter((v) => !v.min);
   const nada = filtro && !appsVisibles.length && !proyectos.length && !enlacesVisibles.length;
 
   return (
-    <div className="actividades" role="dialog" aria-label="Actividades" onClick={(e) => e.target === e.currentTarget && cerrar()}>
+    <div ref={raiz} tabIndex={-1} className="actividades" role="dialog" aria-label="Actividades" onClick={(e) => e.target === e.currentTarget && cerrar()}>
       <label className="actividades-buscar">
         <Lupa />
         <input
@@ -365,7 +382,7 @@ export function Actividades({ apps, enlaces, ventanas, iconoDe, todos, abrir, ab
                   </span>
                   <span className="miniatura-titulo">{v.titulo}</span>
                 </button>
-                <button type="button" className="miniatura-cerrar" onClick={() => cerrarVentana(v.id)} aria-label={`Cerrar ${v.titulo}`}>
+                <button type="button" className="miniatura-cerrar" onClick={(e) => alCerrar(e, v.id)} aria-label={`Cerrar ${v.titulo}`}>
                   ×
                 </button>
               </li>

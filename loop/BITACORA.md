@@ -425,3 +425,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #34
 - PR: #60
 - Siguiente: la puerta no abre el sitio sin JavaScript (loop 38) ni con movimiento reducido.
+
+## Loop 40 · ACCESIBILIDAD · 2026-12-23
+- Qué: al cerrar (×, `exit`) o minimizar la última ventana, el foco vuelve a su botón del dock, como con Esc; cerrar una miniatura en Actividades lo pasa a la de al lado, y «Limpiar» lo deja en el calendario. Dejar Enter apretado activa un botón una sola vez.
+- Por qué: cuando el control que se usó desaparece, el navegador deja el foco en la página y hay que recorrerla entera otra vez (WCAG 2.4.3).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 39, check ok, pruebas 75/base 75, build ok, navegador, secretos, frontera declarada); Playwright con teclado, 8 casos en escritorio, teléfono y movimiento reducido: 20 fallas antes, 0 ahora; Enter sostenido sobre la × cierra una sola ventana.
+- Rinde: producto
+- Skills: accessibility (de turno), test-driven-development, browser-qa, revision-adversaria
+- Revisión: subagente (corregido: con Enter sostenido, el foco nuevo hacía que la misma pulsación cerrara varias ventanas o reabriera la cerrada)
+- Issues: sin pedidos
+- PR: #61
+- Siguiente: la × de un aviso deja el foco en la página; a 320 px de ancho el dock corta el botón de Bienvenida (x = −16); en la Terminal, Shift+Tab no sale del campo.

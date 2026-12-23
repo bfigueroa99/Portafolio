@@ -1703,7 +1703,8 @@ kbd {
   animation: entrar-menu 0.18s var(--suave);
 }
 
-.popover:focus {
+.popover:focus,
+.actividades:focus {
   outline: none;
 }
 
