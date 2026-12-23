@@ -37,7 +37,7 @@ Cada proyecto tiene su dirección: `…/#supermcp` abre su ficha, y `…/#notas`
 - **Textos, experiencia, formación, proyectos y notas**: `src/datos.js`. De ahí sale lo que dice el sitio de mí y de
   mis proyectos. Lo demás tiene su archivo: las órdenes de la Terminal y sus respuestas, en `src/terminal.js`; las
   fichas de los repos públicos y el aviso de la última actividad en GitHub, en `src/github.js`; los nombres de las
-  fases de la luz y sus frases, en `src/hora.js`; el registro del arranque, en `src/Sistema.jsx`.
+  fases de la luz y sus frases, en `src/hora.js`; el registro del arranque, en `src/sistema/Arranque.jsx`.
   Quien abre el sitio sin JavaScript ve el `<noscript>` de `index.html`: la build le pone ahí los proyectos
   (`src/sinjs.js`). También pone en el `<head>` quién soy, en el formato que leen los buscadores (`src/persona.js`).
 - **La escena**: `src/Escena.jsx`. La cordillera, la ciudad y los árboles se generan con una semilla fija; los
@@ -51,7 +51,7 @@ Cada proyecto tiene su dirección: `…/#supermcp` abre su ficha, y `…/#notas`
   fila cortada sin aviso, un control que no se alcanza o el foco del teclado perdido. La puerta
   del loop corre todo: `python3 loop/loop.py puerta`. El navegador lo maneja Playwright, que es solo de desarrollo; si
   no tienes Chrome ni Chromium, `npx playwright install chromium`.
-- **La barra, el dock, Actividades y el arranque**: `src/App.jsx` y `src/Sistema.jsx`; las ventanas, en
+- **La barra, el dock, Actividades y el arranque**: `src/App.jsx` y `src/sistema/`; las ventanas, en
   `src/Ventana.jsx`, con su menú en `src/MenuVentana.jsx`; los íconos, al estilo de Adwaita, en `src/Iconos.jsx`.
 - **Miniaturas de los proyectos**: `src/Vistas.jsx`. Son dibujos en SVG, porque dos de los proyectos son privados,
   uno es un trabajo para un cliente (Brunell.io) y otro es mi tesis (Media Master).

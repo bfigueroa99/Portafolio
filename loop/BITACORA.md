@@ -689,3 +689,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #84
 - Siguiente: la lista de ventanas (abrir, enfocar, cambiar de ficha) sigue dentro de App.jsx, sin pruebas.
+
+## Loop 64 · PULIDO · 2026-12-23
+- Qué: `src/Sistema.jsx` se reparte en `src/sistema/`, una pieza por archivo; un caso más en `test/avisos.test.js`.
+- Por qué: era el pendiente de los loops 53 y 59. Y una corrección: el loop 63 dice «siete mutaciones, siete detectadas» y fueron seis; no quitar el aviso repetido pasaba sin que nada lo notara. Con el caso nuevo, falla.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 121/base 121, build, navegador, secretos, frontera). La mutación pendiente, detectada. Mismo CSS, 0,3 KB menos de JavaScript; tres recorridos de foco, el menú de ventana y los controles tapados, 0 fallas.
+- Rinde: borde (orden interno, sin cambio a la vista)
+- Skills: code-simplification (reserva, pendiente desde el loop 53)
+- Revisión: propia (código movido, no reescrito)
+- Issues: sin pedidos
+- PR: #85
+- Siguiente: `src/App.jsx` pasa de 600 líneas; la lista de ventanas es lo próximo que puede salir, con pruebas.
