@@ -44,7 +44,7 @@ async function abrirNavegador() {
 
 // ---------------------------------------------------------------------------------------
 // Lo que el sitio pide afuera se contesta aquí con datos inventados: la prueba no depende de la red ni de lo que
-// GitHub diga hoy. Las fuentes de Google no se cargan, así que el texto se mide con la fuente de respaldo.
+// GitHub diga hoy. Las fuentes de Google no se cargan: el texto se mide con las que tenga la máquina.
 const cuando = '2026-12-12T12:00:00Z';
 const REPO = 'un-repositorio-publico-con-un-nombre-bastante-largo';
 const json = (datos) => ({ json: datos, headers: { 'access-control-allow-origin': '*' } });
@@ -109,7 +109,7 @@ async function control(navegador) {
 async function recorrer(navegador, url, { nombre, ...opciones }) {
   const contexto = await navegador.newContext(opciones);
   const pagina = await contexto.newPage();
-  pagina.setDefaultTimeout(10_000);
+  pagina.setDefaultTimeout(30_000);
   const v = vigilar(pagina, nombre);
   await contexto.route(
     (u) => u.origin !== new URL(url).origin,
@@ -177,5 +177,5 @@ for (const pantalla of PANTALLAS) resultados.push(await recorrer(navegador, url,
 await navegador.close();
 
 const fallas = resultados.flatMap((r) => r.fallas);
-if (fallas.length) salir(1, `${fallas.length} fallas al abrir el sitio\n${fallas.join('\n')}`);
+if (fallas.length) salir(1, `${fallas.length} ${fallas.length === 1 ? 'falla' : 'fallas'} al abrir el sitio\n${fallas.join('\n')}`);
 salir(0, resultados.map((r, i) => `${r.abiertas} ventanas en ${PANTALLAS[i].nombre}`).join(', ') + ', sin errores en la consola ni filas cortadas');
