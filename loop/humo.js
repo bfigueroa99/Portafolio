@@ -1,7 +1,7 @@
 // La prueba de humo de la puerta (#34): abre la build de dist/ en un navegador de verdad y pasa por cada ventana en
 // tres teléfonos (uno angosto y uno acostado) y en un escritorio. Falla si hay un error en la consola, si una fila se
-// corta de lado sin avisar que sigue (L-2), si un control no se alcanza (L-7) o si un menú de la barra, abierto y
-// cerrado con el teclado, pierde el foco (L-6). También entra por la dirección de un proyecto (`/#supermcp`) y sin
+// corta de lado sin avisar que sigue (L-2), si un control no tiene nombre o no se alcanza (L-7), si un id se repite o si
+// un menú de la barra, abierto y cerrado con el teclado, pierde el foco (L-6). También entra por la dirección de un proyecto (`/#supermcp`) y sin
 // JavaScript, que son otras dos formas de llegar. Sale 0 en verde, 1 con fallas y 3 si no hay con qué abrir el sitio,
 // que es «no evaluado» y no verde.
 //
@@ -105,6 +105,20 @@ function sinAlcance() {
   );
 }
 
+// Corre en la página. Sin nombre, un lector de pantalla dice solo «botón»; con un id repetido, una etiqueta o un
+// `aria-labelledby` lleva al control equivocado.
+function sinNombre() {
+  const controles = [...document.querySelectorAll('button, a, input, textarea')].filter((el) => el.checkVisibility({ visibilityProperty: true }) && !el.closest('[aria-hidden="true"]'));
+  // El texto oculto para el lector no cuenta: un botón que solo trae un ícono con `aria-hidden` no se llama nada.
+  const texto = (n) => (n.nodeType === 3 ? n.data : n.nodeType !== 1 || n.getAttribute('aria-hidden') === 'true' ? '' : n.getAttribute('alt') || [...n.childNodes].map(texto).join(''));
+  const nombre = (el) => el.getAttribute('aria-label') || [...(el.labels || [])].map(texto).join('') || el.title || texto(el);
+  const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
+  return [
+    ...controles.filter((el) => !nombre(el).trim()).map((el) => `un control sin nombre: ${[el.localName, ...el.classList].join('.')}`),
+    ...new Set(ids.filter((id, i) => ids.indexOf(id) !== i).map((id) => `id repetido: ${id}`)),
+  ];
+}
+
 // Anota las fallas de una página: cada una, una vez, con el lugar donde apareció primero.
 function vigilar(pagina, pantalla) {
   const vistas = new Map();
@@ -112,7 +126,7 @@ function vigilar(pagina, pantalla) {
   v.anotar = (falla) => vistas.has(falla) || vistas.set(falla, v.lugar);
   v.mirar = async (lugar) => {
     v.lugar = lugar;
-    for (const mira of [filasCortadas, sinAlcance]) (await pagina.evaluate(mira)).forEach(v.anotar);
+    for (const mira of [filasCortadas, sinAlcance, sinNombre]) (await pagina.evaluate(mira)).forEach(v.anotar);
   };
   pagina.on('console', (m) => m.type() === 'error' && v.anotar(`error en la consola: ${m.text().split('\n')[0]}`));
   pagina.on('pageerror', (e) => v.anotar(`error en la página: ${e.message}`));
@@ -120,8 +134,8 @@ function vigilar(pagina, pantalla) {
 }
 
 // ---------------------------------------------------------------------------------------
-// Antes del sitio, la prueba se prueba (L-3): en una página con los cuatro defectos puestos a propósito tiene que ver
-// esos cuatro, y ninguno en las filas que avisan o caben ni en el botón que se alcanza desplazando.
+// Antes del sitio, la prueba se prueba (L-3): en una página con los seis defectos puestos a propósito tiene que ver
+// esos seis, y ninguno en las filas que avisan o caben ni en el botón que se alcanza desplazando.
 async function control(navegador) {
   const pagina = await navegador.newPage({ viewport: { width: 390, height: 844 } });
   const v = vigilar(pagina, 'control');
@@ -135,12 +149,14 @@ async function control(navegador) {
       <button style="position: absolute; top: 50px">tapado</button><b style="position: absolute; inset: 48px 0 0; background: red"></b>
       <button style="position: absolute; top: 300px">recortado</button>
     </div>
+    <button class="mudo"><i aria-hidden="true">x</i></button>
+    <label for="dos">con etiqueta</label><input id="dos"><b id="dos"></b>
     <script>console.error('a propósito')</script>`);
   await v.mirar('la página de control');
   await pagina.close();
   const fallas = v.fallas();
   const ve = (texto) => fallas.filter((f) => f.includes(texto)).length === 1;
-  if (fallas.length !== 4 || !['div.cortada', 'a propósito', '«tapado»: encima', '«recortado»: lo recorta'].every(ve)) {
+  if (fallas.length !== 6 || !['div.cortada', 'button.mudo', 'repetido: dos', 'a propósito', '«tapado»: encima', '«recortado»: lo recorta'].every(ve)) {
     salir(1, `la prueba de humo no ve lo que tiene que ver; en la página de control vio:\n${fallas.join('\n') || 'nada'}`);
   }
 }
@@ -286,4 +302,4 @@ await navegador.close();
 
 const fallas = [...entradas.flat(), ...resultados.flatMap((r) => r.fallas)];
 if (fallas.length) salir(1, `${fallas.length} ${fallas.length === 1 ? 'falla' : 'fallas'} al abrir el sitio\n${fallas.join('\n')}`);
-salir(0, resultados.map((r, i) => `${r.abiertas} ventanas y ${r.menus} menús en ${PANTALLAS[i].nombre}`).join(', ') + ', por dirección y sin JavaScript; sin errores en la consola, filas cortadas ni controles fuera de alcance');
+salir(0, resultados.map((r, i) => `${r.abiertas} ventanas y ${r.menus} menús en ${PANTALLAS[i].nombre}`).join(', ') + ', por dirección y sin JavaScript; sin errores en la consola, filas cortadas ni controles sin nombre o fuera de alcance');

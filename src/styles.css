@@ -16,7 +16,6 @@
   --alto-dock: 0px;
   --shell-fondo: #2e2e32;
   --shell-tinta: #ffffff;
-  --shell-linea: rgba(255, 255, 255, 0.1);
   --shell-chip: rgba(255, 255, 255, 0.1);
   --shell-chip-fuerte: rgba(255, 255, 255, 0.17);
 }
@@ -26,7 +25,6 @@
 [data-tema='claro'] {
   color-scheme: light;
   --vent-fondo: #fafafb;
-  --vent-solido: #fafafb;
   --vent-barra: #ebebed;
   --vent-lado: #ebebed;
   --vent-vista: #ffffff;
@@ -47,7 +45,6 @@
 [data-tema='oscuro'] {
   color-scheme: dark;
   --vent-fondo: #222226;
-  --vent-solido: #222226;
   --vent-barra: #2e2e32;
   --vent-lado: #2e2e32;
   --vent-vista: #1d1d20;

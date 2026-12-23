@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 // Íconos al estilo de GNOME (Adwaita): formas libres con volumen suave, no cuadrados iguales
 // como en macOS. Los de GitHub y LinkedIn son "apps web" y conservan su marca.
 
@@ -52,21 +54,25 @@ export const IconoNotas = () => (
   </Svg>
 );
 
-export const IconoAcerca = () => (
-  <Svg>
-    <defs>
-      <clipPath id="ic-acerca">
-        <circle cx="32" cy="31" r="26" />
-      </clipPath>
-    </defs>
-    <circle cx="32" cy="33" r="26" fill="#1a5fb4" />
-    <circle cx="32" cy="31" r="26" fill="#3584e4" />
-    <g clipPath="url(#ic-acerca)">
-      <circle cx="32" cy="25" r="9.5" fill="#fff" />
-      <path d="M12 58c0-12 9-20 20-20s20 8 20 20Z" fill="#fff" />
-    </g>
-  </Svg>
-);
+// El recorte lleva un id propio en cada copia: el ícono sale a la vez en el dock, en Actividades y en su ventana.
+export const IconoAcerca = () => {
+  const recorte = useId();
+  return (
+    <Svg>
+      <defs>
+        <clipPath id={recorte}>
+          <circle cx="32" cy="31" r="26" />
+        </clipPath>
+      </defs>
+      <circle cx="32" cy="33" r="26" fill="#1a5fb4" />
+      <circle cx="32" cy="31" r="26" fill="#3584e4" />
+      <g clipPath={`url(#${recorte})`}>
+        <circle cx="32" cy="25" r="9.5" fill="#fff" />
+        <path d="M12 58c0-12 9-20 20-20s20 8 20 20Z" fill="#fff" />
+      </g>
+    </Svg>
+  );
+};
 
 export const IconoCorreo = () => (
   <Svg>
