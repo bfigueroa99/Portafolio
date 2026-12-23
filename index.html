@@ -44,12 +44,19 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2308090b'/%3E%3Ctext x='50' y='66' font-size='54' text-anchor='middle' fill='%2362a0ea' font-family='monospace' font-weight='700'%3EB%3C/text%3E%3C/svg%3E" />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Mientras baja el JavaScript ya se ve la consola del arranque (Arranque.jsx), y no una página vacía. React la
+         reemplaza al montar. -->
+    <div id="root">
+      <div class="arranque" aria-hidden="true">
+        <span class="arranque-cabeza">Cordillera GNU/Linux 6.12.0-andes (tty1)</span>
+        <span class="arranque-cursor"></span>
+      </div>
+    </div>
     <noscript>
       <!-- Encima de todo y con su propio desplazamiento: la página del escritorio no se desplaza (styles.css) y
            dejaba este texto debajo de la pantalla. -->
       <style>
-        .sin-js { position: fixed; inset: 0; overflow: auto; box-sizing: border-box; padding: 32px 20px; background: #08090b; color: #eceae4; font: 16px/1.6 system-ui, sans-serif }
+        .sin-js { position: fixed; z-index: 10000; inset: 0; overflow: auto; box-sizing: border-box; padding: 32px 20px; background: #08090b; color: #eceae4; font: 16px/1.6 system-ui, sans-serif }
         .sin-js > * { max-width: 640px; margin-left: auto; margin-right: auto }
         .sin-js a { color: #62a0ea }
       </style>

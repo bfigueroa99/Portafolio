@@ -188,9 +188,10 @@ async function sinJavaScript(navegador, url) {
     const seVeEntera = await pagina.locator('.sin-js').evaluate((el) => {
       const { top, bottom } = el.getBoundingClientRect();
       const cabe = el.scrollHeight <= el.clientHeight || /auto|scroll/.test(getComputedStyle(el).overflowY);
-      return cabe && top >= 0 && bottom <= window.innerHeight;
+      const encima = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+      return cabe && top >= 0 && bottom <= window.innerHeight && el.contains(encima);
     });
-    if (!seVeEntera) v.anotar('lo que no cabe en la pantalla no se puede ver');
+    if (!seVeEntera) v.anotar('algo la tapa, o lo que no cabe en la pantalla no se puede ver');
     const texto = await pagina.locator('.sin-js').innerText();
     for (const { nombre } of proyectos) if (!texto.includes(nombre)) v.anotar(`falta ${nombre}`);
     if (/<!--/.test(await pagina.locator('.sin-js').innerHTML())) v.anotar('quedó una marca sin llenar (vite.config.js)');
