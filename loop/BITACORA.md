@@ -370,3 +370,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #55
 - Siguiente: el catálogo de skillsf99 ya pasa de 700 skills (705 en su `master`) y el sitio dice «más de 600» y «600+»: sigue siendo cierto, pero queda corto.
+
+## Loop 35 · ACCESIBILIDAD · 2026-12-23
+- Qué: el calendario y los ajustes rápidos reciben el foco al abrirse, y al cerrar cualquier menú (también Actividades) el foco vuelve a quien lo abrió; elegir en Actividades una ventana que ya estaba adelante lo deja en ella. Con movimiento reducido las transiciones se apagan del todo.
+- Por qué: con teclado, Tab en un menú abierto seguía por el escritorio de atrás, y al cerrarlo el foco caía en la página (WCAG 2.4.3).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 39, check ok, pruebas 67/base 67, build ok, navegador, secretos, frontera); Playwright con teclado, 7 recorridos × 2 esperas (0,1 y 1 s) en escritorio, teléfono y movimiento reducido: 0 fallas; Safari de iOS solo emulado (no da foco a los botones): el foco queda en la ventana, no en el campo.
+- Rinde: producto
+- Skills: accessibility (de turno: gestión del foco), browser-qa, revision-adversaria
+- Revisión: subagente, 2 ciclos (corregido: con Actividades abierta más de 0,3 s, o con movimiento reducido, el foco se perdía igual, porque `visibility` tenía una transición al reaparecer; y en un iPhone cerrar un menú habría abierto el teclado)
+- Issues: sin pedidos
+- PR: #56
+- Siguiente: cerrar con × la última ventana (o una miniatura de Actividades) deja el foco en la página; en la Terminal, Shift+Tab no sale del campo.

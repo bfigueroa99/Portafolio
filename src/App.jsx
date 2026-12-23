@@ -145,7 +145,16 @@ export default function App() {
     return () => window.removeEventListener('resize', medir);
   }, []);
 
-  const alternar = useCallback((m) => setMenu((actual) => (actual === m ? null : m)), []);
+  // Quién tenía el foco al desplegar algo: al cerrarlo sin elegir nada, el foco vuelve ahí.
+  const abridor = useRef(null);
+  const alternar = useCallback((m) => {
+    // Con otro menú ya desplegado, el que vale es quien abrió el primero o el botón que se usó ahora.
+    const quien = document.activeElement;
+    const enMenu = Boolean(quien?.closest('.popover, .actividades'));
+    if (quien !== document.body && !enMenu) abridor.current = quien;
+    else if (!document.querySelector('.popover, .actividades')) abridor.current = null;
+    setMenu((actual) => (actual === m ? null : m));
+  }, []);
   // Como en GNOME, al desplegar algo los avisos se guardan: siguen en el calendario.
   useEffect(() => {
     if (menu) setAvisos([]);
@@ -230,6 +239,20 @@ export default function App() {
 
   const visibles = ventanas.filter((v) => !v.min);
   const activa = visibles.reduce((a, v) => (!a || v.z > a.z ? v : a), null);
+
+  // Al cerrar lo desplegado, lo que tenía el foco desaparece y el navegador lo deja en la página: vuelve a
+  // quien lo abrió o, si ya no está o se eligió algo en Actividades, a la ventana de adelante.
+  const menuAntes = useRef(null);
+  useEffect(() => {
+    const antes = menuAntes.current;
+    menuAntes.current = menu;
+    if (!antes || menu || !encendida || document.activeElement !== document.body) return;
+    const quien = abridor.current?.isConnected ? abridor.current : null;
+    const ventana = activa && document.querySelector(`.ventana[data-ventana="${CSS.escape(activa.id)}"]`);
+    // Con el dedo va a la ventana y no a su campo: enfocarlo abriría el teclado del teléfono.
+    const campo = !window.matchMedia('(pointer: coarse)').matches && ventana?.querySelector('[data-autofoco="siempre"]');
+    (quien || campo || ventana || document.querySelector('.barra-actividades'))?.focus({ preventScroll: true });
+  }, [menu, encendida, activa]);
 
   // Esc cierra primero lo desplegado y después la ventana de adelante. Si era la última, el foco
   // vuelve a su botón del dock y no se pierde en la página (#16); si queda otra, la toma esa ventana.
@@ -472,8 +495,14 @@ export default function App() {
           ventanas={ventanas}
           iconoDe={iconoDe}
           todos={todos}
-          abrir={abrir}
-          abrirProyecto={abrirProyecto}
+          abrir={(...que) => {
+            abridor.current = null;
+            abrir(...que);
+          }}
+          abrirProyecto={(slug) => {
+            abridor.current = null;
+            abrirProyecto(slug);
+          }}
           cerrarVentana={acciones.cerrar}
           cerrar={() => setMenu(null)}
         />

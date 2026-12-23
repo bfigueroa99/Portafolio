@@ -92,6 +92,16 @@ export function Aviso({ a, cerrar }) {
   );
 }
 
+// Lo que se despliega de la barra recibe el foco al abrirse: el lector de pantalla dice qué es y Tab sigue
+// por sus controles, no por lo que quedó debajo.
+function useFocoAlAbrir() {
+  const ref = useRef(null);
+  useEffect(() => {
+    ref.current?.focus({ preventScroll: true });
+  }, []);
+  return ref;
+}
+
 // ---------------------------------------------------------------------------------------
 // El calendario de la barra: avisos a la izquierda, el mes a la derecha.
 const DIAS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -99,6 +109,7 @@ const mayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const fmtMes = new Intl.DateTimeFormat('es-CL', { timeZone: 'UTC', month: 'long', year: 'numeric' });
 
 export function Calendario({ ahora, fase, notis, limpiar }) {
+  const raiz = useFocoAlAbrir();
   const { anio, mes, dia } = diaSantiago(ahora);
   const larga = fechaLargaSantiago(ahora);
   const semanas = useMemo(() => {
@@ -110,7 +121,7 @@ export function Calendario({ ahora, fase, notis, limpiar }) {
   }, [anio, mes]);
 
   return (
-    <div className="popover calendario" role="dialog" aria-label="Calendario y avisos">
+    <div ref={raiz} tabIndex={-1} className="popover calendario" role="dialog" aria-label="Calendario y avisos">
       <section className="cal-avisos" aria-label="Avisos">
         {notis.length ? (
           <>
@@ -184,8 +195,9 @@ export function Calendario({ ahora, fase, notis, limpiar }) {
 // ---------------------------------------------------------------------------------------
 // Los ajustes rápidos: la luz de la escena y reiniciar.
 export function AjustesRapidos({ fase, faseManual, setFaseManual, reiniciar }) {
+  const raiz = useFocoAlAbrir();
   return (
-    <div className="popover ajustes" role="dialog" aria-label="Ajustes rápidos">
+    <div ref={raiz} tabIndex={-1} className="popover ajustes" role="dialog" aria-label="Ajustes rápidos">
       <div className="ajustes-cabeza">
         <span className="ajustes-bateria">
           <Bateria /> 100 %
