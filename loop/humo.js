@@ -80,7 +80,7 @@ function vigilar(pagina, pantalla) {
     v.lugar = lugar;
     (await pagina.evaluate(filasCortadas)).forEach(v.anotar);
   };
-  pagina.on('console', (m) => m.type() === 'error' && v.anotar(`error en la consola: ${m.text()}`));
+  pagina.on('console', (m) => m.type() === 'error' && v.anotar(`error en la consola: ${m.text().split('\n')[0]}`));
   pagina.on('pageerror', (e) => v.anotar(`error en la página: ${e.message}`));
   return v;
 }
