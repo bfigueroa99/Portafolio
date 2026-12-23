@@ -66,7 +66,7 @@ test('de ficha en ficha se pasa por todos los destacados y se vuelve al primero,
 
 test('una tecnología lleva a sus proyectos por la palabra entera, y la búsqueda de Archivos los encuentra', () => {
   const slugs = (t) => hechosCon(t).map((p) => p.slug);
-  assert.deepEqual(slugs('React'), ['media-master', 'portafolio']);
+  assert.deepEqual(slugs('React'), ['media-master', 'poliglota', 'r6-replay-lab', 'portafolio']);
   assert.deepEqual(slugs('MCP'), ['supermcp'], 'también con versiones detrás');
   assert.deepEqual(slugs('C'), [], 'C no es CSS ni Claude Code');
   for (const t of stack.flatMap((g) => g.items)) {

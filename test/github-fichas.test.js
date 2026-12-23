@@ -69,9 +69,11 @@ test('un repo sin descripción, lenguaje ni sitio lo dice en vez de quedar vací
 test('la carpeta github.com no repite forks ni los repos que ya tienen ficha', () => {
   // Los que tienen ficha salen de datos.js, con otra capitalización: la comparación no la mira.
   const conFicha = [...reposConFicha].map((n) => ({ name: n.toUpperCase(), html_url: 'u' }));
-  const repos = [...conFicha, { name: 'mike', fork: true, html_url: 'u' }, { name: 'Poliglota', html_url: 'u' }];
+  const repos = [...conFicha, { name: 'mike', fork: true, html_url: 'u' }, { name: 'sin-ficha', html_url: 'u' }];
   assert.ok(conFicha.length > 0);
-  assert.deepEqual(reposPublicos(repos).map((p) => p.nombre), ['Poliglota']);
+  assert.deepEqual(reposPublicos(repos).map((p) => p.nombre), ['sin-ficha']);
+  // Cada proyecto con código público cuenta, sin que haya que acordarse de anotarlo.
+  for (const nombre of ['GraphBranch', 'Poliglota', 'r6-replay-lab', 'Portafolio']) assert.ok(reposConFicha.has(nombre.toLowerCase()), nombre);
 });
 
 test('una etiqueta no es una rama, y un pull request que solo se editó no se cuenta como abierto', () => {
