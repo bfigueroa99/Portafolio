@@ -7,24 +7,17 @@ export default function Acerca({ abrir }) {
   return (
     <div className="acerca">
       <header className="acerca-cabeza">
-        {sinFoto ? (
-          <span className="acerca-foto acerca-foto--letra" aria-hidden="true">
-            B
-          </span>
-        ) : (
-          <img
-            className="acerca-foto"
-            src={`https://github.com/${perfil.github}.png?size=160`}
-            alt=""
-            width="80"
-            height="80"
-            onError={() => setSinFoto(true)}
-          />
-        )}
+        {/* La inicial queda debajo: se ve mientras la foto llega de GitHub, y si no llega. */}
+        <span className="acerca-foto acerca-foto--letra">
+          <span aria-hidden="true">B</span>
+          {!sinFoto && (
+            <img src={`https://github.com/${perfil.github}.png?size=160`} alt="" width="80" height="80" onError={() => setSinFoto(true)} />
+          )}
+        </span>
         <div>
           <h3>{perfil.nombre}</h3>
           <p className="meta">
-            {perfil.cargo} · {perfil.ciudad}
+            {`${perfil.cargo}\u00a0· ${perfil.ciudad}`}
           </p>
           <div className="acerca-enlaces">
             <button type="button" className="boton boton--primario boton--chico" data-autofoco onClick={() => abrir('contacto')}>

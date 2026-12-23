@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import { experiencia } from '../src/datos.js';
-import { ejecutar } from '../src/terminal.js';
+import { ejecutar, opcionesCompletar, SALUDO } from '../src/terminal.js';
 
 // Lo que la Terminal ya hacía y no tenía prueba: ls sin -l, experiencia, date y los alias de órdenes conocidas.
 
@@ -24,7 +24,7 @@ test('ls lista los proyectos propios en una fila, sin los repos de GitHub, y dic
 });
 
 test('ls marca cada proyecto como carpeta (t-dir), como el color de ls en bash', () => {
-  assert.deepEqual(ejecutar('ls', ctx())[0].partes, [['secreto', 't-dir'], ['  ', ''], ['abierto', 't-dir'], ['  ', '']]);
+  assert.deepEqual(ejecutar('ls', ctx())[0].partes, [['secreto', 't-dir', 'open secreto'], ['  ', ''], ['abierto', 't-dir', 'open abierto'], ['  ', '']]);
 });
 
 test('ls github lista solo los repos, con una pista más corta', () => {
@@ -78,4 +78,17 @@ test('cualquier editor responde como vim, y el saludo, en mayúsculas o minúscu
   for (const orden of ['hola', 'Hola', 'hi', 'HELLO']) {
     assert.deepEqual(ejecutar(orden, ctx()), ['¡Hola! Escribe help para ver qué hay por aquí.'], orden);
   }
+});
+
+test('todo lo que se puede tocar es una orden que existe, y solo espera algo más la que lo necesita', () => {
+  const tocables = (lineas) => lineas.flatMap((l) => (l.partes || []).map(([, , orden]) => orden).filter(Boolean));
+  const ayuda = tocables(ejecutar('help', ctx()));
+  assert.equal(ayuda.length, 15);
+  assert.deepEqual(ayuda.filter((o) => o.endsWith(' ')), ['open ', 'cat ', 'escena ', 'man ']);
+  for (const orden of [...ayuda, ...tocables([SALUDO])]) {
+    const nombre = orden.trim();
+    assert.ok(opcionesCompletar(nombre, []).includes(nombre), orden);
+  }
+  // Lo que ls muestra abre su ficha, también en la lista larga.
+  for (const ls of ['ls', 'ls -l']) assert.deepEqual(tocables(ejecutar(ls, ctx())), ['open secreto', 'open abierto'], ls);
 });

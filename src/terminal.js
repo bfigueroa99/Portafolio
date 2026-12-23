@@ -69,6 +69,20 @@ const ALIAS = {
   emacs: 'vim',
 };
 
+// La tercera parte de un trozo de línea es lo que corre al tocarlo. Si termina en espacio, solo se escribe: falta decir
+// sobre qué (`open <nombre>`).
+export const SALUDO = {
+  partes: [
+    ['Escribe ', ''],
+    ['help', 't-dir', 'help'],
+    [' para ver lo que sé hacer, o ', ''],
+    ['fastfetch', 't-dir', 'fastfetch'],
+    [' para el resumen.', ''],
+  ],
+};
+
+const ordenDe = (sinopsis) => sinopsis.split(' ')[0] + (sinopsis.includes('<') ? ' ' : '');
+
 const pad = (s, n) => s + ' '.repeat(Math.max(1, n - [...s].length));
 
 const FASE_DE = { __proto__: null, amanecer: 'amanecer', dia: 'dia', día: 'dia', arrebol: 'atardecer', atardecer: 'atardecer', noche: 'noche', auto: null };
@@ -162,7 +176,14 @@ export function ejecutar(texto, ctx) {
       return [
         'GNU bash, versión 5.2. Lo que sé hacer:',
         '',
-        ...COMANDOS.map(([c, d]) => `  ${pad(c, 20)}${d}`),
+        ...COMANDOS.map(([c, d]) => ({
+          sangrada: true,
+          partes: [
+            ['  ', ''],
+            [c, 't-dir', ordenDe(c)],
+            [`${' '.repeat(20 - c.length)}${d}`, ''],
+          ],
+        })),
         '',
         { tenue: 'Tab completa, ↑ y ↓ recorren el historial, Ctrl+C corta la línea.' },
       ];
@@ -190,13 +211,13 @@ export function ejecutar(texto, ctx) {
               // Sin permiso de lectura para otros: así se ve un repo privado. La fecha va como
               // con --time-style=+%Y, que es lo que se sabe de cada proyecto.
               [`${p.codigo ? 'drwxr-xr-x' : 'drwx------'} 2 benjamin benjamin 4096 ${String(p.anio || '').slice(0, 4).padEnd(4)} `, ''],
-              [p.slug, 't-dir'],
+              [p.slug, 't-dir', `open ${p.slug}`],
             ],
           })),
         ];
       }
       return [
-        { partes: lista.flatMap((p) => [[p.slug, 't-dir'], ['  ', '']]) },
+        { partes: lista.flatMap((p) => [[p.slug, 't-dir', `open ${p.slug}`], ['  ', '']]) },
         {
           tenue: github
             ? 'open <nombre> abre la ficha.'

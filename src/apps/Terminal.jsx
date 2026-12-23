@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { fechaSantiago, horaSantiago } from '../hora.js';
 import { enComposicion } from '../teclas.js';
-import { COLORES, ejecutar, opcionesCompletar } from '../terminal.js';
+import { COLORES, ejecutar, opcionesCompletar, SALUDO } from '../terminal.js';
 
 // Una terminal de Linux con bash: la ventana, el historial y el teclado. Las órdenes y lo que
 // responden viven en src/terminal.js.
@@ -12,7 +12,7 @@ const Prompt = () => (
   </span>
 );
 
-function Linea({ l }) {
+function Linea({ l, tocar }) {
   if (typeof l === 'string') return <p>{l || '\u00a0'}</p>;
   if (l.error) return <p className="t-error">{l.error}</p>;
   if (l.tenue) return <p className="t-tenue">{l.tenue}</p>;
@@ -24,12 +24,19 @@ function Linea({ l }) {
     );
   }
   return (
-    <p>
-      {l.partes.map(([t, c], i) => (
-        <span key={i} className={c || undefined}>
-          {t}
-        </span>
-      ))}
+    <p className={l.sangrada ? 't-sangrada' : undefined}>
+      {l.partes.map(([t, c, orden], i) =>
+        orden ? (
+          // Fuera del recorrido con Tab: con el teclado la orden se escribe, y Shift+Tab sale de la Terminal de una vez.
+          <button key={i} type="button" tabIndex={-1} className={`t-orden ${c}`} onClick={(e) => tocar(e, orden)}>
+            {t}
+          </button>
+        ) : (
+          <span key={i} className={c || undefined}>
+            {t}
+          </span>
+        ),
+      )}
       {l.colores &&
         COLORES.map((c) => (
           <span key={c} className="t-color" style={{ background: c }}>
@@ -43,7 +50,7 @@ function Linea({ l }) {
 export default function Terminal({ ctx }) {
   const [lineas, setLineas] = useState(() => [
     { tenue: `Último inicio de sesión: ${fechaSantiago()} ${horaSantiago()} en tty1` },
-    'Escribe help para ver lo que sé hacer, o fastfetch para el resumen.',
+    SALUDO,
   ]);
   const [entrada, setEntrada] = useState('');
   const historial = useRef([]);
@@ -56,8 +63,7 @@ export default function Terminal({ ctx }) {
     fin.current?.scrollIntoView({ block: 'end' });
   }, [lineas]);
 
-  const enviar = () => {
-    const texto = entrada;
+  const enviar = (texto = entrada) => {
     setEntrada('');
     if (texto.trim()) historial.current.push(texto);
     posicion.current = historial.current.length;
@@ -69,6 +75,15 @@ export default function Terminal({ ctx }) {
       return;
     }
     setLineas((l) => [...l, { entrada: texto }, ...salida]);
+  };
+
+  const tocar = (e, orden) => {
+    e.stopPropagation();
+    const falta = orden.endsWith(' ');
+    if (falta) setEntrada(orden);
+    else enviar(orden);
+    // En un teléfono, el foco en el campo abre el teclado, que tapa lo que se acaba de pedir.
+    if (falta || !window.matchMedia('(pointer: coarse)').matches) campo.current?.focus();
   };
 
   const completar = () => {
@@ -134,7 +149,7 @@ export default function Terminal({ ctx }) {
     <div className="terminal" onClick={() => window.getSelection()?.isCollapsed && campo.current?.focus()}>
       <div className="terminal-salida" role="log" aria-live="polite">
         {lineas.map((l, i) => (
-          <Linea key={i} l={l} />
+          <Linea key={i} l={l} tocar={tocar} />
         ))}
         <div className="terminal-linea" ref={fin}>
           <label htmlFor="terminal-entrada">

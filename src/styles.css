@@ -1087,7 +1087,7 @@ kbd {
   line-height: 1.45;
   color: var(--tinta-suave);
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -1126,7 +1126,7 @@ kbd {
 }
 
 .ficha-nombre {
-  margin: 6px 0 4px;
+  margin: 6px 0 8px;
   font-family: var(--fuente-titulo);
   font-weight: 500;
   font-size: 36px;
@@ -1232,6 +1232,30 @@ kbd {
 .t-clave {
   color: var(--acento-claro);
   font-weight: 700;
+}
+
+/* La ayuda, en dos columnas: lo que no cabe sigue bajo la descripción y no bajo la orden. */
+.terminal .t-sangrada {
+  padding-left: 22ch;
+  text-indent: -22ch;
+}
+
+/* Una orden que también se corre tocándola. */
+.t-orden {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  text-align: left;
+  text-indent: 0;
+  cursor: pointer;
+}
+
+.t-orden:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .t-arte {
@@ -1391,8 +1415,11 @@ kbd {
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  object-fit: cover;
   box-shadow: 0 0 0 1px var(--linea), 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+.acerca-foto--letra > span {
+  grid-area: 1 / 1;
 }
 
 .acerca-foto--letra {
@@ -1403,6 +1430,14 @@ kbd {
   font-family: var(--fuente-mono);
   font-weight: 700;
   font-size: 34px;
+}
+
+.acerca-foto img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .acerca-enlaces {
@@ -2785,6 +2820,10 @@ button.pastilla.activa:hover {
 /* En pantallas táctiles, los campos van a 16 px: con menos, Safari de iOS acerca la página al tocarlos y no la
    vuelve a alejar. En la Terminal sube solo el campo: el prompt sigue al tamaño del historial. */
 @media (pointer: coarse) {
+  .t-orden {
+    padding: 4px 0;
+  }
+
   .terminal-linea input,
   .finder-busqueda,
   .correo-campo input,
