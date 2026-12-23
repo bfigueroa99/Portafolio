@@ -876,3 +876,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #101
 - Siguiente: nada a la vista en el teléfono ni en el escritorio; falta mirarlo en un iPad de verdad.
+
+## Loop 81 · META · 2026-12-23
+- Qué: `loop.py mutar` y su comprobación en `cierre`; la lección L-8 queda promovida.
+- Por qué: dos bitácoras dieron por detectada una mutación que había sobrevivido.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 42, check, pruebas 149/base 149, build, navegador, secretos, frontera). Corrida de muestra sobre `src/`: 2 de 3 mutaciones detectadas; la otra es la equivalente del loop 77. La guarda, rota de tres formas, hizo fallar sus pruebas las tres.
+- Rinde: loop
+- Skills: broken-links (de turno; sin hallazgos)
+- Revisión: propia (la guarda rota a propósito)
+- Issues: sin pedidos
+- PR: #102
+- Siguiente: al sabotear un `.py` y restaurarlo en el mismo segundo, Python usa la copia compilada vieja (se arregla con `touch`). El contraste sigue fuera de la puerta; medirlo bien pide una dependencia nueva.
