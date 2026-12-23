@@ -36,6 +36,8 @@ pública en GitHub.
   mis proyectos. Lo demás tiene su archivo: las órdenes de la Terminal y sus respuestas, en `src/terminal.js`; las
   fichas de los repos públicos y el aviso de la última actividad en GitHub, en `src/github.js`; los nombres de las
   fases de la luz y sus frases, en `src/hora.js`; el registro del arranque, en `src/Sistema.jsx`.
+  Quien abre el sitio sin JavaScript ve el `<noscript>` de `index.html`: la build le pone ahí los proyectos
+  (`src/sinjs.js`).
 - **La escena**: `src/Escena.jsx`. La cordillera, la ciudad y los árboles se generan con una semilla fija; los
   colores de cada fase están en `PALETAS`. Cada plano (cielo, cordillera, precordillera, ciudad y cerro) es su
   propio SVG, para que el paralaje del mouse los corra sin volver a pintarlos.
