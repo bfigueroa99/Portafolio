@@ -414,3 +414,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #59
 - Siguiente: el sitio dice «más de 600» skills y el `master` de skillsf99 ya tiene 705; `index.html` no trae datos estructurados (Person).
+
+## Loop 39 · META · 2026-12-23
+- Qué: el paso `navegador` de la puerta (`loop/humo.js`) abre y cierra con el teclado los tres menús de la barra: el foco tiene que entrar y volver a su botón. `loop/LECCIONES.md` suma L-6; `LOOP.md`, el README y la skill dicen lo que ahora mira.
+- Por qué: el foco de los menús (loop 35) se había comprobado a mano, y la primera prueba pasaba porque esperaba menos que una transición de 0,28 s.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 39, check ok, pruebas 74/base 74, build ok, navegador con 12 ventanas y 3 menús por pantalla, secretos, frontera declarada); el `humo.js` nuevo sobre la build del loop 33 da 4 fallas de foco.
+- Rinde: loop
+- Skills: tech-debt (de turno, reserva), test-driven-development, verification-before-completion
+- Revisión: propia (una prueba más, vista fallar con la build anterior)
+- Issues: Refs #34
+- PR: #60
+- Siguiente: la puerta no abre el sitio sin JavaScript (loop 38) ni con movimiento reducido.
