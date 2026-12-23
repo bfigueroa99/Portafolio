@@ -526,7 +526,7 @@ export default function App() {
         />
       )}
 
-      <Avisos avisos={avisos} cerrar={cerrarAviso} alCerrarUltimo={enfocarAdelante} />
+      <Avisos avisos={avisos} cerrar={cerrarAviso} enfocarAdelante={enfocarAdelante} />
 
       <nav className="dock" aria-label="Dock">
         {DOCK.map((id) => {

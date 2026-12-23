@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { diaSantiago, fechaLargaSantiago, FASES, FRASE_FASE, horaSantiago, NOMBRE_FASE } from './hora.js';
 import { textoBuscable } from './buscar.js';
 import { enComposicion } from './teclas.js';
@@ -66,16 +66,41 @@ export function Arranque({ alTerminar, fase, quieto }) {
 }
 
 // ---------------------------------------------------------------------------------------
-function Aviso({ a, quieto, cerrar, alCerrar }) {
+// Alguien lo lee: el puntero encima o el foco del teclado en una ×. Se mira en el momento y no se guarda: un
+// aviso que desaparece debajo del puntero no avisa que salió, y los demás quedarían pegados. El dedo no cuenta:
+// después de un toque, el teléfono sigue diciendo que está encima.
+const leyendo = (avisos) =>
+  (window.matchMedia('(hover: hover)').matches && avisos.matches(':hover')) || Boolean(avisos.querySelector(':focus-visible'));
+
+function Aviso({ a, cerrar, enfocarAdelante }) {
+  const raiz = useRef(null);
+  // Como en GNOME, no se va mientras alguien lee; se mira toda la pila, porque el que llega empuja al otro
+  // hacia arriba y lo saca de debajo del puntero.
   useEffect(() => {
-    if (quieto) return undefined;
-    const t = setTimeout(() => cerrar(a.id), a.dura || 7000);
+    const vence = () => {
+      if (leyendo(raiz.current.parentElement)) t = setTimeout(vence, 1500);
+      else cerrar(a.id);
+    };
+    let t = setTimeout(vence, a.dura || 7000);
     return () => clearTimeout(t);
-  }, [a, cerrar, quieto]);
+  }, [a, cerrar]);
+  // Se vaya como se vaya, si tenía el foco pasa a la × del otro o, si no queda, a lo que está adelante. Es la
+  // limpieza de un efecto de disposición: corre justo antes de que el aviso salga de la página.
+  const adelante = useRef(enfocarAdelante);
+  adelante.current = enfocarAdelante;
+  useLayoutEffect(() => {
+    const aviso = raiz.current;
+    return () => {
+      if (!aviso.contains(document.activeElement)) return;
+      const vecino = (aviso.nextElementSibling || aviso.previousElementSibling)?.querySelector('.aviso-cerrar');
+      if (vecino) vecino.focus({ preventScroll: true });
+      else adelante.current();
+    };
+  }, []);
   const Icono = a.icono;
   return (
     // Solo la × lo cierra: tocar el cuerpo para leerlo no lo hace desaparecer (#17).
-    <div className="aviso">
+    <div ref={raiz} className="aviso">
       <span className="aviso-icono">
         <Icono />
       </span>
@@ -86,40 +111,18 @@ function Aviso({ a, quieto, cerrar, alCerrar }) {
         </p>
         <p>{a.texto}</p>
       </div>
-      <button type="button" className="aviso-cerrar" onClick={(e) => alCerrar(e, a.id)} aria-label={`Cerrar el aviso de ${a.titulo}`}>
+      <button type="button" className="aviso-cerrar" onClick={() => cerrar(a.id)} aria-label={`Cerrar el aviso de ${a.titulo}`}>
         ×
       </button>
     </div>
   );
 }
 
-export function Avisos({ avisos, cerrar, alCerrarUltimo }) {
-  // Mientras alguien los lee (el puntero encima, el foco del teclado en una ×) no se van, como en GNOME. Los
-  // dos juntos: el que llega empuja al otro hacia arriba y lo saca de debajo del puntero.
-  const [quietos, setQuietos] = useState(false);
-  // La × se va con su aviso: el foco pasa a la del otro o, si no queda, a lo que está adelante.
-  const alCerrar = (e, id) => {
-    const aviso = e.currentTarget.closest('.aviso');
-    const vecino = (aviso.nextElementSibling || aviso.previousElementSibling)?.querySelector('.aviso-cerrar');
-    const conFoco = document.activeElement === e.currentTarget;
-    cerrar(id);
-    // Lo que desaparece debajo del puntero no avisa que el puntero salió.
-    setQuietos(false);
-    if (!conFoco) return;
-    if (vecino) vecino.focus({ preventScroll: true });
-    else alCerrarUltimo();
-  };
+export function Avisos({ avisos, cerrar, enfocarAdelante }) {
   return (
-    <div
-      className="avisos"
-      aria-live="polite"
-      onPointerEnter={() => setQuietos(true)}
-      onPointerLeave={() => setQuietos(false)}
-      onFocus={(e) => e.target.matches(':focus-visible') && setQuietos(true)}
-      onBlur={() => setQuietos(false)}
-    >
+    <div className="avisos" aria-live="polite">
       {avisos.map((a) => (
-        <Aviso key={a.id} a={a} quieto={quietos} cerrar={cerrar} alCerrar={alCerrar} />
+        <Aviso key={a.id} a={a} cerrar={cerrar} enfocarAdelante={enfocarAdelante} />
       ))}
     </div>
   );
