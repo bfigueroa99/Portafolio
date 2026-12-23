@@ -24,3 +24,14 @@ test('no cambia de unidad antes del límite real', () => {
 test('una fecha ligeramente futura se muestra como ahora', () => {
   assert.equal(haceCuanto(antes(-5), ahora), 'ahora');
 });
+
+test('«ayer» es el día anterior en Santiago, y no cualquier cosa de hace menos de 48 horas', () => {
+  const noche = Date.parse('2026-12-24T01:00:00Z'); // 23 de diciembre, 22:00 en Santiago
+  assert.equal(haceCuanto('2026-12-22T03:30:00Z', noche), 'ayer', '22 de diciembre a las 0:30: 45 horas y media');
+  assert.equal(haceCuanto('2026-12-22T02:30:00Z', noche), 'hace 2 días', '21 de diciembre a las 23:30: 46 horas y media');
+});
+
+test('desde los doce meses se cuenta en años', () => {
+  const dias = (n) => haceCuanto(antes(n * 86_400), ahora);
+  assert.deepEqual([59, 60, 364, 365, 729, 730].map(dias), ['hace 1 mes', 'hace 2 meses', 'hace 12 meses', 'hace 1 año', 'hace 1 año', 'hace 2 años']);
+});

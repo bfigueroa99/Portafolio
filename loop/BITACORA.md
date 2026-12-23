@@ -788,3 +788,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #93
 - Siguiente: revisar con un lector de pantalla de verdad sigue pendiente.
+
+## Loop 73 · PRUEBAS · 2026-12-23
+- Qué: `haceCuanto` con «ayer» de calendario y años; `resumirEvento` distingue etiqueta, reapertura y fusión, y se salta lo que no sabe contar; `sitioWeb` limpia el sitio de un repo.
+- Por qué: con las funciones puras cubiertas al 99 %, faltaba probarlas con datos raros de verdad de la API; salieron cuatro respuestas falsas.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 138/base 138, build, navegador, secretos, frontera). Catorce mutaciones aplicadas, catorce detectadas, leído en la salida.
+- Rinde: producto
+- Skills: frontend-a11y (de turno; no aportó)
+- Revisión: propia (mutaciones; cobertura por archivo)
+- Issues: sin pedidos
+- PR: #94
+- Siguiente: la lógica que vive dentro de los componentes (historial de la Terminal y de Archivos) no tiene pruebas propias.

@@ -38,23 +38,42 @@ export function datosGithub(reposRecibidos, eventosRecibidos) {
   return { repos, eventos, guardar: reposValidos && eventosValidos };
 }
 
+// Con `__proto__: null`: un tipo que se llame como algo que todo objeto trae (`constructor`) no se encuentra.
+const CREO = { __proto__: null, repository: 'creó', branch: 'abrió una rama en', tag: 'puso una etiqueta en' };
+const PULL = { __proto__: null, opened: 'abrió', reopened: 'reabrió', closed: 'cerró', merged: 'fusionó' };
+const HIZO = {
+  __proto__: null,
+  PushEvent: () => 'hizo push a',
+  CreateEvent: (p) => CREO[p?.ref_type],
+  PullRequestEvent: (p) => PULL[p?.action] && `${PULL[p.action]} un pull request en`,
+  WatchEvent: () => 'marcó con estrella',
+  ReleaseEvent: () => 'publicó una versión de',
+  IssuesEvent: () => 'movió un issue en',
+};
+
 // El aviso de la última actividad en GitHub: el primer evento que sabe contar, o null.
 export function resumirEvento(eventos) {
   for (const ev of eventos) {
     if (typeof ev?.repo?.name !== 'string' || typeof ev.created_at !== 'string') continue;
     const repo = ev.repo.name.split('/')[1];
     if (!repo) continue;
-    const texto = {
-      PushEvent: `Benjamin hizo push a ${repo}.`,
-      CreateEvent: ev.payload?.ref_type === 'repository' ? `Benjamin creó ${repo}.` : `Benjamin abrió una rama en ${repo}.`,
-      PullRequestEvent: `Benjamin ${ev.payload?.action === 'closed' ? 'cerró' : 'abrió'} un pull request en ${repo}.`,
-      WatchEvent: `Benjamin marcó con estrella ${repo}.`,
-      ReleaseEvent: `Benjamin publicó una versión de ${repo}.`,
-      IssuesEvent: `Benjamin movió un issue en ${repo}.`,
-    }[ev.type];
-    if (texto) return { texto, cuando: ev.created_at };
+    const hizo = HIZO[ev.type]?.(ev.payload);
+    if (hizo) return { texto: `Benjamin ${hizo} ${repo}.`, cuando: ev.created_at };
   }
   return null;
+}
+
+// GitHub deja escribir cualquier cosa como sitio de un repo: `ejemplo.cl` sin protocolo llevaría a una página de aquí
+// que no existe, y lo que no es web no se enlaza.
+function sitioWeb(texto) {
+  const crudo = (texto || '').trim();
+  if (!crudo) return '';
+  const url = /^[a-z][a-z\d+.-]*:(?!\d)/i.test(crudo) ? crudo : `https://${crudo}`;
+  try {
+    return /^https?:$/.test(new URL(url).protocol) ? url : '';
+  } catch {
+    return '';
+  }
 }
 
 // Un repo público como ficha de la carpeta github.com.
@@ -76,7 +95,7 @@ export function aProyecto(repo) {
     hechoCon: repo.language ? [repo.language] : [],
     cifras: [],
     codigo: repo.html_url,
-    sitio: repo.homepage || '',
+    sitio: sitioWeb(repo.homepage),
   };
 }
 
