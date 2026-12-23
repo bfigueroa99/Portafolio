@@ -83,7 +83,7 @@ function Skillsf99({ proyecto }) {
         {`${proyecto.cifras[0][0]} skills`}
       </text>
       {areas.map((a, i) => (
-        <g key={a} transform={`translate(${16 + i * 60} 40)`}>
+        <g key={a} transform={`translate(${16 + i * 58.5} 40)`}>
           <rect width="54" height="17" rx="8.5" fill={i === 0 ? '#1b1d21' : '#e6e4dc'} />
           <text x="27" y="12" textAnchor="middle" fontFamily={sans} fontSize="9" fill={i === 0 ? '#62a0ea' : '#4b4e55'}>
             {a}

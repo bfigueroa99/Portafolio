@@ -458,3 +458,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #63
 - Siguiente: `public/og.png` y las portadas pueden decir 600 (la imagen la cambia el dueño); `index.html` no trae datos estructurados (Person).
+
+## Loop 43 · PULIDO · 2026-12-23
+- Qué: las ventanas cambian de luz de una vez (sin transición de fondo ni de color) y solo el cielo se demora; `.boton` centra su texto; las áreas de la miniatura de skillsf99 calzan con las filas.
+- Por qué: pendiente del loop 37. Era más que los botones grises: 19 a 69 textos por ventana quedaban bajo 3:1 cerca de un segundo.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 81/base 81, build, navegador, secretos, frontera). Contraste cuadro a cuadro en 4 ventanas y los dos sentidos: peor texto de 849 a 1.248 ms antes, 92 a 236 ms después (solo `.boton`, por su fundido de 0,2 s).
+- Rinde: producto
+- Skills: cazar-bugs (de turno, del foco «código»)
+- Revisión: propia (CSS, medido antes y después)
+- Issues: sin pedidos
+- PR: #64
+- Siguiente: `man help` dice que no hay entrada; a 320 px el dock corta el botón de Bienvenida; el aviso del escritorio puede tapar el botón de Correo.
