@@ -766,3 +766,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #91
 - Siguiente: el contenido que falta (más de Brunell.io, Media Master o Lippinet) solo lo puede dar el dueño.
+
+## Loop 71 · META · 2026-12-23
+- Qué: `sinNombre` en `loop/humo.js` (controles sin nombre e ids repetidos), `test/estilos.test.js` (clases y variables sin uso) y la lección L-8.
+- Por qué: era lo que la puerta podía mirar sin sumar una dependencia. Encontró dos ids repetidos y dos variables sin uso.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 134/base 134, build, navegador, secretos, frontera). Tres defectos puestos a propósito, tres detectados, leídos en la salida de cada corrida.
+- Rinde: loop
+- Skills: accessibility (reserva del foco «accesibilidad»)
+- Revisión: propia (con defectos puestos a propósito)
+- Issues: sin pedidos
+- PR: #92
+- Siguiente: el contraste sigue fuera de la puerta; la única falla conocida es la pastilla activa de Ajustes, que toca el acento.
