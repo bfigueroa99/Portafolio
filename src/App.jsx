@@ -156,7 +156,9 @@ export default function App() {
     setMenu((actual) => (actual === m ? null : m));
   }, []);
   // Como en GNOME, al desplegar algo los avisos se guardan: siguen en el calendario.
+  const conMenu = useRef(false);
   useEffect(() => {
+    conMenu.current = Boolean(menu);
     if (menu) setAvisos([]);
   }, [menu]);
 
@@ -315,6 +317,8 @@ export default function App() {
     setNotis((ns) => [a, ...ns.filter((x) => x.id !== a.id)]);
     // Sobre una ventana que llena la pantalla, el aviso va directo al calendario (#14).
     if (telefono && ventanaPlena.current) return;
+    // Con algo desplegado, también: el aviso taparía el menú que se está usando.
+    if (conMenu.current) return;
     setAvisos((as) => [...as.filter((x) => x.id !== a.id), telefono ? { ...a, dura: 6000 } : a].slice(telefono ? -1 : -2));
   }, []);
 
