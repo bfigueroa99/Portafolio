@@ -32,6 +32,7 @@ const COMANDOS = [
   ['contacto', 'cómo escribirme'],
   ['escena <fase>', 'amanecer, dia, arrebol, noche o auto'],
   ['date', 'la hora en Santiago'],
+  ['man <orden>', 'el manual de una orden'],
   ['reboot', 'reinicia la compu'],
   ['clear', 'limpia la pantalla (o Ctrl+L)'],
   ['exit', 'cierra la Terminal'],
@@ -127,6 +128,21 @@ const ruta = (q) =>
     .replace(/\/+$/, '')
     .replace(/^(~|\.|\/home\/benjamin)(\/|$)/, '')
     .replace(/^proyectos(\/|$)/, '');
+
+// La página de manual de una orden de la ayuda, con las otras formas de escribirla.
+function manual(orden) {
+  const nombre = ALIAS[orden] || orden;
+  const entrada = COMANDOS.find(([c]) => c.split(' ')[0] === nombre);
+  if (!entrada) return null;
+  const otras = Object.keys(ALIAS).filter((a) => ALIAS[a] === nombre);
+  return [
+    { partes: [['NOMBRE', 't-clave']] },
+    `  ${nombre} - ${entrada[1]}`,
+    { partes: [['SINOPSIS', 't-clave']] },
+    `  ${entrada[0]}`,
+    ...(otras.length ? [{ partes: [['TAMBIÉN', 't-clave']] }, `  ${otras.join(', ')}`] : []),
+  ];
+}
 
 const NO_EXISTE = 'No existe el archivo o el directorio';
 
@@ -278,7 +294,7 @@ export function ejecutar(texto, ctx) {
       return [{ error: 'rm: mejor no. Esta compu no tiene papelera.' }];
     case 'man':
       return arg
-        ? [{ error: `No hay ninguna entrada de manual para ${arg}. Prueba help.` }]
+        ? manual(arg) || [{ error: `No hay ninguna entrada de manual para ${resto.join(' ')}. Prueba help.` }]
         : ['¿Qué página del manual desea? Por ejemplo, «man help».'];
     case 'vim':
       return [{ tenue: 'Aquí no hay nada que editar. (Y para salir de vim: Esc, :q y Enter.)' }];
@@ -291,16 +307,16 @@ export function ejecutar(texto, ctx) {
   }
 }
 
-// Lo que Tab puede completar en la última palabra: órdenes al principio, fases después de
-// escena y, después de cualquier otra orden, los proyectos (y las apps, después de open).
+// Lo que Tab puede completar en la última palabra: órdenes al principio y después de man, fases después de
+// escena y, después de cualquier otra orden, los proyectos (y las apps después de open, github después de ls).
 export function opcionesCompletar(entrada, proyectos) {
-  const partes = entrada.split(' ');
+  const partes = entrada.trimStart().split(' ');
   const ultima = partes[partes.length - 1].toLowerCase();
-  const opciones =
-    partes.length === 1
-      ? [...COMANDOS.map(([c]) => c.split(' ')[0]), 'uname', 'history', 'cd', 'echo', 'sudo']
-      : partes[0] === 'escena'
-        ? Object.keys(FASE_DE)
-        : [...proyectos.map((p) => p.slug), ...(partes[0] === 'open' ? Object.keys(APPS_ABRIBLES) : [])];
+  const orden = partes[0].toLowerCase();
+  const cmd = ALIAS[orden] || orden;
+  const ayuda = COMANDOS.map(([c]) => c.split(' ')[0]);
+  const slugs = proyectos.map((p) => p.slug);
+  const segun = { __proto__: null, man: ayuda, escena: Object.keys(FASE_DE), open: [...slugs, ...Object.keys(APPS_ABRIBLES)], ls: ['github', ...slugs] };
+  const opciones = partes.length === 1 ? [...ayuda, 'uname', 'history', 'cd', 'echo', 'sudo'] : segun[cmd] || slugs;
   return [...new Set(opciones)].filter((o) => o.startsWith(ultima));
 }
