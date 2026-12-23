@@ -535,3 +535,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #70
 - Siguiente: la puerta no abre el sitio sin JavaScript ni con movimiento reducido.
+
+## Loop 50 · CONTENIDO · 2026-12-23
+- Qué: la build pone en el `<head>` un JSON-LD (`ProfilePage` con `Person`) armado desde `src/datos.js` (`src/persona.js`); 4 pruebas.
+- Por qué: pendiente de los loops 38, 42 y 46: el sitio no traía datos estructurados.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 91/base 91, build, navegador, secretos, frontera declarada); el bloque de `dist/index.html` se lee como JSON; 2 mutaciones atrapadas. Sin la prueba de resultados enriquecidos de Google, que pide el sitio publicado.
+- Rinde: producto
+- Skills: schema-markup (reserva del turno 49), test-driven-development
+- Revisión: propia (datos que ya se ven, con pruebas)
+- Issues: sin pedidos
+- PR: #71
+- Siguiente: con `master` publicado, pasar la página por la prueba de resultados enriquecidos de Google.
