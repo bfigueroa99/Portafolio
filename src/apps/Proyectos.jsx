@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cuantosHay, textoBuscable } from '../buscar.js';
+import { buscarProyectos, cuantosHay } from '../buscar.js';
 import { categorias, perfil } from '../datos.js';
 import Vista from '../Vistas.jsx';
 import { enComposicion } from '../teclas.js';
@@ -30,8 +30,8 @@ export default function Proyectos({ todos, cargandoGithub, abrirProyecto }) {
   const moverHistoria = (d) => setHistoria((h) => ({ ...h, i: Math.min(Math.max(0, h.i + d), h.pila.length - 1) }));
 
   const de = (id) => (id === 'destacados' ? todos.filter((p) => !p.repo) : todos.filter((p) => p.categoria === id));
-  const filtro = textoBuscable(q.trim());
-  const visibles = de(cat).filter((p) => !filtro || textoBuscable(`${p.nombre} ${p.linea}`).includes(filtro));
+  const filtro = q.trim();
+  const visibles = buscarProyectos(de(cat), filtro);
   const local = categorias.filter((c) => c.id !== 'github');
 
   return (
