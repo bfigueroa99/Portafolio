@@ -469,3 +469,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #64
 - Siguiente: `man help` dice que no hay entrada; a 320 px el dock corta el botón de Bienvenida; el aviso del escritorio puede tapar el botón de Correo.
+
+## Loop 44 · RENDIMIENTO · 2026-12-23
+- Qué: la hoja de Google Fonts baja con `media="print"` y se aplica al llegar; `test/index.test.js` prohíbe hojas y guiones de otro servidor que frenen el dibujo.
+- Por qué: la hoja bloqueaba el primer dibujo y los módulos. Con Google Fonts a 3 s la página quedaba 3 s en blanco, y colgado, no aparecía.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 82/base 82, build, navegador, secretos, frontera declarada). Primer dibujo en 390 × 844, antes → ahora: 212 → 192 ms sin demora, 1.148 → 156 a 1 s, 3.144 → 144 a 3 s, nada en 10 s → 132 colgado; la hoja queda aplicada en los tres casos en que llega.
+- Rinde: producto
+- Skills: performance-optimization (de turno, del foco «rendimiento»)
+- Revisión: propia (una línea de HTML, medida antes y después)
+- Issues: sin pedidos
+- PR: #65
+- Siguiente: el fondo difuminado de la barra y del dock en un teléfono lento, sin medir; el JS va en un solo archivo de 78 KB comprimido.
