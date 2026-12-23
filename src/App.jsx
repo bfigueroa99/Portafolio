@@ -2,7 +2,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import Escena from './Escena.jsx';
 import MenuVentana from './MenuVentana.jsx';
 import Ventana from './Ventana.jsx';
-import { Actividades, AjustesRapidos, Arranque, Avisos, Calendario } from './Sistema.jsx';
+import Actividades from './sistema/Actividades.jsx';
+import AjustesRapidos from './sistema/AjustesRapidos.jsx';
+import Arranque from './sistema/Arranque.jsx';
+import Avisos from './sistema/Avisos.jsx';
+import Calendario from './sistema/Calendario.jsx';
 import { enlaces, perfil, proyectos as curados, siguienteProyecto } from './datos.js';
 import { enComposicion, enterRepetido, queHaceEsc, superSola } from './teclas.js';
 import { CLAVE_VISITA, verArranque } from './arranque.js';
