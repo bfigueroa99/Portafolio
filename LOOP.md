@@ -74,7 +74,7 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
 | `check` | el validador del loop: rutas y órdenes nombradas, tabla de modos igual a la del código, prompt sin hechos, permisos y guardia |
 | `pruebas` | `node --test` sobre `test/**/*.test.js`; la cantidad no baja de `loop/puerta_base.json` (trinquete) |
 | `build` | `npm run build` en verde |
-| `navegador` | `loop/humo.js` abre esa build con Playwright en 390 × 844 y 1440 × 900 y pasa por cada ventana del dock y cada ficha de proyecto: ningún error en la consola y ninguna fila que se corte de lado sin avisar (desvanecido o «…»). Antes se prueba a sí misma con una página que trae los dos defectos |
+| `navegador` | `loop/humo.js` abre esa build con Playwright en 390 × 844 y 1440 × 900 y pasa por cada ventana del dock, cada ficha de proyecto y cada menú de la barra: ningún error en la consola, ninguna fila que se corte de lado sin avisar (desvanecido o «…») y ningún menú que, abierto y cerrado con el teclado, pierda el foco. Antes se prueba a sí misma con una página que trae los dos defectos |
 | `secretos` | ninguna clave en los archivos del repo |
 | `frontera` | borrar pruebas o tocar la puerta (`loop/loop.py`, `loop/humo.js`, `loop/puerta_base.json`, la guardia, `.claude/settings.json`, `loop/protegidas.json`) pasa solo con una línea `Frontera: <motivo>` en un commit; aflojar un umbral lo hace una persona |
 
@@ -86,8 +86,8 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
   Chromium de Playwright, Google Chrome o un Chromium del `PATH`; `python3 loop/loop.py entorno --instalar` baja el
   primero si no hay ninguno.
 - **Lo que `navegador` no ve**: contesta con datos inventados lo que el sitio pide afuera y mide con las fuentes de
-  la máquina, no con las de Google. No abre los menús de la barra ni dice si algo se ve bien: un cambio visual se
-  sigue mirando a mano (§3, paso 4).
+  la máquina, no con las de Google. No dice si algo se ve bien: un cambio visual se sigue
+  mirando a mano (§3, paso 4).
 - `package-lock.json` va versionado (el dueño, issue #12): las versiones quedan fijas, así que una build roja recién
   salida de `dev` es del código o del lock. Si `npm install` cambia el lock, ese cambio va en su propio commit.
 

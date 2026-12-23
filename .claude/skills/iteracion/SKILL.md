@@ -81,7 +81,8 @@ todo modo:
   `loop/puerta_base.json` en el mismo commit.
 - Visual: míralo en un navegador real (`npm run build` y `npx vite preview --port 4173` lanzado con `setsid`, con su
   PID guardado), en 390 × 844 y 1440 × 900, y mátalo por su PID al terminar. Nada queda corriendo. La puerta abre
-  cada ventana, pero solo ve errores de consola y filas cortadas: no reemplaza esta mirada.
+  cada ventana y cada menú, pero solo ve errores de consola, filas cortadas y el foco de los menús: no
+  reemplaza esta mirada.
 - Nada de lo que LOOP.md §1 dice que no se toca. Mensajes de commit con `git commit -F <archivo>`.
 - Empuja después de cada commit verificado: `git push -u origin HEAD:loop/N`.
 

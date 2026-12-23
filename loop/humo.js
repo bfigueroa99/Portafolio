@@ -1,6 +1,6 @@
 // La prueba de humo de la puerta (#34): abre la build de dist/ en un navegador de verdad y pasa por cada ventana en
-// un teléfono y en un escritorio. Falla si hay un error en la consola o si una fila se corta de lado sin avisar que
-// sigue (L-2). Sale 0 en verde, 1 con fallas y 3 si no hay con qué abrir el sitio, que es «no evaluado» y no verde.
+// un teléfono y en un escritorio. Falla si hay un error en la consola, si una fila se corta de lado sin avisar que
+// sigue (L-2) o si un menú de la barra, abierto y cerrado con el teclado, pierde el foco (L-6). Sale 0 en verde, 1 con fallas y 3 si no hay con qué abrir el sitio, que es «no evaluado» y no verde.
 //
 //   node loop/humo.js              la prueba (necesita la build: npm run build)
 //   node loop/humo.js --navegador  solo dice si hay un navegador que sirva
@@ -121,6 +121,7 @@ async function recorrer(navegador, url, { nombre, ...opciones }) {
     },
   );
   const abiertas = new Set();
+  const menus = new Set();
   // Abre una ventana, la mira y la cierra con Esc. `dentro` es lo que se hace con ella abierta.
   const ventana = async (id, abrir, dentro) => {
     v.lugar = id;
@@ -133,6 +134,23 @@ async function recorrer(navegador, url, { nombre, ...opciones }) {
     await pagina.keyboard.press('Escape');
     await seccion.waitFor({ state: 'detached' });
   };
+  // Con el teclado: abre un menú de la barra, lo mira y lo cierra con Esc. El foco tiene que entrar al menú y volver
+  // al botón. La espera es a ritmo de persona: con menos, una transición a medias escondía que no volvía (L-6).
+  const menu = async (boton, panel) => {
+    v.lugar = `el menú ${panel}`;
+    const enfocado = (selector) =>
+      pagina.waitForFunction((s) => document.activeElement?.closest(s), selector, { timeout: 2000 }).then(() => true, () => false);
+    await pagina.locator(boton).focus();
+    await pagina.keyboard.press('Enter');
+    await pagina.locator(panel).waitFor();
+    if (!(await enfocado(panel))) v.anotar('al abrirlo con el teclado, el foco no entra');
+    await pagina.waitForTimeout(600);
+    await v.mirar(`el menú ${panel}`);
+    await pagina.keyboard.press('Escape');
+    await pagina.locator(panel).waitFor({ state: 'detached' });
+    if (!(await enfocado(boton))) v.anotar('al cerrarlo con Esc, el foco no vuelve a su botón');
+    menus.add(panel);
+  };
   const fichas = async (slugs) => {
     const tarjetas = pagina.locator('.tarjeta');
     for (const [i, slug] of slugs.entries()) await ventana(`proyecto:${slug}`, () => tarjetas.nth(i).click());
@@ -143,6 +161,9 @@ async function recorrer(navegador, url, { nombre, ...opciones }) {
     await pagina.goto(url);
     await v.mirar('el arranque');
     await pagina.locator('.ventana[data-ventana="inicio"]').waitFor();
+    await menu('.barra-actividades', '.actividades');
+    await menu('.barra-reloj', '.calendario');
+    await menu('.barra-estado', '.ajustes');
     const apps = await pagina.locator('.dock [data-grupo]').evaluateAll((bs) => bs.map((b) => b.dataset.grupo));
     if (!apps.includes('proyectos')) throw new Error(`el dock no trae Archivos: ${apps.join(', ') || 'está vacío'}`);
     for (const id of apps) {
@@ -158,7 +179,7 @@ async function recorrer(navegador, url, { nombre, ...opciones }) {
     v.anotar(`no se pudo seguir: ${e.message.split('\n')[0]}`);
   }
   await contexto.close();
-  return { fallas: v.fallas(), abiertas: abiertas.size };
+  return { fallas: v.fallas(), abiertas: abiertas.size, menus: menus.size };
 }
 
 // ---------------------------------------------------------------------------------------
@@ -178,4 +199,4 @@ await navegador.close();
 
 const fallas = resultados.flatMap((r) => r.fallas);
 if (fallas.length) salir(1, `${fallas.length} ${fallas.length === 1 ? 'falla' : 'fallas'} al abrir el sitio\n${fallas.join('\n')}`);
-salir(0, resultados.map((r, i) => `${r.abiertas} ventanas en ${PANTALLAS[i].nombre}`).join(', ') + ', sin errores en la consola ni filas cortadas');
+salir(0, resultados.map((r, i) => `${r.abiertas} ventanas y ${r.menus} menús en ${PANTALLAS[i].nombre}`).join(', ') + ', sin errores en la consola ni filas cortadas');
