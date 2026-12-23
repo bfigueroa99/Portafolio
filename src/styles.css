@@ -1675,6 +1675,23 @@ kbd {
   display: flex;
 }
 
+/* El gris que pone el navegador daba 3,65:1 en el tema oscuro. */
+.correo ::placeholder,
+.finder-busqueda::placeholder {
+  color: var(--tinta-suave);
+  opacity: 1;
+}
+
+/* Asunto y mensaje ocupan la fila entera: la marca del foco es una línea abajo, y no una caja pegada a los bordes. */
+.correo-campo:has(input:not(.correo-para):focus-visible),
+.correo-mensaje:focus-within {
+  box-shadow: inset 0 -2px var(--acento);
+}
+
+.correo-mensaje textarea {
+  margin-bottom: 2px;
+}
+
 .correo-mensaje textarea {
   flex: 1;
   width: 100%;
@@ -2939,12 +2956,76 @@ button.pastilla.activa:hover {
     padding: 4px 0;
   }
 
+  /* 27 px de alto para el dedo, sin separar los renglones. */
+  .enlace {
+    margin: -4px 0;
+    padding: 4px 0;
+  }
+
   .terminal-linea input,
   .finder-busqueda,
   .correo-campo input,
   .correo-mensaje textarea,
   .actividades-buscar input {
     font-size: 16px;
+  }
+}
+
+/* ------------------------------------------------------------------ más contraste, menos transparencia */
+
+/* «Aumentar contraste» de macOS e iOS (y de Android): los colores siguen siendo los del sitio, pero lo secundario deja
+   de ir en gris y las cosas llevan borde. El de Windows, que pone los suyos, va más abajo. */
+@media (prefers-contrast: more) {
+  :root,
+  [data-tema='claro'] {
+    --tinta: #000000;
+    --tinta-suave: #2d2d33;
+    --linea: rgba(0, 0, 6, 0.5);
+    --chip-fuerte: rgba(0, 0, 6, 0.2);
+    --control: rgba(0, 0, 6, 0.18);
+    --foco: #1c71d8;
+  }
+
+  [data-tema='oscuro'] {
+    --tinta: #ffffff;
+    --tinta-suave: #e6e6e9;
+    --linea: rgba(255, 255, 255, 0.5);
+    --chip-fuerte: rgba(255, 255, 255, 0.26);
+    --control: rgba(255, 255, 255, 0.24);
+    --foco: #99c1f1;
+  }
+
+  .ventana,
+  .popover,
+  .aviso {
+    outline: 1px solid var(--linea);
+    outline-offset: -1px;
+  }
+
+  .t-tenue,
+  .actividades-buscar,
+  .actividades-buscar input::placeholder {
+    color: #e6e6e9;
+  }
+
+  .ventana:not(.activa) .ventana-titulo,
+  .ventana:not(.activa) .ventana-controles {
+    opacity: 1;
+  }
+}
+
+/* Sin transparencias: lo de atrás no se mezcla con lo que hay que leer. */
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .dock {
+    background: #161619;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .actividades {
+    background: #0e0e12;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 
