@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acomodar, alBorde, ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK, ANCHO_MOVIL, cabenDos, colocar, despegar, ubicar } from '../src/lugar.js';
+import { acomodar, alBorde, ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK, ANCHO_MOVIL, cabenDos, colocar, despegar, estirar, MINIMO, ubicar } from '../src/lugar.js';
 
 const PANTALLAS = [[1440, 900], [1280, 720], [1024, 600], [844, 390], [760, 1000], [759, 1000], [390, 844], [320, 568], [2560, 1440]].map(
   ([ancho, alto]) => ({ ancho, alto }),
@@ -89,4 +89,53 @@ test('al arrastrarla, una maximizada o en una mitad vuelve a su tamaño bajo el 
     assert.ok(x > libre.x && x < libre.x + libre.w && libre.y < 60, 'el puntero sigue sobre la cabecera');
   }
   assert.equal(despegar(v, 500, 60, p), v);
+});
+
+test('al tirar de un borde se mueve ese lado y el de enfrente queda fijo', () => {
+  const p = { ancho: 1440, alto: 900 };
+  const v = { id: 'x', x: 300, y: 200, w: 680, h: 440, suya: { wIdeal: 1, hIdeal: 1 } };
+  const queda = (lado, dx, dy) => (({ x, y, w, h }) => [x, y, w, h])(estirar(v, lado, dx, dy, p));
+  assert.deepEqual(queda('e', 50, 99), [300, 200, 730, 440]);
+  assert.deepEqual(queda('s', 99, 50), [300, 200, 680, 490]);
+  assert.deepEqual(queda('o', 50, 99), [350, 200, 630, 440]);
+  assert.deepEqual(queda('n', 99, -50), [300, 150, 680, 490]);
+  assert.deepEqual(queda('no', -20, 30), [280, 230, 700, 410]);
+  assert.deepEqual(queda('se', -20, 30), [300, 200, 660, 470]);
+  // Con el tamaño nuevo se queda al cambiar la pantalla, y ya no vuelve al que tenía antes de ocupar una mitad.
+  const nueva = estirar(v, 'se', 100, 60, p);
+  assert.deepEqual([nueva.wIdeal, nueva.hIdeal, nueva.suya], [780, 500, null]);
+  assert.equal(acomodar(nueva, p), nueva);
+  assert.equal(estirar(v, 'se', 0, 0, p), v, 'sin moverse no cambia nada');
+});
+
+test('por más que se tire, la ventana no baja de su mínimo ni se mete bajo la barra o el dock', () => {
+  for (const p of PANTALLAS.filter(({ ancho }) => ancho >= ANCHO_MOVIL)) {
+    const v = ubicar({ w: 680, h: 440 }, 1, p);
+    for (const lado of ['n', 's', 'e', 'o', 'ne', 'no', 'se', 'so']) {
+      for (const [dx, dy] of [[9999, 9999], [-9999, -9999], [9999, -9999], [-9999, 9999]]) {
+        const r = estirar(v, lado, dx, dy, p);
+        const donde = `${lado} ${dx} ${dy} en ${p.ancho}×${p.alto}`;
+        cabe(r, p, donde);
+        assert.ok(r.w >= Math.min(MINIMO.w, v.w) && r.h >= Math.min(MINIMO.h, v.h), `${donde}: ${r.w}×${r.h}`);
+        if (!lado.includes('o')) assert.equal(r.x, v.x, donde);
+        else assert.equal(r.x + r.w, v.x + v.w, donde);
+        if (!lado.includes('n')) assert.equal(r.y, v.y, donde);
+        else assert.equal(r.y + r.h, v.y + v.h, donde);
+      }
+    }
+  }
+});
+
+test('una ventana que asoma fuera de la pantalla no salta al tomarla de un borde', () => {
+  const p = { ancho: 1440, alto: 900 };
+  for (const [v, lados] of [[{ x: -200, y: 300, w: 680, h: 440 }, ['o', 'no']], [{ x: 1200, y: 700, w: 680, h: 440 }, ['e', 's', 'se']]]) {
+    for (const lado of lados) assert.equal(estirar(v, lado, 0, 0, p), v, lado);
+  }
+});
+
+test('una ventana más chica que el mínimo, en una pantalla chica, se puede agrandar y no crece sola', () => {
+  const p = { ancho: 760, alto: 400 };
+  const v = { x: 100, y: 60, w: 300, h: 200 };
+  assert.equal(estirar(v, 'se', -50, -50, p), v);
+  assert.deepEqual([estirar(v, 'se', 40, 30, p)].map(({ w, h }) => [w, h]), [[340, 230]]);
 });

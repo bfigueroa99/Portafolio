@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { alBorde, ALTO_BARRA, despegar } from './lugar.js';
+import { alBorde, ALTO_BARRA, despegar, estirar } from './lugar.js';
 
 const pantalla = () => ({ ancho: window.innerWidth, alto: window.innerHeight });
 
@@ -32,8 +32,8 @@ const Maximizar = ({ max }) => (
   <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
     {max ? (
       <>
-        <rect x="4" y="6" width="6" height="6" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" />
-        <path d="M6.5 4H12v5.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+          <rect x="4" y="6" width="6" height="6" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" />
+          <path d="M6.5 4H12v5.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
       </>
     ) : (
       <rect x="4.5" y="4.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -45,6 +45,55 @@ const Cerrar = () => (
     <path d="m5 5 6 6M11 5l-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
   </svg>
 );
+
+const LADOS = ['n', 's', 'e', 'o', 'ne', 'no', 'se', 'so'];
+
+// Los bordes de donde se tira para cambiar el tamaño. Quedan por fuera de la ventana, como en GNOME: así no tapan su
+// barra de desplazamiento ni sus botones. Bienvenida mide lo que su contenido y no lleva.
+function Bordes({ v, ventana, estirada }) {
+  const marco = useRef(null);
+  const tiro = useRef(null);
+  const poner = ({ x, y, w, h }) => {
+    for (const el of [ventana.current, marco.current]) Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+  };
+  const empezar = (e) => {
+    if (e.button !== 0) return;
+    tiro.current = { x: e.clientX, y: e.clientY, lado: e.target.dataset.lado, queda: v };
+    e.target.setPointerCapture(e.pointerId);
+  };
+  // Como al arrastrar: se escribe el estilo directo y se guarda al soltar.
+  const mover = (e) => {
+    const t = tiro.current;
+    if (!t) return;
+    t.queda = estirar(v, t.lado, e.clientX - t.x, e.clientY - t.y, pantalla());
+    poner(t.queda);
+  };
+  const soltar = () => {
+    const t = tiro.current;
+    tiro.current = null;
+    if (t && t.queda !== v) estirada(v.id, t.queda);
+  };
+  const cancelar = () => {
+    if (tiro.current) poner(v);
+    tiro.current = null;
+  };
+  return (
+    <div
+      ref={marco}
+      className="bordes"
+      style={{ zIndex: v.z, left: v.x, top: v.y, width: v.w, height: v.h }}
+      aria-hidden="true"
+      onPointerDown={empezar}
+      onPointerMove={mover}
+      onPointerUp={soltar}
+      onPointerCancel={cancelar}
+    >
+      {LADOS.map((lado) => (
+        <div key={lado} data-lado={lado} />
+      ))}
+    </div>
+  );
+}
 
 // Una ventana con barra de cabecera al estilo libadwaita: el título al centro y los botones
 // a la derecha. Se arrastra por la cabecera; mientras se arrastra se mueve escribiendo el
@@ -154,6 +203,7 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
     .join(' ');
 
   return (
+    <>
     <section
       ref={ref}
       className={clases}
@@ -191,5 +241,7 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
       </header>
       <div className="ventana-cuerpo">{children}</div>
     </section>
+    {!movil && !v.max && !v.min && v.h && <Bordes v={v} ventana={ref} estirada={acciones.estirar} />}
+    </>
   );
 }

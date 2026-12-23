@@ -217,6 +217,7 @@ export default function App() {
       maximizar: (id) => cambiar(id, (v) => ({ max: !v.max })),
       colocar: (id, lado) => cambiar(id, (v) => colocar(v, lado, pantalla())),
       mover: (id, x, y) => cambiar(id, { x, y }),
+      estirar: (id, { x, y, w, h, wIdeal, hIdeal, suya }) => cambiar(id, { x, y, w, h, wIdeal, hIdeal, suya }),
       despegar: (id, x, y) => cambiar(id, (v) => despegar(v, x, y, pantalla())),
       pedirMenu: (id, x, y) => {
         setDeVentana({ id, x, y });
