@@ -1,6 +1,6 @@
 // Lo que dice el sitio de Benjamin y de sus proyectos sale de aquí (la Terminal, los avisos de GitHub
 // y las frases de la luz tienen su propio archivo: README, «Dónde cambiar las cosas»). La experiencia
-// y la formación vienen del CV (tmp.pdf, mayo de 2026); supermcp y skillsf99, de sus README.
+// y la formación vienen del CV (tmp.pdf, mayo de 2026); los proyectos con repo, de sus README.
 
 export const perfil = {
   nombre: 'Benjamin Figueroa Guzman',
@@ -172,6 +172,54 @@ export const proyectos = [
     nota: 'Proyecto de tesis',
   },
   {
+    slug: 'graphbranch',
+    nombre: 'GraphBranch',
+    categoria: 'frontend',
+    etiqueta: 'Frontend · 3D',
+    anio: '2026',
+    vista: 'graphbranch',
+    linea: 'Las ramas de un repositorio, dibujadas en vivo.',
+    descripcion: [
+      'Pega un repositorio de GitHub, GitLab, Codeberg o Bitbucket y ve sus ramas en 3D o en un plano como el del metro. Cada commit nuevo llega a su rama, y un aviso cuenta los pull requests, las revisiones y los releases.',
+      'También reproduce la historia del repo en menos de un minuto y muestra quién trabaja con quién, entre personas y agentes de IA. Corre en el navegador o como app de escritorio, que además lee una carpeta de tu computador.',
+    ],
+    cifras: [],
+    hechoCon: ['JavaScript', 'Three.js', 'D3', 'Electron'],
+    codigo: 'https://github.com/bfigueroa99/GraphBranch',
+  },
+  {
+    slug: 'poliglota',
+    nombre: 'Políglota',
+    categoria: 'fullstack',
+    etiqueta: 'Full-stack · Juego',
+    anio: '2026',
+    vista: 'poliglota',
+    linea: 'Aprender a programar jugando, con un jefe al final de cada mundo.',
+    descripcion: [
+      'Un juego para aprender lenguajes de programación, herramientas como Vim, Git y Docker, y ciencias de la computación. Cada nivel es una lección corta con sus ejercicios, y cada mundo termina con un jefe que mezcla todo lo anterior.',
+      'Los retos de Vim se juegan en un editor de verdad dentro de la app. Lo que costó vuelve al día siguiente, y la dificultad se ajusta con cada respuesta.',
+    ],
+    cifras: [],
+    hechoCon: ['TypeScript', 'React', 'Django'],
+    codigo: 'https://github.com/bfigueroa99/Poliglota',
+  },
+  {
+    slug: 'r6-replay-lab',
+    nombre: 'R6 Replay Lab',
+    categoria: 'fullstack',
+    etiqueta: 'Full-stack · Datos',
+    anio: '2026',
+    vista: 'r6',
+    linea: 'Tus partidas de Rainbow Six Siege, leídas ronda por ronda.',
+    descripcion: [
+      'Lee las repeticiones que el juego guarda en tu PC con Windows y te dice con números en qué estás fallando: duelos de apertura, muertes que nadie vengó, mapas y operadores.',
+      'El lector de las repeticiones es propio, en Python puro. Cada consejo trae su cifra, con qué se compara y cuántas rondas lo respaldan; si no hay datos suficientes, lo dice en vez de inventar.',
+    ],
+    cifras: [],
+    hechoCon: ['Python', 'Django', 'React', 'SQLite'],
+    codigo: 'https://github.com/bfigueroa99/r6-replay-lab',
+  },
+  {
     slug: 'portafolio',
     nombre: 'Portafolio',
     categoria: 'frontend',
@@ -203,7 +251,10 @@ export function siguienteProyecto(slug, todos = proyectos) {
 }
 
 // Los repos públicos que ya tienen ficha propia (o que no son un proyecto) no se repiten en "En GitHub".
-export const reposConFicha = new Set(['portafolio', 'bfigueroa99']);
+export const reposConFicha = new Set([
+  'bfigueroa99',
+  ...proyectos.filter((p) => p.codigo).map((p) => p.codigo.split('/').at(-1).toLowerCase()),
+]);
 
 export const notas = [
   {

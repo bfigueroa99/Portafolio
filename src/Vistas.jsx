@@ -2,7 +2,7 @@ import { useId } from 'react';
 
 // Miniaturas de los proyectos, dibujadas en SVG. Dos de los proyectos son privados, uno es un
 // trabajo para un cliente (Brunell.io) y otro, la tesis (Media Master), así que no hay capturas que
-// mostrar: cada dibujo resume qué hace.
+// mostrar: cada dibujo resume qué hace. Los de código público siguen el mismo estilo y no pesan como una captura.
 
 const Marco = ({ fondo, children, etiqueta }) => (
   <svg viewBox="0 0 320 200" role="img" aria-label={etiqueta} preserveAspectRatio="xMidYMid slice">
@@ -178,6 +178,111 @@ function MediaMaster() {
   );
 }
 
+// Ramas que salen del tronco y vuelven a él, con la cabeza de cada una y su nombre.
+function GraphBranch() {
+  const ramas = [
+    { nombre: 'feature/login', color: '#ff8a4c', trazo: 'M84 112C112 112 112 60 142 60H214', commits: [150, 182], x: 214, y: 60 },
+    { nombre: 'fix/rate-limit', color: '#2fe0a5', trazo: 'M54 112C82 112 82 158 112 158H200', commits: [120, 148, 174], x: 200, y: 158 },
+    { nombre: 'main', color: '#62a0ea', trazo: 'M16 112H254', commits: [26, 54, 84, 128, 166, 206], x: 254, y: 112 },
+  ];
+  return (
+    <Marco fondo="#0d1112" etiqueta="Tres ramas de un repositorio con sus commits; main es el tronco">
+      <g fill="none" stroke="#fff" opacity=".07">
+        <circle cx="236" cy="104" r="62" />
+        <circle cx="236" cy="104" r="104" />
+        <circle cx="236" cy="104" r="150" />
+      </g>
+      {ramas.map((r) => (
+        <g key={r.nombre}>
+          <path d={r.trazo} fill="none" stroke={r.color} strokeWidth="2.6" strokeLinecap="round" />
+          {r.commits.map((x) => (
+            <circle key={x} cx={x} cy={r.y} r="4.2" fill={r.color} />
+          ))}
+          <circle cx={r.x} cy={r.y} r="14" fill={r.color} opacity=".2" />
+          <circle cx={r.x} cy={r.y} r="8" fill={r.color} />
+          <text x={r.x} y={r.y - 20} textAnchor="middle" fontFamily={mono} fontSize="10" fill="#e9ebee">
+            {r.nombre}
+          </text>
+        </g>
+      ))}
+      <text x="16" y="24" fontFamily={mono} fontSize="10" fill="#9a9996">
+        en vivo
+      </text>
+      <circle cx="66" cy="20.5" r="3" fill="#2fe0a5" />
+    </Marco>
+  );
+}
+
+function Poliglota() {
+  return (
+    <Marco fondo="#2a1f5c" etiqueta="El camino de un mundo: tres niveles pasados, uno abierto y el jefe al final">
+      <text x="20" y="34" fontFamily={sans} fontSize="17" fontWeight="800" fill="#fff">
+        Aprende jugando
+      </text>
+      <text x="20" y="51" fontFamily={sans} fontSize="10" fill="#cfc6f5">
+        Python · mundo 1
+      </text>
+      <path d="M44 122C70 82 88 82 106 108S146 146 168 116 208 82 230 106 262 126 278 112" fill="none" stroke="#5b4aa8" strokeWidth="5" strokeLinecap="round" />
+      {[[44, 122], [106, 108], [168, 116]].map(([x, y]) => (
+        <g key={x}>
+          <circle cx={x} cy={y} r="15" fill="#dcf58f" />
+          <path d={`M${x - 6} ${y}l4 4.5 8-9`} fill="none" stroke="#2a1f5c" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      ))}
+      <circle cx="226" cy="103" r="19" fill="none" stroke="#dcf58f" strokeWidth="2" opacity=".6" />
+      <circle cx="226" cy="103" r="15" fill="#fff" />
+      <text x="226" y="107.5" textAnchor="middle" fontFamily={mono} fontSize="13" fontWeight="700" fill="#2a1f5c">
+        4
+      </text>
+      <circle cx="280" cy="112" r="18" fill="#ff7a6b" />
+      <text x="280" y="115.5" textAnchor="middle" fontFamily={sans} fontSize="10" fontWeight="700" fill="#2a1f5c">
+        Jefe
+      </text>
+      <rect x="20" y="158" width="280" height="24" rx="7" fill="#1d1545" />
+      <text x="32" y="174" fontFamily={mono} fontSize="10.5" fill="#cfc6f5">
+        print(len(
+        <tspan fill="#dcf58f">____</tspan>
+        ))
+      </text>
+    </Marco>
+  );
+}
+
+// Rondas inventadas: el dibujo muestra la idea, no las cifras de nadie.
+function R6() {
+  const rondas = [1, 0, 1, 1, 0, 0, 1, 0, 1];
+  return (
+    <Marco fondo="#161b26" etiqueta="Las rondas de una partida, ganadas y perdidas, y un consejo">
+      <text x="16" y="28" fontFamily={sans} fontSize="11" fontWeight="700" fill="#aab3c2">
+        Partida, ronda por ronda
+      </text>
+      {rondas.map((gano, i) => (
+        <g key={i}>
+          <rect x={16 + i * 32.5} y="40" width="28" height="28" rx="5" fill={gano ? '#2b6cb0' : '#2a3140'} />
+          <text x={30 + i * 32.5} y="58.5" textAnchor="middle" fontFamily={mono} fontSize="11" fontWeight="700" fill={gano ? '#fff' : '#aab3c2'}>
+            {i + 1}
+          </text>
+        </g>
+      ))}
+      <rect x="16" y="84" width="288" height="98" rx="8" fill="#1f2734" />
+      <rect x="16" y="84" width="4" height="98" rx="2" fill="#f0605d" />
+      <text x="32" y="106" fontFamily={sans} fontSize="12" fontWeight="700" fill="#fff">
+        Mueres lejos de tu equipo
+      </text>
+      <rect x="32" y="118" width="256" height="8" rx="4" fill="#0f131c" />
+      <rect x="32" y="118" width="174" height="8" rx="4" fill="#f0605d" />
+      <path d="M150 114v16" stroke="#fff" strokeWidth="1.6" />
+      <text x="32" y="146" fontFamily={sans} fontSize="10" fill="#aab3c2">
+        Muertes sin venganza, contra tu promedio
+      </text>
+      <text x="32" y="168" fontFamily={sans} fontSize="10.5" fill="#e9ebee">
+        <tspan fill="#ffa24c" fontWeight="700">Qué hacer: </tspan>
+        juega cerca de un compañero
+      </text>
+    </Marco>
+  );
+}
+
 function Portafolio() {
   const cielo = useId();
   return (
@@ -267,6 +372,9 @@ const VISTAS = {
   skillsf99: Skillsf99,
   brunell: Brunell,
   mediamaster: MediaMaster,
+  graphbranch: GraphBranch,
+  poliglota: Poliglota,
+  r6: R6,
   portafolio: Portafolio,
 };
 
