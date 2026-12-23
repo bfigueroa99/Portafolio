@@ -700,3 +700,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #85
 - Siguiente: `src/App.jsx` pasa de 600 líneas; la lista de ventanas es lo próximo que puede salir, con pruebas.
+
+## Loop 65 · RENDIMIENTO · 2026-12-23
+- Qué: `index.html` trae la primera línea de la consola del arranque, y la página sin JavaScript va encima.
+- Por qué: con 4G lento la pantalla estaba vacía 1,1 s, todo lo que tardaba en bajar el JavaScript.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 122/base 122, build, navegador, secretos, frontera). Primer dibujo, 3 cargas por caso a 390 × 844 con 4G lento y procesador ×4: de 1.108-1.148 a 472-504 ms en la primera visita, de 1.072-1.136 a 472-532 ms al volver; CLS 0. El LCP no cambia (2,9 s y 1,5 s): lo marca el arranque. Quitar el `z-index` de la página sin JavaScript hace fallar la puerta.
+- Rinde: producto
+- Skills: click-path-audit (de turno)
+- Revisión: propia (medido contra la build anterior)
+- Issues: sin pedidos
+- PR: #86
+- Siguiente: cambiar la luz cuesta unos 1,6 s de trabajo en un teléfono con procesador ×4, sin bajar de 50 cuadros por segundo; no urge.
