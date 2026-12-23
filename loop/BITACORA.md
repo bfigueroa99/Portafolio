@@ -744,3 +744,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #89
 - Siguiente: el arranque (cuándo se salta y qué tecla) solo tiene pruebas de si se muestra.
+
+## Loop 69 · PULIDO · 2026-12-23
+- Qué: bordes que acomodan la ventana (`alBorde` y `despegar` en `src/lugar.js`), con el recuadro `.mosaico` mientras se arrastra.
+- Por qué: es el gesto que espera quien usa GNOME o Windows, y una ventana maximizada no se podía arrastrar.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 132/base 132, build, navegador, secretos, frontera). Izquierda, derecha, arriba, libre, clic y doble clic a 1280 × 720, cada uno con su posición y tamaño; dedo a 1024 × 768 sin cambios.
+- Rinde: producto
+- Skills: make-interfaces-feel-better (reserva del foco «interfaz»)
+- Revisión: propia (lógica con pruebas y recorrida en el navegador)
+- Issues: sin pedidos
+- PR: #90
+- Siguiente: las ventanas no cambian de tamaño desde el borde, solo por mitades o maximizadas.
