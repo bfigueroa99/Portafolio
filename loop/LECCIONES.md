@@ -41,7 +41,7 @@ que existe no es un control que se alcanza: se pregunta con `elementFromPoint` q
 angosto y en uno acostado · loop 48, #69 · promovida (loop 49): `loop/humo.js` lo pregunta por cada control de cada
 ventana y menú, en cuatro tamaños
 
-L-8 · visto 1 · el loop 63 dijo «siete mutaciones, siete detectadas» y fueron seis: la salida mostraba `# fail 0` en
+L-8 · visto 2 · el loop 63 dijo «siete mutaciones, siete detectadas» y fueron seis: la salida mostraba `# fail 0` en
 una y el resumen se escribió antes de leerla → el resumen de una corrida se escribe después de leer su salida, y un
 guion de mutaciones imprime solo las que sobreviven o no se aplican, para que nada salga cuando todo está bien ·
-corregido en el PR y en el loop 64, #85
+corregido en el PR y en el loop 64, #85; otra vez en el 77 (#98): las mutaciones corren en un comando y el PR se escribe en el siguiente

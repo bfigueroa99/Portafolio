@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { enlaces, experiencia, perfil } from '../src/datos.js';
+import { enlaces, experiencia, perfil, proyectos } from '../src/datos.js';
+import { loQuePide } from '../src/direccion.js';
 import { MARCA_PERSONA, persona, personaEnHtml } from '../src/persona.js';
 
 // Lo que leen los buscadores sobre Benjamin.
@@ -17,6 +18,18 @@ test('la persona sale de datos.js, con su trabajo de hoy y sin datos vacíos', (
   assert.deepEqual(p.sameAs, [enlaces.github, enlaces.linkedin]);
   for (const v of [p.url, p.image, ...p.sameAs]) assert.match(v, /^https:\/\//);
   assert.ok(!/undefined|null|""/.test(JSON.stringify(persona())));
+});
+
+test('cada proyecto va con la dirección que abre su ficha, y con su código solo si es público', () => {
+  const obras = persona().hasPart;
+  assert.deepEqual(obras.map((o) => o.name), proyectos.map((p) => p.nombre));
+  proyectos.forEach((p, i) => {
+    const o = obras[i];
+    assert.ok(o.url.startsWith(persona().url), o.url);
+    assert.deepEqual(loQuePide(new URL(o.url).hash, proyectos), { proyecto: p.slug });
+    assert.equal(o['@type'], p.codigo ? 'SoftwareSourceCode' : 'CreativeWork');
+    assert.equal(o.codeRepository, p.codigo || undefined, p.slug);
+  });
 });
 
 test('la dirección es la misma que declara index.html como canónica', () => {
