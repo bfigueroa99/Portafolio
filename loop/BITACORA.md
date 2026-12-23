@@ -612,3 +612,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #77
 - Siguiente: mover una ventana solo se puede arrastrando (WCAG 2.5.7): falta otra forma, con el teclado o con un clic.
+
+## Loop 57 · PRUEBAS · 2026-12-23
+- Qué: la búsqueda de Actividades y de Archivos sale a `src/buscar.js`, con cinco pruebas; ahora mira con qué está hecho cada proyecto y acepta palabras en cualquier orden.
+- Por qué: estaba repetida y sin pruebas, y «python», «react» o «yolo» no encontraban nada, que es lo que más buscaría quien contrata.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 110/base 110, build, navegador, secretos, frontera). Cinco mutaciones, cinco detectadas. En el navegador, «python» pasa de 0 a 3 proyectos propios, «react» de 0 a 2 y «yolo» de 0 a 1.
+- Rinde: producto
+- Skills: tech-debt (reserva del foco «codigo»)
+- Revisión: propia (lógica pura con mutaciones)
+- Issues: sin pedidos
+- PR: #78
+- Siguiente: los avisos y la tecla Super siguen sin pruebas propias.
