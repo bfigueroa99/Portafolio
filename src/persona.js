@@ -1,9 +1,20 @@
-import { enlaces, experiencia, formacion, perfil, stack } from './datos.js';
+import { enlaces, experiencia, formacion, perfil, proyectos, stack } from './datos.js';
 
-// Quién es Benjamin, en el formato que leen los buscadores (JSON-LD de schema.org, una ProfilePage). La build lo pone
+// Quién es Benjamin y qué proyectos muestra, en el formato que leen los buscadores (JSON-LD de schema.org, una ProfilePage). La build lo pone
 // en el <head> de index.html (vite.config.js) y sale de src/datos.js, así no se queda atrás de lo que se ve. Solo dice
 // cosas que el sitio muestra.
 export const MARCA_PERSONA = '<!-- persona -->';
+
+// Un proyecto, con la dirección que abre su ficha. No dice quién es el autor: Brunell.io es de la empresa.
+const obra = (p) => ({
+  '@type': p.codigo ? 'SoftwareSourceCode' : 'CreativeWork',
+  name: p.nombre,
+  headline: p.linea,
+  description: p.descripcion[0],
+  url: `${enlaces.sitio}/#${p.slug}`,
+  keywords: p.hechoCon.join(', '),
+  ...(p.codigo && { codeRepository: p.codigo }),
+});
 
 export function persona() {
   const hoy = experiencia.find((e) => /hoy$/.test(e.periodo));
@@ -27,6 +38,7 @@ export function persona() {
       ...(universidad && { alumniOf: { '@type': 'CollegeOrUniversity', name: universidad.lugar } }),
       knowsAbout: stack.flatMap((g) => g.items),
     },
+    hasPart: proyectos.map(obra),
   };
 }
 
