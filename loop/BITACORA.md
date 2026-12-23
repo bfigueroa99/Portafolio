@@ -359,3 +359,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (sin defectos; repitió la medición y comparó luz, sol, paralaje y pausas entre las dos builds)
 - Issues: sin pedidos
 - PR: #54
+
+## Loop 34 · CONTENIDO · 2026-12-23
+- Qué: las fichas de supermcp y skillsf99 dicen en su primera frase qué es MCP y qué es una skill; las frases más largas van partidas y «sha256» se explica como la huella que delata un cambio.
+- Por qué: las dos fichas principales daban por sabidas las dos palabras de las que tratan; quien no trabaja con agentes no las entendía.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 39, check ok, pruebas 67/base 67, build ok, navegador, secretos, frontera); cada afirmación contra los README de supermcp y skillsf99; `medir.py`: INFLESZ de las fichas 74 → 76.
+- Rinde: producto
+- Skills: plain-language (de turno), verification-before-completion
+- Revisión: propia (solo texto, contra los README)
+- Issues: sin pedidos
+- PR: #55
+- Siguiente: el catálogo de skillsf99 ya pasa de 700 skills (705 en su `master`) y el sitio dice «más de 600» y «600+»: sigue siendo cierto, pero queda corto.

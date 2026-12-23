@@ -97,9 +97,9 @@ export const proyectos = [
     vista: 'supermcp',
     linea: 'Un servidor MCP que conecta a un agente con todo lo demás.',
     descripcion: [
-      'Junta detrás de un solo servidor las herramientas de otros servidores MCP, APIs, bases de datos, archivos y el navegador, con el nombre de cada conector como prefijo. Si uno se cae, los demás siguen.',
-      'Nada que escriba corre sin aprobación, una herramienta que cambia después de aprobada queda bloqueada, el valor de un secreto no sale por ningún lado y cada llamada queda en una bitácora.',
-      'El modelo no recibe el listado entero: busca lo que necesita, o encadena llamadas en un script de Python que corre en un sandbox sin archivos, red ni entorno.',
+      'MCP es el protocolo con que un agente de IA usa herramientas de afuera. supermcp junta en un solo servidor las de otros servidores MCP, APIs, bases de datos, archivos y el navegador. Si uno se cae, los demás siguen.',
+      'Nada que escriba corre sin aprobación. Una herramienta que cambia después de aprobada queda bloqueada. El valor de un secreto no sale por ningún lado, y cada llamada queda en una bitácora.',
+      'El modelo no recibe el listado entero: busca la herramienta que necesita, o encadena varias en un script de Python. Ese script corre aislado, en un sandbox sin archivos, red ni entorno.',
     ],
     cifras: [
       ['306', 'herramientas de 16 servidores detrás de uno'],
@@ -120,8 +120,8 @@ export const proyectos = [
     vista: 'skillsf99',
     linea: 'Más de 600 skills para Claude Code y Codex, cada una con su procedencia.',
     descripcion: [
-      'Reúne en un solo lugar las skills que usan mis proyectos: las de afuera, las escritas para cada proyecto y las de la cuenta. Un catálogo por áreas (pruebas, revisión, depuración, seguridad, frontend…) con un resumen en español de cada una.',
-      'Cada skill guarda su origen fijado, versión, licencia, cambios respecto del original y sha256.',
+      'Una skill es una carpeta con instrucciones que un agente de IA lee antes de hacer una tarea: probar, revisar, diseñar. Aquí están las que usan mis proyectos, las de afuera y las propias, en un catálogo por áreas con un resumen en español de cada una.',
+      'De cada skill se sabe de dónde salió: su origen, versión, licencia, los cambios respecto del original y una huella (sha256) que delata si alguien la tocó.',
       'Dos skills eligen por ti: qué skills copiar a un proyecto y con qué modelo y esfuerzo correr cada paso. Un loop de agentes mantiene el catálogo y deja escrito lo que aprende.',
     ],
     cifras: [
