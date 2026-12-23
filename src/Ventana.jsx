@@ -56,6 +56,8 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
   const arrastre = useRef(null);
 
   useEffect(() => {
+    // En Actividades las ventanas están escondidas: el foco se queda ahí aunque cambie la de adelante.
+    if (ref.current?.closest('[data-menu="actividades"]')) return;
     if (activa && !v.min && ref.current && !ref.current.contains(document.activeElement)) {
       const auto = ref.current.querySelector(conTeclado ? '[data-autofoco]' : '[data-autofoco="siempre"]');
       (auto || ref.current).focus({ preventScroll: true });
