@@ -821,3 +821,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #96
 - Siguiente: con teclado todavía no se puede cambiar el tamaño, solo ocupar mitades o maximizar desde el menú.
+
+## Loop 76 · RENDIMIENTO · 2026-12-23
+- Qué: el nombre de una carpeta del escritorio ya no se parte («GraphBranc / h»). En rendimiento, solo mediciones.
+- Por qué: había que ver qué costaban las ocho miniaturas y el cambio de tamaño, recién llegados.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 142/base 142, build, navegador, secretos, frontera). Procesador ×6: abrir Archivos 290 ms (299 con `content-visibility`); estirar, 911 → 650 ms en 12 pasos con columnas fijas, descartado porque achica las miniaturas; CLS con letras tardías, 0,006.
+- Rinde: borde
+- Skills: performance-optimization (de turno)
+- Revisión: propia (nombres partidos contados en tres pantallas, antes y después)
+- Issues: sin pedidos
+- PR: #97
+- Siguiente: no queda una mejora de rendimiento medible sin cambiar el aspecto o react-dom, que decide el dueño.
