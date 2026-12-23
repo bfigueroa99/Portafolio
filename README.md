@@ -60,6 +60,8 @@ Cada proyecto tiene su dirección: `…/#supermcp` abre su ficha, y `…/#notas`
 - **Miniaturas de los proyectos**: `src/Vistas.jsx`. Son dibujos en SVG, porque dos de los proyectos son privados,
   uno es un trabajo para un cliente (Brunell.io) y otro es mi tesis (Media Master).
 - **Imagen para compartir**: `public/og.png` (1200 × 630).
+- **Páginas de PantherIA Videos**: `public/pantheria-videos/`, la página de inicio y la política de privacidad que Google
+  pide para conectar ese programa con YouTube. Son HTML suelto, aparte del escritorio.
 
 Sin 3D ni más dependencias que React: corre en cualquier navegador y en el teléfono, y respeta
 `prefers-reduced-motion`. La idea de un portafolio que es un escritorio viene de [maxttito.dev](https://maxttito.dev),
