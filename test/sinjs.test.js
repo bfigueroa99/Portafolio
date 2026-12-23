@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { enlaces, perfil, proyectos } from '../src/datos.js';
-import { MARCA_PROYECTOS, proyectosEnHtml } from '../src/sinjs.js';
+import { enlaces, experiencia, formacion, perfil, proyectos, stack } from '../src/datos.js';
+import { MARCA_PROYECTOS, MARCA_RECORRIDO, proyectosEnHtml, recorridoEnHtml } from '../src/sinjs.js';
 
 // Lo que ve quien abre el sitio sin JavaScript.
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -24,9 +24,25 @@ test('los textos se escapan', () => {
   assert.equal(proyectosEnHtml([{ nombre: '<b>&', linea: '"a"', codigo: '' }]), '<li><strong>&lt;b&gt;&amp;</strong>. &quot;a&quot;</li>');
 });
 
-test('index.html tiene la marca una vez, dentro del noscript, y el contacto coincide con datos.js', () => {
-  assert.equal(html.split(MARCA_PROYECTOS).length, 2);
-  assert.ok(sinJs.includes(MARCA_PROYECTOS));
+test('index.html tiene cada marca una vez, dentro del noscript, y el contacto coincide con datos.js', () => {
+  for (const marca of [MARCA_PROYECTOS, MARCA_RECORRIDO]) {
+    assert.equal(html.split(marca).length, 2, marca);
+    assert.ok(sinJs.includes(marca), marca);
+  }
   for (const dato of [enlaces.correo, enlaces.github, enlaces.linkedin]) assert.ok(sinJs.includes(`href="${dato}"`), dato);
   assert.ok(sinJs.includes(perfil.nombre));
+});
+
+test('el recorrido dice la experiencia, la formación y las tecnologías, con los textos escapados', () => {
+  const texto = recorridoEnHtml({
+    trabajos: [{ cargo: 'A&B', lugar: 'Uno', periodo: '2025', detalle: 'Hice <esto>.' }],
+    estudios: [{ titulo: 'Curso', lugar: 'Dos', periodo: '2024' }],
+    saberes: [{ grupo: 'Lenguajes', items: ['C', 'C++'] }],
+  });
+  assert.deepEqual(texto.match(/<li>.*<\/li>/g), [
+    '<li><strong>A&amp;B</strong>, Uno (2025). Hice &lt;esto&gt;.</li>',
+    '<li><strong>Curso</strong>, Dos (2024).</li>',
+    '<li><strong>Lenguajes</strong>: C, C++.</li>',
+  ]);
+  assert.equal(recorridoEnHtml().match(/<li>/g).length, experiencia.length + formacion.length + stack.length);
 });
