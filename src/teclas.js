@@ -18,3 +18,26 @@ export function queHaceEsc({ menu, activa, borrador }) {
 // Enter sostenido sobre un botón o un enlace lo activa una y otra vez. Aquí el foco pasa a otro botón al cerrar
 // algo, así que la misma pulsación seguiría cerrando o abriendo cosas: solo vale la primera.
 export const enterRepetido = (e) => Boolean(e?.repeat && e.key === 'Enter' && e.target?.closest?.('button, a'));
+
+// La tecla Super (Windows o Comando) abre Actividades si se aprieta y se suelta sola. Con otra tecla, con un clic
+// (Comando+clic abre un enlace en otra pestaña) o si se pierde el foco entremedio (Comando+Tab cambia de programa), es
+// parte de otra cosa. Devuelve lo que hay que escuchar en `window`.
+export function superSola(alSoltar) {
+  const esSuper = (e) => e.key === 'Meta' || e.key === 'OS';
+  let sola = false;
+  const otraCosa = () => {
+    sola = false;
+  };
+  return {
+    keydown: (e) => {
+      sola = esSuper(e) && !e.ctrlKey && !e.altKey && !e.shiftKey;
+    },
+    keyup: (e) => {
+      if (esSuper(e) && sola) alSoltar();
+      sola = false;
+    },
+    pointerdown: otraCosa,
+    wheel: otraCosa,
+    blur: otraCosa,
+  };
+}

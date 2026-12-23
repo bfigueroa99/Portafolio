@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { borradorConTexto, enComposicion, queHaceEsc, enterRepetido } from '../src/teclas.js';
+import { borradorConTexto, enComposicion, queHaceEsc, enterRepetido, superSola } from '../src/teclas.js';
 
 test('un Escape durante una composición es del editor del teclado', () => {
   assert.equal(enComposicion({ key: 'Escape', isComposing: true }), true);
@@ -47,4 +47,30 @@ test('Enter sostenido no vuelve a activar un botón o un enlace, pero sí sirve 
   assert.equal(enterRepetido(tecla({ key: 'Tab' })), false);
   assert.equal(enterRepetido(tecla({ target: en('textarea') })), false);
   assert.equal(enterRepetido(tecla({ target: {} })), false);
+});
+
+// Pasa una seguidilla de eventos y cuenta cuántas veces se abrió Actividades.
+const conSuper = (...eventos) => {
+  let veces = 0;
+  const escucha = superSola(() => {
+    veces += 1;
+  });
+  for (const [tipo, e = {}] of eventos) escucha[tipo](e);
+  return veces;
+};
+const baja = (key, mas) => ['keydown', { key, ...mas }];
+const sube = (key) => ['keyup', { key }];
+
+test('la tecla Super sola abre Actividades, una vez por pulsación', () => {
+  for (const key of ['Meta', 'OS']) assert.equal(conSuper(baja(key), sube(key)), 1);
+  assert.equal(conSuper(baja('Meta'), baja('Meta', { repeat: true }), sube('Meta'), sube('Meta')), 1);
+  assert.equal(conSuper(baja('a'), sube('a')), 0);
+});
+
+test('la tecla Super combinada con otra cosa no abre nada', () => {
+  assert.equal(conSuper(baja('Meta'), baja('k'), sube('k'), sube('Meta')), 0, 'Super+K');
+  assert.equal(conSuper(baja('Shift'), baja('Meta', { shiftKey: true }), sube('Meta')), 0, 'Mayús+Super');
+  assert.equal(conSuper(baja('Meta'), ['pointerdown'], sube('Meta')), 0, 'Comando+clic en un enlace');
+  assert.equal(conSuper(baja('Meta'), ['wheel'], sube('Meta')), 0, 'Super+rueda');
+  assert.equal(conSuper(baja('Meta'), ['blur'], sube('Meta')), 0, 'Comando+Tab a otro programa');
 });

@@ -678,3 +678,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #83
 - Siguiente: las tecnologías de «Con qué trabajo» podrían llevar a los proyectos hechos con cada una.
+
+## Loop 63 · PRUEBAS · 2026-12-23
+- Qué: `superSola` en `src/teclas.js` y `sumarAviso` en `src/avisos.js`, con cinco pruebas; la tecla Super usada con un clic, con Mayús o para cambiar de programa ya no abre Actividades.
+- Por qué: eran las dos piezas de lógica sin prueba, y al escribirlas aparecieron tres fallas que en un Mac se ven a cada rato.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 121/base 121, build, navegador, secretos, frontera). Siete mutaciones, siete detectadas. Las cinco combinaciones en el navegador, antes y después.
+- Rinde: producto
+- Skills: testing-strategy (de turno)
+- Revisión: propia (con mutaciones y comparada con la build anterior)
+- Issues: sin pedidos
+- PR: #84
+- Siguiente: la lista de ventanas (abrir, enfocar, cambiar de ficha) sigue dentro de App.jsx, sin pruebas.
