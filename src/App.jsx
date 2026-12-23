@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Escena from './Escena.jsx';
+import MenuVentana from './MenuVentana.jsx';
 import Ventana from './Ventana.jsx';
 import { Actividades, AjustesRapidos, Arranque, Avisos, Calendario } from './Sistema.jsx';
 import { enlaces, perfil, proyectos as curados } from './datos.js';
@@ -7,7 +8,7 @@ import { enComposicion, enterRepetido, queHaceEsc } from './teclas.js';
 import { CLAVE_VISITA, verArranque } from './arranque.js';
 import { direccionDe, loQuePide } from './direccion.js';
 import { escenaCubierta } from './escena.js';
-import { acomodar, ANCHO_MOVIL, ubicar } from './lugar.js';
+import { acomodar, ANCHO_MOVIL, colocar, ubicar } from './lugar.js';
 import { CLAVE_GITHUB, datosGithub, leerCacheGithub, reposPublicos, resumirEvento } from './github.js';
 import { faseSolar, fechaSantiago, FRASE_FASE, haceCuanto, horaSantiago, NOMBRE_FASE, useReloj } from './hora.js';
 import {
@@ -122,8 +123,10 @@ export default function App() {
   const [ventanas, setVentanas] = useState([]);
   const [avisos, setAvisos] = useState([]);
   const [notis, setNotis] = useState([]);
-  // Lo que se despliega sobre el escritorio: 'actividades', 'calendario' o 'ajustes'.
+  // Lo que se despliega sobre el escritorio: 'actividades', 'calendario', 'ajustes' o 'ventana' (el de una ventana, y
+  // entonces `deVentana` dice cuál y dónde).
   const [menu, setMenu] = useState(null);
+  const [deVentana, setDeVentana] = useState(null);
   const zTope = useRef(10);
   const github = useGithub();
 
@@ -223,11 +226,17 @@ export default function App() {
       cerrar: (id) => setVentanas((vs) => vs.filter((v) => v.id !== id)),
       minimizar: (id) => setVentanas((vs) => vs.map((v) => (v.id === id ? { ...v, min: true } : v))),
       maximizar: (id) => setVentanas((vs) => vs.map((v) => (v.id === id ? { ...v, max: !v.max } : v))),
+      colocar: (id, lado) => setVentanas((vs) => vs.map((v) => (v.id === id ? colocar(v, lado, pantalla()) : v))),
+      pedirMenu: (id, x, y) => {
+        setDeVentana({ id, x, y });
+        alternar('ventana');
+      },
       mover: (id, x, y) => setVentanas((vs) => vs.map((v) => (v.id === id ? { ...v, x, y } : v))),
     }),
-    [],
+    [alternar],
   );
 
+  const ventanaDelMenu = ventanas.find((v) => v.id === deVentana?.id);
   const visibles = ventanas.filter((v) => !v.min);
   const activa = visibles.reduce((a, v) => (!a || v.z > a.z ? v : a), null);
 
@@ -532,7 +541,12 @@ export default function App() {
         ))}
       </main>
 
-      {(menu === 'calendario' || menu === 'ajustes') && <div className="velo" onPointerDown={() => setMenu(null)} aria-hidden="true" />}
+      {menu && menu !== 'actividades' && (
+        <div className="velo" onPointerDown={() => setMenu(null)} onContextMenu={(e) => e.preventDefault()} aria-hidden="true" />
+      )}
+      {menu === 'ventana' && ventanaDelMenu && (
+        <MenuVentana v={ventanaDelMenu} x={deVentana.x} y={deVentana.y} pantalla={pantalla()} acciones={acciones} cerrar={() => setMenu(null)} />
+      )}
       {menu === 'calendario' && <Calendario ahora={ahora} fase={fase} notis={notis} limpiar={() => setNotis([])} />}
       {menu === 'ajustes' && (
         <AjustesRapidos fase={fase} faseManual={faseManual} setFaseManual={setFaseManual} reiniciar={reiniciar} />

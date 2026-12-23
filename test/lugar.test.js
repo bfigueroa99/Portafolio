@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acomodar, ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK, ANCHO_MOVIL, ubicar } from '../src/lugar.js';
+import { acomodar, ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK, ANCHO_MOVIL, cabenDos, colocar, ubicar } from '../src/lugar.js';
 
 const PANTALLAS = [[1440, 900], [1280, 720], [1024, 600], [844, 390], [760, 1000], [759, 1000], [390, 844], [320, 568], [2560, 1440]].map(
   ([ancho, alto]) => ({ ancho, alto }),
@@ -44,4 +44,27 @@ test('si no hay nada que mover, devuelve la misma ventana', () => {
   const p = { ancho: 1440, alto: 900 };
   const v = ubicar({ w: 420, h: null, esInicio: true }, 0, p);
   assert.equal(acomodar(v, p), v);
+});
+
+test('dos ventanas puestas a los lados caben, no se pisan y se quedan ahí si la pantalla no cambia', () => {
+  for (const p of PANTALLAS.filter(cabenDos)) {
+    const v = ubicar({ w: 920, h: 580 }, 2, p);
+    const [izq, der] = ['izquierda', 'derecha'].map((lado) => colocar({ ...v, max: true }, lado, p));
+    for (const una of [izq, der]) {
+      cabe(una, p, `${p.ancho}×${p.alto}`);
+      assert.equal(una.max, false);
+      assert.equal(acomodar(una, p), una);
+    }
+    assert.ok(izq.x + izq.w < der.x, `se pisan en ${p.ancho}×${p.alto}`);
+  }
+});
+
+test('al centro, la ventana recupera el tamaño que tenía antes de ocupar una mitad', () => {
+  const p = { ancho: 1440, alto: 900 };
+  for (const [w, h] of [[680, 440], [420, null]]) {
+    const v = ubicar({ w, h }, 1, p);
+    const vuelta = colocar(colocar(colocar(v, 'izquierda', p), 'derecha', p), 'centro', p);
+    assert.deepEqual([vuelta.w, vuelta.h], [w, h]);
+    assert.equal(vuelta.x - ANCHO_DOCK, p.ancho - vuelta.x - vuelta.w, 'queda al centro');
+  }
 });

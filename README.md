@@ -52,7 +52,7 @@ Cada proyecto tiene su dirección: `…/#supermcp` abre su ficha, y `…/#notas`
   del loop corre todo: `python3 loop/loop.py puerta`. El navegador lo maneja Playwright, que es solo de desarrollo; si
   no tienes Chrome ni Chromium, `npx playwright install chromium`.
 - **La barra, el dock, Actividades y el arranque**: `src/App.jsx` y `src/Sistema.jsx`; las ventanas, en
-  `src/Ventana.jsx`; los íconos, al estilo de Adwaita, en `src/Iconos.jsx`.
+  `src/Ventana.jsx`, con su menú en `src/MenuVentana.jsx`; los íconos, al estilo de Adwaita, en `src/Iconos.jsx`.
 - **Miniaturas de los proyectos**: `src/Vistas.jsx`. Son dibujos en SVG, porque dos de los proyectos son privados,
   uno es un trabajo para un cliente (Brunell.io) y otro es mi tesis (Media Master).
 - **Imagen para compartir**: `public/og.png` (1200 × 630).
