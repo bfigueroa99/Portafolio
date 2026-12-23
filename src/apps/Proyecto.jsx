@@ -74,7 +74,7 @@ export default function Proyecto({ p, siguiente, irA, buscar }) {
       </div>
       {siguiente && (
         <footer className="ficha-pie">
-          <button type="button" onClick={() => irA(siguiente.slug)}>
+          <button type="button" onClick={() => irA(siguiente)}>
             <span className="ficha-pie-rotulo">Siguiente proyecto</span>
             <span className="ficha-pie-nombre">{siguiente.nombre}</span>
             <span className="ficha-pie-linea">{siguiente.linea}</span>
