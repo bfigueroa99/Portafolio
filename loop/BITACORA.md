@@ -645,3 +645,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #80
 - Siguiente: `Sistema.jsx` sigue juntando cinco cosas; code-simplification está sin usar.
+
+## Loop 60 · META · 2026-12-23
+- Qué: `loop/humo.js` entra por `/#supermcp`, sin JavaScript y con el movimiento reducido.
+- Por qué: los loops 38, 54 y 58 sumaron formas de llegar al sitio que la puerta no abría.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 112/base 112, build, navegador, secretos, frontera). Cuatro defectos puestos a propósito, cuatro detectados; el primer intento no vio el texto sin desplazamiento, porque `isVisible` no mira la pantalla, y se cambió la revisión.
+- Rinde: loop
+- Skills: accessibility (de turno)
+- Revisión: propia (con defectos puestos a propósito)
+- Issues: sin pedidos
+- PR: #81
+- Siguiente: la puerta no mira contraste ni nombres de controles; axe pediría una dependencia de desarrollo.
