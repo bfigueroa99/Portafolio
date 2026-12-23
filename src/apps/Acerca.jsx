@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { enlaces, experiencia, formacion, perfil, stack } from '../datos.js';
 import { Externo } from '../Iconos.jsx';
+import Chips from './Chips.jsx';
 
-export default function Acerca({ abrir, abrirProyecto }) {
+export default function Acerca({ abrir, abrirProyecto, buscar }) {
   const [sinFoto, setSinFoto] = useState(false);
   return (
     <div className="acerca">
@@ -84,11 +85,7 @@ export default function Acerca({ abrir, abrirProyecto }) {
           {stack.map((g) => (
             <div key={g.grupo}>
               <p className="acerca-grupo">{g.grupo}</p>
-              <ul className="chips">
-                {g.items.map((i) => (
-                  <li key={i}>{i}</li>
-                ))}
-              </ul>
+              <Chips items={g.items} buscar={buscar} />
             </div>
           ))}
         </div>

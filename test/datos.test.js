@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { categorias, enlaces, experiencia, formacion, notas, proyectos, reposConFicha, siguienteProyecto, stack } from '../src/datos.js';
+import { buscarProyectos } from '../src/buscar.js';
+import { categorias, enlaces, experiencia, formacion, hechosCon, notas, proyectos, reposConFicha, siguienteProyecto, stack } from '../src/datos.js';
 
 // Lo que las ventanas dan por hecho de src/datos.js: un error aquí se ve como una carpeta vacía o un enlace roto.
 const vistas = readFileSync(new URL('../src/Vistas.jsx', import.meta.url), 'utf8');
@@ -61,4 +62,15 @@ test('de ficha en ficha se pasa por todos los destacados y se vuelve al primero,
   assert.equal(siguienteProyecto('gh-dos', todos).slug, 'gh-uno');
   assert.equal(siguienteProyecto('gh-uno', [...proyectos, { slug: 'gh-uno', repo: true }]), null);
   assert.equal(siguienteProyecto('no-esta', todos), null);
+});
+
+test('una tecnología lleva a sus proyectos por la palabra entera, y la búsqueda de Archivos los encuentra', () => {
+  const slugs = (t) => hechosCon(t).map((p) => p.slug);
+  assert.deepEqual(slugs('React'), ['media-master', 'portafolio']);
+  assert.deepEqual(slugs('MCP'), ['supermcp'], 'también con versiones detrás');
+  assert.deepEqual(slugs('C'), [], 'C no es CSS ni Claude Code');
+  for (const t of stack.flatMap((g) => g.items)) {
+    const hallados = buscarProyectos(proyectos, t);
+    for (const p of hechosCon(t)) assert.ok(hallados.includes(p), `${t}: ${p.slug}`);
+  }
 });

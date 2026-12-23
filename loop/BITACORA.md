@@ -711,3 +711,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #86
 - Siguiente: cambiar la luz cuesta unos 1,6 s de trabajo en un teléfono con procesador ×4, sin bajar de 50 cuadros por segundo; no urge.
+
+## Loop 66 · CONTENIDO · 2026-12-23
+- Qué: tecnologías con cuenta y enlace a sus proyectos (`src/apps/Chips.jsx`, `hechosCon` en `src/datos.js`).
+- Por qué: la lista de tecnologías no decía cuáles tienen un proyecto que las muestre, que es lo que alguien querría comprobar.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 123/base 123, build, navegador, secretos, frontera). Recorrido a 1280 y 390 px en tres situaciones de Archivos: «React» da 2 y «Python» da 3, como dice la cuenta; foco, 0 fallas.
+- Rinde: producto
+- Skills: react-patterns (reserva del foco «codigo»)
+- Revisión: propia (lógica con prueba y vista en el navegador)
+- Issues: sin pedidos
+- PR: #87
+- Siguiente: JavaScript no tiene cuenta porque ninguna ficha lo nombra, aunque tres proyectos usan React o Vite; lo decide quien edite `hechoCon`.

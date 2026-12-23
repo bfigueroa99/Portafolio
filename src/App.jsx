@@ -188,7 +188,7 @@ export default function App() {
     setVentanas((vs) => {
       zTope.current += 1;
       const ya = vs.find((v) => v.id === id);
-      if (ya) return vs.map((v) => (v.id === id ? { ...v, min: false, z: zTope.current } : v));
+      if (ya) return vs.map((v) => (v.id === id ? { ...v, min: false, z: zTope.current, datos: extra.datos ?? v.datos } : v));
       const base = APPS[app] || {};
       const abiertas = vs.filter((v) => !v.min).length;
       const lugar = ubicar({ w: extra.w || base.w, h: base.h === null ? null : extra.h || base.h, esInicio: app === 'inicio' }, abiertas, pantalla());
@@ -218,6 +218,9 @@ export default function App() {
     },
     [abrir, todos],
   );
+
+  // Archivos con una búsqueda hecha. Un objeto nuevo cada vez: pedir dos veces lo mismo también vuelve a buscar.
+  const buscarEnArchivos = (q) => abrir('proyectos', { datos: { q } });
 
   // La ficha siguiente toma el lugar de esta, para no apilar una ventana por proyecto. Si ya estaba abierta, pasa adelante.
   const cambiarProyecto = (id, slug) => {
@@ -455,13 +458,14 @@ export default function App() {
       case 'inicio':
         return <Inicio abrir={abrir} hora={horaSantiago(ahora)} />;
       case 'proyectos':
-        return <Proyectos todos={todos} cargandoGithub={github.cargando} abrirProyecto={abrirProyecto} />;
+        return <Proyectos todos={todos} cargandoGithub={github.cargando} abrirProyecto={abrirProyecto} pedido={v.datos} />;
       case 'proyecto':
         return (
           <Proyecto
             p={todos.find((p) => p.slug === v.datos)}
             siguiente={siguienteProyecto(v.datos, todos)}
             irA={(slug) => cambiarProyecto(v.id, slug)}
+            buscar={buscarEnArchivos}
           />
         );
       case 'terminal':
@@ -469,7 +473,7 @@ export default function App() {
       case 'notas':
         return <Notas />;
       case 'acerca':
-        return <Acerca abrir={abrir} abrirProyecto={abrirProyecto} />;
+        return <Acerca abrir={abrir} abrirProyecto={abrirProyecto} buscar={buscarEnArchivos} />;
       case 'contacto':
         return <Correo />;
       default:
