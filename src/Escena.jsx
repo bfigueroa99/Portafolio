@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { titileosApagados } from './escena.js';
 
 // El fondo del escritorio: Santiago mirando al oriente, hacia la cordillera de los Andes.
@@ -523,7 +523,9 @@ function Capa({ children, alMontar, clase = '' }) {
   );
 }
 
-export default function Escena({ fase, avance }) {
+// Con memo: la escena tiene cientos de trazos y solo cambia con la luz. Sin él, cada menú, ventana o
+// aviso del escritorio la volvía a recorrer entera.
+export default memo(function Escena({ fase, avance }) {
   const g = useMemo(construir, []);
   const p = PALETAS[fase] || PALETAS.dia;
   const apagados = titileosApagados(p);
@@ -766,4 +768,4 @@ export default function Escena({ fase, avance }) {
       </Capa>
     </div>
   );
-}
+});
