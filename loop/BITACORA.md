@@ -513,3 +513,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #68
 - Siguiente: nada prueba la integridad de `src/datos.js` (slugs únicos, categorías que existen, nota en los privados) ni dónde cae una ventana nueva.
+
+## Loop 48 · PULIDO · 2026-12-23
+- Qué: a 320 px la ventana Proyectos y el dock caben; con el teléfono acostado el dock se achica y Bienvenida se desplaza; un aviso que se cruza con la ventana de adelante se guarda en el calendario, en cualquier tamaño.
+- Por qué: pendientes de los loops 40 y 43 (el dock a 320 px, el aviso sobre «Escribir el correo»). El recorrido encontró además la lupa de Proyectos fuera de la pantalla y tres botones del dock inalcanzables en 844 × 390.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 87/base 87, build, navegador, secretos, frontera). Recorrido de `elementFromPoint` por cada control de 6 ventanas en 320 × 568, 360 × 640, 844 × 390, 768 × 1024, 1024 × 600 y 1280 × 720: 10 líneas con cortes antes, 0 después. Avisos y foco: 0 fallas.
+- Rinde: producto
+- Skills: click-path-audit (de turno, del foco «interfaz»)
+- Revisión: propia (medida en 6 tamaños y mirada en 3)
+- Issues: sin pedidos
+- PR: #69
+- Siguiente: la puerta solo mira 390 × 844 y 1440 × 900: ninguno de estos cortes la ponía en rojo.
