@@ -91,7 +91,8 @@ export default function Terminal({ ctx }) {
     if (e.key === 'Enter') {
       e.preventDefault();
       enviar();
-    } else if (e.key === 'Tab') {
+    } else if (e.key === 'Tab' && !e.shiftKey) {
+      // Shift+Tab sale del campo: sin él, quien navega con teclado quedaba encerrado en la Terminal.
       e.preventDefault();
       completar();
     } else if (e.key === 'ArrowUp') {

@@ -480,3 +480,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #65
 - Siguiente: el fondo difuminado de la barra y del dock en un teléfono lento, sin medir; el JS va en un solo archivo de 78 KB comprimido.
+
+## Loop 45 · ACCESIBILIDAD · 2026-12-23
+- Qué: un aviso no se va con el puntero encima o el foco del teclado en su ×; al irse, el foco pasa al otro aviso o a la ventana de adelante; se anuncia una vez (sin `role="status"` dentro de `aria-live`); Shift+Tab sale del campo de la Terminal.
+- Por qué: pendientes del loop 40. Shift+Tab completaba igual que Tab: con teclado no había cómo volver atrás.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 82/base 82, build, navegador, secretos, frontera). En el navegador, 8 recorridos de avisos y Terminal en escritorio y teléfono: 0 fallas (5 en la build anterior con los 4 primeros); los de foco de los loops 35 y 40, 0 fallas.
+- Rinde: producto
+- Skills: broken-links (de turno, del foco «textos»; sin hallazgos), accessibility
+- Revisión: subagente, «no está listo»: la pausa guardada dejaba avisos pegados y tres caminos la soltaban antes de tiempo. Se rehízo sin guardar estado y cada hallazgo quedó en un recorrido; la segunda vuelta fue propia.
+- Issues: sin pedidos
+- PR: #66
+- Siguiente: el buscador de Actividades no dice cuántos resultados hay; el calendario repite «M» en martes y miércoles; a 320 px el dock corta el botón de Bienvenida.
