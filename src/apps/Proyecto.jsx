@@ -1,8 +1,9 @@
 import Vista from '../Vistas.jsx';
 import { perfil } from '../datos.js';
 import { Candado, Externo } from '../Iconos.jsx';
+import Chips from './Chips.jsx';
 
-export default function Proyecto({ p, siguiente, irA }) {
+export default function Proyecto({ p, siguiente, irA, buscar }) {
   if (!p) return <p className="vacio">Este proyecto ya no está.</p>;
   return (
     <article className="ficha">
@@ -53,11 +54,7 @@ export default function Proyecto({ p, siguiente, irA }) {
           {p.hechoCon.length > 0 && (
             <>
               <h4 className="rotulo">Hecho con</h4>
-              <ul className="chips">
-                {p.hechoCon.map((h) => (
-                  <li key={h}>{h}</li>
-                ))}
-              </ul>
+              <Chips items={p.hechoCon} buscar={buscar} desde={2} />
             </>
           )}
           {p.cifras.length > 0 && (

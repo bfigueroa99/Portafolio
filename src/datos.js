@@ -190,6 +190,10 @@ export const proyectos = [
   },
 ];
 
+// Los proyectos hechos con una tecnología. «MCP» también está en «MCP 2025-11-25 y 2026-07-28»; «C» no está en «CSS».
+export const hechosCon = (tecnologia) =>
+  proyectos.filter((p) => p.hechoCon.some((h) => h === tecnologia || h.startsWith(`${tecnologia} `)));
+
 // El que sigue en la lista, para leer una ficha tras otra; después del último viene el primero. Un repo de GitHub
 // sigue al otro repo, no a un destacado. `null` si está solo.
 export function siguienteProyecto(slug, todos = proyectos) {

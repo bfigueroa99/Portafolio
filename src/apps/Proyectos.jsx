@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { buscarProyectos, cuantosHay } from '../buscar.js';
 import { categorias, perfil } from '../datos.js';
 import Vista from '../Vistas.jsx';
@@ -17,7 +17,7 @@ const RUTA = {
 
 const ICONO = { destacados: Estrella, github: Globo };
 
-export default function Proyectos({ todos, cargandoGithub, abrirProyecto }) {
+export default function Proyectos({ todos, cargandoGithub, abrirProyecto, pedido }) {
   const [historia, setHistoria] = useState({ pila: ['destacados'], i: 0 });
   const [buscando, setBuscando] = useState(false);
   const [q, setQ] = useState('');
@@ -27,6 +27,20 @@ export default function Proyectos({ todos, cargandoGithub, abrirProyecto }) {
     if (id === cat) return;
     setHistoria((h) => ({ pila: [...h.pila.slice(0, h.i + 1), id], i: h.i + 1 }));
   };
+  // Una búsqueda que llega de otra ventana (una tecnología de «Acerca de mí» o de una ficha).
+  useEffect(() => {
+    if (!pedido) return;
+    setHistoria((h) => (h.pila[h.i] === 'destacados' ? h : { pila: [...h.pila.slice(0, h.i + 1), 'destacados'], i: h.i + 1 }));
+    setBuscando('pedida');
+    setQ(pedido.q);
+  }, [pedido]);
+
+  // En el teléfono las categorías van en una fila que se desplaza: la elegida queda siempre a la vista.
+  const lado = useRef(null);
+  useEffect(() => {
+    lado.current.querySelector('.activa')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [cat]);
+
   const moverHistoria = (d) => setHistoria((h) => ({ ...h, i: Math.min(Math.max(0, h.i + d), h.pila.length - 1) }));
 
   const de = (id) => (id === 'destacados' ? todos.filter((p) => !p.repo) : todos.filter((p) => p.categoria === id));
@@ -36,7 +50,7 @@ export default function Proyectos({ todos, cargandoGithub, abrirProyecto }) {
 
   return (
     <div className="finder">
-      <nav className="finder-lado" aria-label="Lugares">
+      <nav ref={lado} className="finder-lado" aria-label="Lugares">
         <p className="finder-rotulo">
           <Inicio /> ~/proyectos
         </p>
@@ -92,7 +106,8 @@ export default function Proyectos({ todos, cargandoGithub, abrirProyecto }) {
               onChange={(e) => setQ(e.target.value)}
               placeholder="Buscar en esta carpeta"
               aria-label="Buscar en esta carpeta"
-              autoFocus
+              // Con una búsqueda ya hecha no se toma el foco: en el teléfono abriría el teclado sobre los resultados.
+              autoFocus={buscando !== 'pedida'}
               onKeyDown={(e) => {
                 if (enComposicion(e)) {
                   e.stopPropagation();
@@ -123,7 +138,7 @@ export default function Proyectos({ todos, cargandoGithub, abrirProyecto }) {
             type="button"
             className={`boton-icono ${buscando ? 'activo' : ''}`}
             aria-label="Buscar"
-            aria-pressed={buscando}
+            aria-pressed={Boolean(buscando)}
             onClick={() => {
               setBuscando((b) => !b);
               setQ('');
