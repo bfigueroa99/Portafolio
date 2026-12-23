@@ -447,3 +447,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #62
 - Siguiente: `man help` dice que no hay entrada, justo la que `man` sugiere; Tab no completa después de un alias (`abrir n`) ni `ls github`.
+
+## Loop 42 · CONTENIDO · 2026-12-23
+- Qué: skillsf99 dice «más de 700» en la ficha y en la miniatura, que ahora lee la cifra de `src/datos.js`; el buscador de Actividades dice «Escribe para buscar».
+- Por qué: pendiente del loop 38: el `master` de skillsf99 cuenta 705 skills y el sitio decía 600; «Escriba» era el único usted del sitio fuera del chiste de `sudo`.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 81/base 81, build, navegador, secretos, frontera); cifra leída en el README de `master` de skillsf99; en el sitio construido no queda «600».
+- Rinde: producto
+- Skills: frontend-a11y (de turno, del foco «accesibilidad»), plain-language
+- Revisión: propia (textos)
+- Issues: sin pedidos
+- PR: #63
+- Siguiente: `public/og.png` y las portadas pueden decir 600 (la imagen la cambia el dueño); `index.html` no trae datos estructurados (Person).

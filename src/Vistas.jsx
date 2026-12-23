@@ -65,7 +65,7 @@ function Supermcp() {
   );
 }
 
-function Skillsf99() {
+function Skillsf99({ proyecto }) {
   const areas = ['pruebas', 'revisión', 'seguridad', 'frontend', 'agentes'];
   const filas = [
     ['elegir-skills', 'claude-code'],
@@ -80,7 +80,7 @@ function Skillsf99() {
         CATALOGO.md
       </text>
       <text x="304" y="28" textAnchor="end" fontFamily={mono} fontSize="10" fill="#8a8d93">
-        600+ skills
+        {`${proyecto.cifras[0][0]} skills`}
       </text>
       {areas.map((a, i) => (
         <g key={a} transform={`translate(${16 + i * 60} 40)`}>
@@ -270,5 +270,5 @@ const VISTAS = {
 export default function Vista({ proyecto }) {
   if (proyecto.repo) return <VistaRepo nombre={proyecto.nombre} lenguaje={proyecto.lenguaje} />;
   const V = VISTAS[proyecto.vista];
-  return V ? <V /> : <VistaRepo nombre={proyecto.nombre} />;
+  return V ? <V proyecto={proyecto} /> : <VistaRepo nombre={proyecto.nombre} />;
 }
