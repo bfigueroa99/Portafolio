@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { cuantosHay, textoBuscable } from '../buscar.js';
 import { categorias, perfil } from '../datos.js';
 import Vista from '../Vistas.jsx';
 import { enComposicion } from '../teclas.js';
@@ -29,8 +30,8 @@ export default function Proyectos({ todos, cargandoGithub, abrirProyecto }) {
   const moverHistoria = (d) => setHistoria((h) => ({ ...h, i: Math.min(Math.max(0, h.i + d), h.pila.length - 1) }));
 
   const de = (id) => (id === 'destacados' ? todos.filter((p) => !p.repo) : todos.filter((p) => p.categoria === id));
-  const filtro = q.trim().toLowerCase();
-  const visibles = de(cat).filter((p) => !filtro || `${p.nombre} ${p.linea}`.toLowerCase().includes(filtro));
+  const filtro = textoBuscable(q.trim());
+  const visibles = de(cat).filter((p) => !filtro || textoBuscable(`${p.nombre} ${p.linea}`).includes(filtro));
   const local = categorias.filter((c) => c.id !== 'github');
 
   return (
@@ -132,6 +133,9 @@ export default function Proyectos({ todos, cargandoGithub, abrirProyecto }) {
           </button>
         </div>
 
+        <p className="visualmente-oculto" role="status">
+          {filtro && cuantosHay(visibles.length)}
+        </p>
         {visibles.length === 0 ? (
           <p className="finder-vacio">
             {filtro

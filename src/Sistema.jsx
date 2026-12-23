@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { diaSantiago, fechaLargaSantiago, FASES, FRASE_FASE, horaSantiago, NOMBRE_FASE } from './hora.js';
-import { textoBuscable } from './buscar.js';
+import { cuantosHay, textoBuscable } from './buscar.js';
 import { enComposicion } from './teclas.js';
-import { Apagar, Bateria, Campana, Carpeta, IconoFase, Lupa, Red } from './Iconos.jsx';
+import { Apagar, Bateria, Campana, Carpeta, EnOtraPestana, IconoFase, Lupa, Red } from './Iconos.jsx';
 import Vista from './Vistas.jsx';
 
 // Las piezas de GNOME que rodean a las ventanas: el arranque, los avisos, el calendario,
@@ -44,8 +44,23 @@ export function Arranque({ alTerminar, fase, quieto }) {
     };
   }, [alTerminar]);
 
+  // Mientras dura, el escritorio de atrás no recibe el foco ni lo lee un lector de pantalla: Tab se iba a botones
+  // que la consola tapa.
+  const raiz = useRef(null);
+  useLayoutEffect(() => {
+    const detras = [...raiz.current.parentElement.children].filter((el) => el !== raiz.current);
+    detras.forEach((el) => {
+      el.inert = true;
+    });
+    raiz.current.focus({ preventScroll: true });
+    return () =>
+      detras.forEach((el) => {
+        el.inert = false;
+      });
+  }, []);
+
   return (
-    <button type="button" className="arranque" onClick={alTerminar} aria-label="Saltar el arranque">
+    <button ref={raiz} type="button" className="arranque" onClick={alTerminar} aria-label="Saltar el arranque">
       <span className="arranque-cabeza">Cordillera GNU/Linux 6.12.0-andes (tty1)</span>
       {lineas.slice(0, n).map(([estado, texto]) => (
         <span key={texto} className="arranque-linea">
@@ -140,7 +155,7 @@ function useFocoAlAbrir() {
 
 // ---------------------------------------------------------------------------------------
 // El calendario de la barra: avisos a la izquierda, el mes a la derecha.
-const DIAS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 const mayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const fmtMes = new Intl.DateTimeFormat('es-CL', { timeZone: 'UTC', month: 'long', year: 'numeric' });
 
@@ -203,9 +218,11 @@ export function Calendario({ ahora, fase, notis, limpiar }) {
           <caption>{mayuscula(fmtMes.format(new Date(Date.UTC(anio, mes, 1))))}</caption>
           <thead>
             <tr>
-              {DIAS.map((d, i) => (
-                <th key={i} scope="col">
-                  {d}
+              {DIAS.map((d) => (
+                // A la vista, la inicial; martes y miércoles se escuchan distinto.
+                <th key={d} scope="col">
+                  <span aria-hidden="true">{d[0].toUpperCase()}</span>
+                  <span className="visualmente-oculto">{d}</span>
                 </th>
               ))}
             </tr>
@@ -427,6 +444,10 @@ export function Actividades({ apps, enlaces, ventanas, iconoDe, todos, abrir, ab
         </ul>
       )}
 
+      <p className="visualmente-oculto" role="status">
+        {filtro && cuantosHay(appsVisibles.length + enlacesVisibles.length + proyectos.length)}
+      </p>
+
       {nada ? (
         <p className="actividades-vacio">No hay resultados para «{q.trim()}».</p>
       ) : (
@@ -451,6 +472,7 @@ export function Actividades({ apps, enlaces, ventanas, iconoDe, todos, abrir, ab
                     <a className="app-grilla" href={e.href} target="_blank" rel="noreferrer" onClick={cerrar}>
                       <Icono />
                       <span>{e.titulo}</span>
+                      <EnOtraPestana />
                     </a>
                   </li>
                 );
