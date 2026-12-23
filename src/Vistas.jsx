@@ -112,15 +112,15 @@ function Brunell() {
   return (
     <Marco fondo="#101418" etiqueta="Un cuadro de video con detecciones y un panel de reportes">
       <rect x="10" y="10" width="196" height="180" rx="6" fill="#1b232b" />
-      {/* Piso en perspectiva, como una cámara de seguridad. */}
-      <g stroke="#2c3843" strokeWidth="1">
+      {/* Piso en perspectiva, como una cámara de seguridad. En su propio svg: recorta lo que se sale del cuadro. */}
+      <svg x="10" y="109" width="196" height="75" viewBox="10 109 196 75" stroke="#2c3843" strokeWidth="1">
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <line key={`h${i}`} x1="10" x2="206" y1={110 + i * 16} y2={110 + i * 16} />
         ))}
         {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
           <line key={`v${i}`} x1={108 + (i - 4) * 10} y1="110" x2={108 + (i - 4) * 46} y2="190" />
         ))}
-      </g>
+      </svg>
       <rect x="40" y="70" width="34" height="80" rx="3" fill="#3b4a58" />
       <rect x="124" y="96" width="62" height="40" rx="5" fill="#3b4a58" />
       <g fill="none" stroke="#62a0ea" strokeWidth="1.6">
@@ -128,7 +128,7 @@ function Brunell() {
         <rect x="120" y="90" width="70" height="50" />
       </g>
       <g fontFamily={mono} fontSize="8.5">
-        <rect x="36" y="54" width="62" height="11" fill="#62a0ea" />
+        <rect x="36" y="54" width="67" height="11" fill="#62a0ea" />
         <text x="39" y="62" fill="#101418">persona 0.94</text>
         <rect x="120" y="80" width="50" height="11" fill="#62a0ea" />
         <text x="123" y="88" fill="#101418">auto 0.88</text>
@@ -143,7 +143,7 @@ function Brunell() {
         <rect key={i} x={224 + i * 11} y={150 - h} width="7" height={h} rx="2" fill={i === 4 ? '#62a0ea' : '#4f6170'} />
       ))}
       <text x="224" y="172" fontFamily={mono} fontSize="9" fill="#7d8590">
-        Django · YOLO
+        FastAPI · YOLO
       </text>
     </Marco>
   );

@@ -33,7 +33,7 @@ export const experiencia = [
     cargo: 'Desarrollador web',
     lugar: 'Brunell.io',
     detalle:
-      'Plataforma de analítica de video con IA de punta a punta: backend de eventos en Django, detección en vivo con YOLO y un panel de reportes dinámicos.',
+      'Plataforma de analítica de video con IA de punta a punta: backend de eventos, detección en vivo con YOLO y un panel de reportes dinámicos.',
   },
   {
     periodo: '2025',
@@ -70,7 +70,7 @@ export const formacion = [
 
 export const stack = [
   { grupo: 'Lenguajes', items: ['Python', 'JavaScript', 'TypeScript', 'C', 'C++', 'Ruby'] },
-  { grupo: 'Web', items: ['React', 'Node.js', 'Django', 'Ruby on Rails', 'Vite'] },
+  { grupo: 'Web', items: ['React', 'Node.js', 'Django', 'FastAPI', 'Ruby on Rails', 'Vite'] },
   { grupo: 'Datos e IA', items: ['PostgreSQL', 'YOLO', 'MCP', 'Agent Skills'] },
   { grupo: 'Herramientas', items: ['Docker', 'Git', 'uv', 'Claude Code', 'Codex'] },
 ];
@@ -98,7 +98,7 @@ export const proyectos = [
     linea: 'Un servidor MCP que conecta a un agente con todo lo demás.',
     descripcion: [
       'MCP es el protocolo con que un agente de IA usa herramientas de afuera. supermcp junta en un solo servidor las de otros servidores MCP, APIs, bases de datos, archivos y el navegador. Si uno se cae, los demás siguen.',
-      'Nada que escriba corre sin aprobación. Una herramienta que cambia después de aprobada queda bloqueada. El valor de un secreto no sale por ningún lado, y cada llamada queda en una bitácora.',
+      'Por defecto, nada que escriba corre sin aprobación. Una herramienta que cambia después de aprobada queda bloqueada. Las claves de su configuración no llegan al modelo, y cada llamada queda en una bitácora.',
       'El modelo no recibe el listado entero: busca la herramienta que necesita, o encadena varias en un script de Python. Ese script corre aislado, en un sandbox sin archivos, red ni entorno.',
     ],
     cifras: [
@@ -143,11 +143,11 @@ export const proyectos = [
     vista: 'brunell',
     linea: 'Analítica de video con IA, de la cámara al panel.',
     descripcion: [
-      'Una plataforma de analítica de video de punta a punta. Un backend de eventos en Django recibe lo que detecta YOLO en vivo y lo convierte en datos.',
+      'Una plataforma de analítica de video de punta a punta. Un backend de eventos en FastAPI recibe lo que detecta YOLO en vivo y lo guarda en PostgreSQL.',
       'Encima, un panel de reportes dinámicos para entender qué pasó y cuándo.',
     ],
     cifras: [],
-    hechoCon: ['Django', 'Python', 'YOLO'],
+    hechoCon: ['Python', 'FastAPI', 'YOLO', 'PostgreSQL'],
     codigo: '',
     nota: 'Trabajo para Brunell.io',
   },
