@@ -46,3 +46,9 @@ test('el recorrido dice la experiencia, la formación y las tecnologías, con lo
   ]);
   assert.equal(recorridoEnHtml().match(/<li>/g).length, experiencia.length + formacion.length + stack.length);
 });
+
+test('la consola que se ve antes del JavaScript es la misma que pinta el arranque', () => {
+  const arranque = readFileSync(new URL('../src/sistema/Arranque.jsx', import.meta.url), 'utf8');
+  const [, linea] = html.match(/<div id="root">[\s\S]*?class="arranque-cabeza">([^<]+)</);
+  assert.ok(arranque.includes(`<span className="arranque-cabeza">${linea}</span>`), linea);
+});
