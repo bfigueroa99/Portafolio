@@ -93,9 +93,14 @@ export function haceCuanto(iso, ahora = Date.now()) {
   const h = Math.floor(min / 60);
   if (h < 24) return h === 1 ? 'hace 1 hora' : `hace ${h} horas`;
   const d = Math.floor(h / 24);
-  if (d < 30) return d === 1 ? 'ayer' : `hace ${d} días`;
-  const m = Math.floor(d / 30);
-  return m === 1 ? 'hace 1 mes' : `hace ${m} meses`;
+  if (d === 1) {
+    // «Ayer» es del calendario de Santiago y no un tramo de 24 horas: 47 horas atrás puede ser anteayer.
+    return numeroDeDia(new Date(ahora)) - numeroDeDia(new Date(fecha)) > 1 ? 'hace 2 días' : 'ayer';
+  }
+  if (d < 30) return `hace ${d} días`;
+  if (d < 365) return d < 60 ? 'hace 1 mes' : `hace ${Math.floor(d / 30)} meses`;
+  const a = Math.floor(d / 365);
+  return a === 1 ? 'hace 1 año' : `hace ${a} años`;
 }
 
 // El día de hoy en Santiago, en números, para el calendario de la barra.
@@ -106,6 +111,11 @@ const fmtFechaLarga = new Intl.DateTimeFormat('es-CL', { timeZone: ZONA, day: 'n
 export function diaSantiago(fecha = new Date()) {
   const p = Object.fromEntries(fmtPartes.formatToParts(fecha).map((x) => [x.type, x.value]));
   return { anio: Number(p.year), mes: Number(p.month) - 1, dia: Number(p.day) };
+}
+
+function numeroDeDia(fecha) {
+  const { anio, mes, dia } = diaSantiago(fecha);
+  return Date.UTC(anio, mes, dia) / 86400000;
 }
 
 export function fechaLargaSantiago(fecha = new Date()) {

@@ -73,3 +73,21 @@ test('la carpeta github.com no repite forks ni los repos que ya tienen ficha', (
   assert.ok(conFicha.length > 0);
   assert.deepEqual(reposPublicos(repos).map((p) => p.nombre), ['Poliglota']);
 });
+
+test('una etiqueta no es una rama, y un pull request que solo se editó no se cuenta como abierto', () => {
+  const dice = (type, payload) => resumirEvento([evento(type, 'p', { payload })])?.texto ?? null;
+  assert.equal(dice('CreateEvent', { ref_type: 'tag' }), 'Benjamin puso una etiqueta en p.');
+  assert.equal(dice('PullRequestEvent', { action: 'reopened' }), 'Benjamin reabrió un pull request en p.');
+  assert.equal(dice('PullRequestEvent', { action: 'merged' }), 'Benjamin fusionó un pull request en p.');
+  for (const [type, payload] of [['PullRequestEvent', { action: 'labeled' }], ['PullRequestEvent'], ['CreateEvent'], ['CreateEvent', { ref_type: 'constructor' }], ['constructor']]) {
+    assert.equal(dice(type, payload), null, `${type} ${JSON.stringify(payload)}`);
+  }
+});
+
+test('el sitio de un repo se enlaza solo si es una página web, con su protocolo', () => {
+  const sitio = (homepage) => aProyecto({ name: 'x', html_url: 'h', homepage }).sitio;
+  assert.equal(sitio('https://ejemplo.cl/a'), 'https://ejemplo.cl/a');
+  assert.equal(sitio(' ejemplo.cl '), 'https://ejemplo.cl');
+  assert.equal(sitio('localhost:3000'), 'https://localhost:3000');
+  for (const nada of [null, undefined, '', '  ', 'javascript:alert(1)', 'mailto:a@b.cl', 'no es un sitio']) assert.equal(sitio(nada), '', String(nada));
+});
