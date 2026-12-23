@@ -5,6 +5,7 @@ import { Actividades, AjustesRapidos, Arranque, Avisos, Calendario } from './Sis
 import { enlaces, perfil, proyectos as curados } from './datos.js';
 import { enComposicion, enterRepetido, queHaceEsc } from './teclas.js';
 import { CLAVE_VISITA, verArranque } from './arranque.js';
+import { direccionDe, loQuePide } from './direccion.js';
 import { escenaCubierta } from './escena.js';
 import { acomodar, ANCHO_MOVIL, ubicar } from './lugar.js';
 import { CLAVE_GITHUB, datosGithub, leerCacheGithub, reposPublicos, resumirEvento } from './github.js';
@@ -372,6 +373,34 @@ export default function App() {
     }, 900);
     return () => clearTimeout(t);
   }, [encendida, abrir, avisar, solar.fase]);
+
+  // ----- la dirección ------------------------------------------------------------------
+  // Lo que pide la dirección con que se entró (`#supermcp`), hasta que se abre o se sabe que no existe.
+  const pendiente = useRef(window.location.hash);
+  const atender = useCallback(() => {
+    const pide = loQuePide(pendiente.current, todos, github.cargando);
+    if (pide?.espera) return;
+    pendiente.current = '';
+    if (pide?.proyecto) abrirProyecto(pide.proyecto);
+    else if (pide?.app) abrir(pide.app);
+  }, [todos, github.cargando, abrir, abrirProyecto]);
+  useEffect(() => {
+    if (encendida && pendiente.current) atender();
+  }, [encendida, atender]);
+  useEffect(() => {
+    const cambio = () => {
+      pendiente.current = window.location.hash;
+      if (encendida) atender();
+    };
+    window.addEventListener('hashchange', cambio);
+    return () => window.removeEventListener('hashchange', cambio);
+  }, [encendida, atender]);
+  // Y al revés: la dirección sigue a la ventana de adelante, sin llenar el historial del navegador.
+  useEffect(() => {
+    if (!encendida || pendiente.current) return;
+    const nueva = direccionDe(activa);
+    if (window.location.hash !== nueva) window.history.replaceState(null, '', nueva || window.location.pathname + window.location.search);
+  }, [encendida, activa]);
 
   const yaGithub = useRef(false);
   useEffect(() => {

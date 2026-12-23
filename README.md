@@ -23,6 +23,8 @@ reloj de Santiago con el calendario y los avisos, y los ajustes rápidos para fi
 dock va a la izquierda, como en Ubuntu, y en el teléfono baja. Al entrar, un aviso trae la última actividad
 pública en GitHub.
 
+Cada proyecto tiene su dirección: `…/#supermcp` abre su ficha, y `…/#notas` o `…/#correo`, esa app (`src/direccion.js`).
+
 ## Comandos
 
 - `npm install`: instala las dependencias
