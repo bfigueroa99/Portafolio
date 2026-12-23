@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { fechaSantiago, horaSantiago } from '../hora.js';
+import { recordar, recorrer, SIN_ORDENES } from '../historial.js';
 import { enComposicion } from '../teclas.js';
-import { COLORES, ejecutar, opcionesCompletar, SALUDO } from '../terminal.js';
+import { COLORES, completarLinea, ejecutar, SALUDO } from '../terminal.js';
 
 // Una terminal de Linux con bash: la ventana, el historial y el teclado. Las órdenes y lo que
 // responden viven en src/terminal.js.
@@ -53,9 +54,7 @@ export default function Terminal({ ctx }) {
     SALUDO,
   ]);
   const [entrada, setEntrada] = useState('');
-  const historial = useRef([]);
-  const posicion = useRef(0);
-  const borrador = useRef('');
+  const historial = useRef(SIN_ORDENES);
   const fin = useRef(null);
   const campo = useRef(null);
 
@@ -65,11 +64,9 @@ export default function Terminal({ ctx }) {
 
   const enviar = (texto = entrada) => {
     setEntrada('');
-    if (texto.trim()) historial.current.push(texto);
-    posicion.current = historial.current.length;
-    borrador.current = '';
+    historial.current = recordar(historial.current, texto);
     const angosta = (campo.current?.closest('.terminal')?.clientWidth || 800) < 560;
-    const salida = ejecutar(texto, { ...ctx, historial: historial.current, angosta });
+    const salida = ejecutar(texto, { ...ctx, historial: historial.current.ordenes, angosta });
     if (salida === 'limpiar') {
       setLineas([]);
       return;
@@ -87,14 +84,21 @@ export default function Terminal({ ctx }) {
   };
 
   const completar = () => {
-    const partes = entrada.split(' ');
-    const hallados = opcionesCompletar(entrada, ctx.proyectos);
-    if (hallados.length === 1) {
-      partes[partes.length - 1] = hallados[0];
-      setEntrada(`${partes.join(' ')} `);
-    } else if (hallados.length > 1) {
-      setLineas((l) => [...l, { entrada }, hallados.join('   ')]);
-    }
+    const { entrada: nueva, opciones } = completarLinea(entrada, ctx.proyectos);
+    setEntrada(nueva);
+    if (opciones.length) setLineas((l) => [...l, { entrada }, opciones.join('   ')]);
+  };
+
+  const moverEnHistorial = (d) => {
+    const { h, escrito } = recorrer(historial.current, d, entrada);
+    historial.current = h;
+    setEntrada(escrito);
+  };
+
+  // La línea queda en blanco y ↑ vuelve a partir de la última orden.
+  const borrarLinea = () => {
+    setEntrada('');
+    historial.current = recordar(historial.current, '');
   };
 
   const tecla = (e) => {
@@ -110,19 +114,9 @@ export default function Terminal({ ctx }) {
       // Shift+Tab sale del campo: sin él, quien navega con teclado quedaba encerrado en la Terminal.
       e.preventDefault();
       completar();
-    } else if (e.key === 'ArrowUp') {
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
-      if (posicion.current > 0) {
-        if (posicion.current === historial.current.length) borrador.current = entrada;
-        posicion.current -= 1;
-        setEntrada(historial.current[posicion.current]);
-      }
-    } else if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (posicion.current < historial.current.length) {
-        posicion.current += 1;
-        setEntrada(historial.current[posicion.current] ?? borrador.current);
-      }
+      moverEnHistorial(e.key === 'ArrowUp' ? -1 : 1);
     } else if (e.key.toLowerCase() === 'l' && e.ctrlKey) {
       e.preventDefault();
       setLineas([]);
@@ -132,15 +126,11 @@ export default function Terminal({ ctx }) {
       if (selectionStart !== selectionEnd) return;
       e.preventDefault();
       setLineas((l) => [...l, { entrada: `${entrada}^C` }]);
-      setEntrada('');
-      borrador.current = '';
-      posicion.current = historial.current.length;
+      borrarLinea();
     } else if (e.key === 'Escape' && entrada) {
       // Esc cierra la ventana activa; aquí solo si la línea está vacía, para no perder lo escrito.
       e.stopPropagation();
-      setEntrada('');
-      borrador.current = '';
-      posicion.current = historial.current.length;
+      borrarLinea();
     }
   };
 
