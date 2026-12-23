@@ -487,7 +487,7 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 82/base 82, build, navegador, secretos, frontera). En el navegador, 8 recorridos de avisos y Terminal en escritorio y teléfono: 0 fallas (5 en la build anterior con los 4 primeros); los de foco de los loops 35 y 40, 0 fallas.
 - Rinde: producto
 - Skills: broken-links (de turno, del foco «textos»; sin hallazgos), accessibility
-- Revisión: adversaria, «no está listo»: la pausa guardada dejaba avisos pegados y tres caminos la soltaban antes de tiempo. Se rehízo sin guardar estado y cada hallazgo quedó en un recorrido; la segunda vuelta fue propia.
+- Revisión: subagente, «no está listo»: la pausa guardada dejaba avisos pegados y tres caminos la soltaban antes de tiempo. Se rehízo sin guardar estado y cada hallazgo quedó en un recorrido; la segunda vuelta fue propia.
 - Issues: sin pedidos
 - PR: #66
 - Siguiente: el buscador de Actividades no dice cuántos resultados hay; el calendario repite «M» en martes y miércoles; a 320 px el dock corta el botón de Bienvenida.
