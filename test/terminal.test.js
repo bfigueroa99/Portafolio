@@ -142,7 +142,7 @@ test('las demás órdenes responden como en Linux', () => {
   assert.match(ejecutar('uname -a', ctx)[0], /^Linux santiago .* GNU\/Linux$/);
   assert.equal(ejecutar('sudo rm -rf /', ctx)[1].error, 'benjamin no está en el archivo sudoers. Se informará de este incidente.');
   assert.deepEqual(ejecutar('rm x', ctx), [{ error: 'rm: mejor no. Esta compu no tiene papelera.' }]);
-  assert.deepEqual(ejecutar('man ls', ctx), [{ error: 'No hay ninguna entrada de manual para ls. Prueba help.' }]);
+  assert.deepEqual(ejecutar('man sudo', ctx), [{ error: 'No hay ninguna entrada de manual para sudo. Prueba help.' }]);
   assert.equal(ejecutar('whoami', ctx)[0], 'benjamin');
   assert.ok(texto(ejecutar('contacto', ctx)).includes('correo    '));
   assert.equal(ejecutar('stack', ctx).length > 0, true);
