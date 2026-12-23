@@ -55,3 +55,22 @@ export function acomodar(v, pantalla) {
   const { x, y } = dentro({ x: v.x, y: v.y, w, h }, pantalla);
   return x === v.x && y === v.y && w === v.w && h === v.h ? v : { ...v, x, y, w, h };
 }
+
+// Con menos que esto, dos ventanas lado a lado quedan más angostas que en un teléfono.
+export const cabenDos = ({ ancho }) => ancho >= 900;
+
+// Pone una ventana en la mitad izquierda o derecha, o al centro con el tamaño que tenía antes de ocupar una mitad.
+export function colocar(v, lado, pantalla) {
+  const { izq, abajo } = libre(pantalla);
+  const suya = v.suya || { wIdeal: v.wIdeal, hIdeal: v.hIdeal };
+  if (lado === 'centro') {
+    const { w, h } = medida(suya, pantalla);
+    const x = Math.round(izq + (pantalla.ancho - izq - w) / 2);
+    const y = Math.round(ALTO_BARRA + (abajo - ALTO_BARRA - (h || ALTO_AUTO)) / 2);
+    return { ...v, ...suya, suya: null, w, h, ...dentro({ x, y, w, h }, pantalla), max: false };
+  }
+  const w = Math.floor((pantalla.ancho - izq - 24) / 2);
+  const h = abajo - ALTO_BARRA - 24;
+  const x = lado === 'izquierda' ? izq + 8 : pantalla.ancho - w - 8;
+  return { ...v, suya, wIdeal: w, hIdeal: h, w, h, x, y: ALTO_BARRA + 8, max: false };
+}

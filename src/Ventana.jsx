@@ -88,6 +88,14 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
     acciones.mover(v.id, a.x, a.y);
   };
 
+  // El navegador lo dispara igual con el botón secundario, con Mayús+F10 o la tecla de menú, y al mantener el dedo.
+  const pedirMenu = (e) => {
+    if (movil) return;
+    e.preventDefault();
+    soltar();
+    acciones.pedirMenu(v.id, e.clientX, e.clientY);
+  };
+
   const estilo = movil || v.max ? { zIndex: v.z } : { zIndex: v.z, left: v.x, top: v.y, width: v.w, height: v.h || undefined, maxHeight: v.h ? undefined : `calc(100% - ${ALTO_BARRA + 16}px)` };
 
   const clases = [
@@ -120,6 +128,7 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
         onPointerMove={mover}
         onPointerUp={soltar}
         onPointerCancel={soltar}
+        onContextMenu={pedirMenu}
         onDoubleClick={(e) => !movil && !e.target.closest('button') && acciones.maximizar(v.id)}
       >
         <h2 className="ventana-titulo">{v.titulo}</h2>
