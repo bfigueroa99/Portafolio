@@ -887,3 +887,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #102
 - Siguiente: al sabotear un `.py` y restaurarlo en el mismo segundo, Python usa la copia compilada vieja (se arregla con `touch`). El contraste sigue fuera de la puerta; medirlo bien pide una dependencia nueva.
+
+## Loop 82 · CONTENIDO · 2026-12-23
+- Qué: la cifra de búsqueda de supermcp dice qué mide (entre las 5 primeras) y el README cuenta la nota de trucos y lo que hacen las ventanas.
+- Por qué: «de aciertos» prometía más que la fuente, que mide los 5 primeros resultados.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 149/base 149, build, navegador, secretos, frontera). Cifras comparadas con el README de supermcp; ficha mirada a 390 y 1280 px; foco sin fallas y nada tapado en seis tamaños. axe da un solo hallazgo, el conocido: blanco sobre el acento en la pastilla activa de Ajustes (3,76 y 2,8 a 1).
+- Rinde: producto
+- Skills: controles-tapados (de turno; sin hallazgos)
+- Revisión: propia (fuente, capturas y sondas en el navegador)
+- Issues: sin pedidos
+- PR: #103
+- Siguiente: el contraste de esa pastilla toca el acento, así que lo decide el dueño; la prueba de resultados enriquecidos de Google espera a `master`.

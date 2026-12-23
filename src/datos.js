@@ -107,7 +107,7 @@ export const proyectos = [
     cifras: [
       ['306', 'herramientas de 16 servidores detrás de uno'],
       ['287 KB → 1,7 KB', 'lo que pesa el listado que ve el modelo'],
-      ['91 % · 94 %', 'de aciertos de la búsqueda, en inglés y en español'],
+      ['91 % · 94 %', 'de las veces, la herramienta sale entre las 5 primeras, en inglés y en español'],
     ],
     hechoCon: ['Python', 'FastMCP', 'MCP 2025-11-25 y 2026-07-28', 'Sandbox Monty', 'uv'],
     codigo: '',
