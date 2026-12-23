@@ -755,3 +755,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #90
 - Siguiente: las ventanas no cambian de tamaño desde el borde, solo por mitades o maximizadas.
+
+## Loop 70 · CONTENIDO · 2026-12-23
+- Qué: nota «Trucos» en `src/datos.js`; la miniatura de supermcp dice 700+ skills.
+- Por qué: los loops 54 a 69 sumaron cosas que nadie encuentra sin que se las digan, y dos cifras del mismo catálogo no calzaban.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 132/base 132, build, navegador, secretos, frontera). Capturas a 1280 y 390 px.
+- Rinde: producto
+- Skills: technical-seo (reserva; no aportó)
+- Revisión: propia (texto cotejado con lo que hace el sitio)
+- Issues: sin pedidos
+- PR: #91
+- Siguiente: el contenido que falta (más de Brunell.io, Media Master o Lippinet) solo lo puede dar el dueño.
