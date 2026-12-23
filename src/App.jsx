@@ -4,10 +4,11 @@ import MenuVentana from './MenuVentana.jsx';
 import Ventana from './Ventana.jsx';
 import { Actividades, AjustesRapidos, Arranque, Avisos, Calendario } from './Sistema.jsx';
 import { enlaces, perfil, proyectos as curados, siguienteProyecto } from './datos.js';
-import { enComposicion, enterRepetido, queHaceEsc } from './teclas.js';
+import { enComposicion, enterRepetido, queHaceEsc, superSola } from './teclas.js';
 import { CLAVE_VISITA, verArranque } from './arranque.js';
 import { direccionDe, loQuePide } from './direccion.js';
 import { escenaCubierta } from './escena.js';
+import { sumarAviso } from './avisos.js';
 import { acomodar, ANCHO_MOVIL, colocar, ubicar } from './lugar.js';
 import { CLAVE_GITHUB, datosGithub, leerCacheGithub, reposPublicos, resumirEvento } from './github.js';
 import { faseSolar, fechaSantiago, FRASE_FASE, haceCuanto, horaSantiago, NOMBRE_FASE, useReloj } from './hora.js';
@@ -312,21 +313,11 @@ export default function App() {
 
   // La tecla Super sola (sin combinarla con otra) abre y cierra Actividades, como en GNOME.
   useEffect(() => {
-    let sola = false;
-    const esSuper = (e) => e.key === 'Meta' || e.key === 'OS';
-    const baja = (e) => {
-      sola = esSuper(e);
-    };
-    const sube = (e) => {
-      if (esSuper(e) && sola && encendida) alternar('actividades');
-      sola = false;
-    };
-    window.addEventListener('keydown', baja);
-    window.addEventListener('keyup', sube);
-    return () => {
-      window.removeEventListener('keydown', baja);
-      window.removeEventListener('keyup', sube);
-    };
+    if (!encendida) return undefined;
+    const escuchas = Object.entries(superSola(() => alternar('actividades')));
+    // En la captura: un clic que alguien detiene también cuenta como otra cosa.
+    escuchas.forEach(([evento, f]) => window.addEventListener(evento, f, { capture: true, passive: true }));
+    return () => escuchas.forEach(([evento, f]) => window.removeEventListener(evento, f, true));
   }, [alternar, encendida]);
 
   // ----- avisos ------------------------------------------------------------------------
@@ -345,7 +336,7 @@ export default function App() {
     if (telefono && ventanaPlena.current) return;
     // Con algo desplegado, también: el aviso taparía el menú que se está usando.
     if (conMenu.current) return;
-    setAvisos((as) => [...as.filter((x) => x.id !== a.id), telefono ? { ...a, dura: 6000 } : a].slice(telefono ? -1 : -2));
+    setAvisos((as) => sumarAviso(as, a, telefono));
   }, []);
 
   // Un aviso nunca tapa la ventana de adelante (sus botones, lo que uno escribe): si se cruzan, se guarda en el
