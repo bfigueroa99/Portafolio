@@ -1,0 +1,57 @@
+// Dónde cae cada ventana, sin React, para probarlo con node --test. En el teléfono la posición la pone styles.css:
+// lo de aquí se usa cuando la pantalla es ancha.
+export const ALTO_BARRA = 32;
+// En el escritorio el dock va a la izquierda (como en Ubuntu); en el teléfono, abajo.
+export const ANCHO_DOCK = 68;
+export const ALTO_DOCK_MOVIL = 72;
+export const ANCHO_MOVIL = 760;
+
+// Una ventana sin alto propio (Bienvenida) mide lo que ocupa su contenido: esto es lo que se calcula que mide.
+const ALTO_AUTO = 420;
+
+const entre = (n, min, max) => Math.min(Math.max(n, min), Math.max(min, max));
+
+// Lo que queda libre entre la barra, el dock y los bordes.
+function libre({ ancho, alto }) {
+  const movil = ancho < ANCHO_MOVIL;
+  return { izq: movil ? 0 : ANCHO_DOCK, abajo: alto - (movil ? ALTO_DOCK_MOVIL : 0) };
+}
+
+// El tamaño que quiere la ventana (`wIdeal`, `hIdeal`) o el que cabe.
+function medida({ wIdeal, hIdeal }, pantalla) {
+  const { izq, abajo } = libre(pantalla);
+  return {
+    w: Math.min(wIdeal, pantalla.ancho - izq - 32),
+    h: hIdeal === null ? null : Math.min(hIdeal, abajo - ALTO_BARRA - 24),
+  };
+}
+
+function dentro({ x, y, w, h }, pantalla) {
+  const { izq, abajo } = libre(pantalla);
+  return {
+    x: entre(x, izq + 8, pantalla.ancho - w - 8),
+    y: entre(y, ALTO_BARRA + 8, abajo - (h || ALTO_AUTO) - 12),
+  };
+}
+
+// Una ventana nueva: al centro, corrida en cascada según cuántas hay abiertas. Bienvenida va arriba a la izquierda.
+export function ubicar({ w: wIdeal, h: hIdeal, esInicio = false }, abiertas, pantalla) {
+  const { izq, abajo } = libre(pantalla);
+  const { w, h } = medida({ wIdeal, hIdeal }, pantalla);
+  const desfase = (abiertas % 6) * 28;
+  const x = esInicio
+    ? izq + Math.round(Math.max(24, (pantalla.ancho - izq) * 0.06))
+    : Math.round(izq + (pantalla.ancho - izq - w) / 2 + desfase - 60);
+  const y = esInicio
+    ? ALTO_BARRA + Math.round(Math.max(24, pantalla.alto * 0.1))
+    : Math.round(ALTO_BARRA + Math.max(16, (abajo - ALTO_BARRA - 24 - (h || 380)) / 2) + desfase - 20);
+  return { wIdeal, hIdeal, w, h, ...dentro({ x, y, w, h }, pantalla) };
+}
+
+// Al cambiar el tamaño de la pantalla (una ventana del navegador más chica, un teléfono que se gira), la ventana
+// vuelve a caber: si no, sus botones quedaban fuera, sin cómo alcanzarla. Devuelve la misma si no hay nada que mover.
+export function acomodar(v, pantalla) {
+  const { w, h } = medida(v, pantalla);
+  const { x, y } = dentro({ x: v.x, y: v.y, w, h }, pantalla);
+  return x === v.x && y === v.y && w === v.w && h === v.h ? v : { ...v, x, y, w, h };
+}

@@ -557,3 +557,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #72
 - Siguiente: el texto blanco sobre el azul de la pastilla activa de Ajustes da 3,8:1 (y su línea chica, 2,8:1): toca el acento, lo decide el dueño.
+
+## Loop 52 · PRUEBAS · 2026-12-23
+- Qué: `src/lugar.js` (dónde cae una ventana, sacado de `App.jsx`) con 4 pruebas, y `acomodar`, que la hace caber al cambiar el tamaño de la pantalla; `test/datos.test.js` con 4 pruebas de `src/datos.js`.
+- Por qué: pendiente del loop 47. Al sacar el cálculo se vio que nada lo repetía al achicar la pantalla: las ventanas quedaban fuera, sin cómo cerrarlas.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 100/base 100, build, navegador, secretos, frontera declarada); 9 mutaciones atrapadas. En el navegador, 1440 → 900 × 600 → 844 × 390 → 390 × 844 → 1440: antes la Terminal y Archivos fuera en dos tamaños, ahora en ninguno.
+- Rinde: producto
+- Skills: on-page-seo (de turno, del foco «buscadores»; sin cambios), test-driven-development
+- Revisión: propia (lógica pura con mutaciones, vista en el navegador)
+- Issues: sin pedidos
+- PR: #73
+- Siguiente: `App.jsx` sigue siendo el archivo más largo; los atajos de teclado y los avisos no tienen pruebas propias.
