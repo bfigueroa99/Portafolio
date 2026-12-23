@@ -34,3 +34,9 @@ L-6 · visto 1 · la prueba en navegador del foco pasaba con 120 ms de espera y 
 0,3 s terminaba una transición que dejaba la ventana oculta, sin poder recibir el foco → una prueba de teclado o de
 animación espera más que la transición más larga que cruza, y se repite con movimiento reducido · loop 35, #56 ·
 promovida en parte (loop 39): `loop/humo.js` abre y cierra cada menú de la barra con el teclado, con 0,6 s abierto
+
+L-7 · visto 1 · la puerta verde en 390 × 844 y 1440 × 900 no vio la lupa de Proyectos fuera de la pantalla a 320 px, ni
+tres botones del dock bajo el borde con el teléfono acostado, ni un aviso encima de «Escribir el correo» → un control
+que existe no es un control que se alcanza: se pregunta con `elementFromPoint` qué recibe el clic, en un teléfono
+angosto y en uno acostado · loop 48, #69 · promovida (loop 49): `loop/humo.js` lo pregunta por cada control de cada
+ventana y menú, en cuatro tamaños
