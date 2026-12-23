@@ -138,7 +138,7 @@ class Validador(unittest.TestCase):
     def copia(self, d):
         for ruta in ("LOOP.md", ".claude/skills/iteracion/SKILL.md", ".claude/settings.json", ".claude/hooks/guardia.py",
                      "loop/loop.py", "loop/BITACORA.md", "loop/LECCIONES.md", "loop/puerta_base.json",
-                     "loop/protegidas.json", "loop/test_loop.py"):
+                     "loop/protegidas.json", "loop/test_loop.py", "loop/humo.js"):
             p = Path(d, ruta)
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes((RAIZ / ruta).read_bytes())
@@ -269,6 +269,14 @@ class Frontera(unittest.TestCase):
         g(self.w, "commit", "-q", "--allow-empty", "-m", "nota\n\nFrontera: afloja nada, suma un paso")
         self.assertEqual(self.frontera()[0], "verde")
 
+    def test_la_prueba_de_humo_es_parte_de_la_puerta(self):
+        (self.w / "loop/humo.js").write_text("// ya no mira nada")
+        g(self.w, "add", ".")
+        g(self.w, "commit", "-q", "-m", "afloja la prueba de humo")
+        estado, detalle = self.frontera()
+        self.assertEqual(estado, "rojo")
+        self.assertIn("loop/humo.js", detalle)
+
     def test_borrar_pruebas_pide_frontera_y_lo_sin_commitear_cuenta(self):
         (self.w / "test/a.test.js").unlink()
         self.assertEqual(self.frontera()[0], "rojo")
@@ -322,6 +330,67 @@ class PruebasEnOtraZona(unittest.TestCase):
         estado, detalle = self.pruebas()
         self.assertEqual(estado, "rojo")
         self.assertIn("Pacific/Honolulu", detalle)
+
+
+class Navegador(unittest.TestCase):
+    """La puerta abre el sitio en un navegador (#34, L-2 y L-4). Aquí va lo que hace con lo que contesta la prueba de
+    humo; que la prueba vea un error de consola y una fila cortada lo comprueba ella misma en cada corrida."""
+
+    def paso(self, codigo, salida, build="verde"):
+        r = subprocess.CompletedProcess([], codigo, stdout=salida, stderr="")
+        with mock.patch.object(loop, "sh", return_value=r) as sh:
+            res = loop.paso_navegador(build)
+        self.corrio = sh.called
+        return res
+
+    def test_verde_y_rojo(self):
+        self.assertEqual(self.paso(0, "12 ventanas"), ("verde", "12 ventanas"))
+        self.assertEqual(self.paso(1, "1 falla\nfila cortada"), ("rojo", "1 falla\nfila cortada"))
+        # Un error de Node (sintaxis, un await que no termina) no es verde ni «no evaluado».
+        self.assertEqual(self.paso(13, "")[0], "rojo")
+
+    def test_sin_navegador_es_no_evaluado(self):
+        self.assertEqual(self.paso(3, "no hay navegador"), ("no evaluado", "no hay navegador"))
+
+    def test_sin_build_no_abre_la_build_vieja(self):
+        self.assertEqual(self.paso(0, "12 ventanas", build="rojo")[0], "no evaluado")
+        self.assertFalse(self.corrio)
+
+    def puerta(self, navegador):
+        verde = mock.Mock(return_value=("verde", "ok"))
+        pasos = {f"paso_{p}": verde for p in ("loop", "check", "pruebas", "build", "secretos", "frontera")}
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as d, redirect_stdout(out):
+            sello = Path(d, "sello")
+            with mock.patch.multiple(loop, **pasos, paso_navegador=mock.Mock(return_value=navegador),
+                                     ruta_sello=lambda: sello,
+                                     git=mock.Mock(return_value=subprocess.CompletedProcess([], 0, stdout="", stderr=""))):
+                codigo = loop.cmd_puerta(argparse.Namespace())
+            return codigo, out.getvalue(), sello.exists()
+
+    def test_no_evaluado_se_dice_y_no_aprueba_ni_sella(self):
+        codigo, salida, sello = self.puerta(("no evaluado", "no hay navegador"))
+        self.assertEqual(codigo, loop.ENTORNO)
+        self.assertIn("navegador: no evaluado: no hay navegador", salida)
+        self.assertRegex(salida.splitlines()[-1], "no aprueba.*no evaluado: navegador")
+        self.assertNotIn("VERDE", salida)
+        self.assertFalse(sello)
+
+    def test_con_todo_en_verde_sella(self):
+        codigo, salida, sello = self.puerta(("verde", "12 ventanas"))
+        self.assertEqual(codigo, loop.OK)
+        self.assertIn("navegador: verde: 12 ventanas", salida)
+        self.assertTrue(sello)
+
+    def test_una_fila_cortada_deja_la_puerta_roja(self):
+        codigo, salida, _ = self.puerta(("rojo", "1 falla\nfila cortada en Notas"))
+        self.assertEqual(codigo, loop.ROJO)
+        self.assertIn("fila cortada en Notas", salida)
+
+    def test_playwright_es_solo_de_desarrollo(self):
+        paquete = json.loads((RAIZ / "package.json").read_text(encoding="utf-8"))
+        self.assertIn("playwright", paquete["devDependencies"])
+        self.assertNotIn("playwright", paquete["dependencies"])
 
 
 class Guardia(unittest.TestCase):

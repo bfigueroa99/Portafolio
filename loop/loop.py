@@ -412,12 +412,27 @@ def paso_pruebas(base: dict) -> tuple[str, str]:
 def paso_build() -> tuple[str, str]:
     if not shutil.which("npm"):
         return "entorno", "no hay npm"
-    if not (RAIZ / "node_modules" / "vite").is_dir():
+    if faltan_dependencias():
         return "entorno", "faltan las dependencias: python3 loop/loop.py entorno --instalar"
     r = sh("npm", "run", "build", "--silent", timeout=600)
     if r.returncode != 0:
         return "rojo", (r.stdout + r.stderr)[-1500:]
     return "verde", "build ok"
+
+
+HUMO = "loop/humo.js"
+NO_EVALUADO = "no evaluado"  # el paso no pudo mirar: la puerta lo dice y no aprueba (sale 3), como con «entorno»
+
+
+def paso_navegador(build: str) -> tuple[str, str]:
+    """L-2 y L-4 (#34): abre la build en un navegador, en el teléfono y en el escritorio, y mira cada ventana."""
+    if build != "verde":
+        return NO_EVALUADO, "sin build en verde no hay sitio que abrir"
+    r = sh("node", HUMO, timeout=300)
+    salida = (r.stdout + r.stderr).strip()
+    if r.returncode == ENTORNO:
+        return NO_EVALUADO, salida
+    return ("verde" if r.returncode == 0 else "rojo"), salida[:3000]
 
 
 SECRETOS = re.compile(r"(ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)")
@@ -439,7 +454,7 @@ def paso_secretos() -> tuple[str, str]:
     return ("verde", "sin secretos") if not hallados else ("rojo", "posibles secretos en: " + ", ".join(hallados))
 
 
-SENSIBLES = ("loop/loop.py", "loop/puerta_base.json", ".claude/hooks/guardia.py", ".claude/settings.json", "loop/protegidas.json")
+SENSIBLES = ("loop/loop.py", "loop/humo.js", "loop/puerta_base.json", ".claude/hooks/guardia.py", ".claude/settings.json", "loop/protegidas.json")
 
 
 def paso_frontera() -> tuple[str, str]:
@@ -480,20 +495,23 @@ def cmd_puerta(a) -> int:
         print(f"puerta: no pude leer {BASE_PUERTA}: {e}")
         return ROJO
     pasos = [("loop", paso_loop), ("check", paso_check), ("pruebas", lambda: paso_pruebas(base)),
-             ("build", paso_build), ("secretos", paso_secretos), ("frontera", paso_frontera)]
+             ("build", paso_build), ("navegador", lambda: paso_navegador(estados["build"])),
+             ("secretos", paso_secretos), ("frontera", paso_frontera)]
+    estados: dict[str, str] = {}
     peor = OK
     for nombre, fn in pasos:
         try:
             estado, detalle = fn()
         except Exception as e:  # una puerta que no se pudo evaluar no está aprobada
             estado, detalle = "rojo", f"el paso reventó: {e!r}"
+        estados[nombre] = estado
         print(f"{nombre}: {estado}: {detalle.splitlines()[0] if detalle else ''}")
         if estado != "verde":
             for l in detalle.splitlines()[1:40]:
                 print("   ", l)
         if estado == "rojo":
             peor = ROJO
-        elif estado == "entorno" and peor == OK:
+        elif estado in ("entorno", NO_EVALUADO) and peor == OK:
             peor = ENTORNO
     limpio = not git("status", "--porcelain", "--untracked-files=no").stdout.strip()
     if peor == OK:
@@ -504,7 +522,9 @@ def cmd_puerta(a) -> int:
         else:
             print("puerta: VERDE sin sello (hay cambios sin commitear; commitea y vuelve a correrla para sellar)")
     else:
-        print("puerta: " + ("ROJO" if peor == ROJO else "ENTORNO INCOMPLETO (no aprueba)"))
+        sin_evaluar = ", ".join(n for n, e in estados.items() if e == NO_EVALUADO)
+        print("puerta: " + ("ROJO" if peor == ROJO else "ENTORNO INCOMPLETO (no aprueba)")
+              + (f"; no evaluado: {sin_evaluar}" if sin_evaluar else ""))
     return peor
 
 
@@ -641,25 +661,50 @@ def cmd_check(a) -> int:
 
 # ---------------------------------------------------------------- entorno
 
+DEPENDENCIAS = ("vite", "playwright")
+
+
+def faltan_dependencias() -> bool:
+    return not all((RAIZ / "node_modules" / d).is_dir() for d in DEPENDENCIAS)
+
+
+def falta_navegador() -> str:
+    """Lo que dice la prueba de humo si no hay un navegador que abra; vacío si lo hay."""
+    r = sh("node", HUMO, "--navegador", timeout=120)
+    return "" if r.returncode == 0 else (r.stdout + r.stderr).strip()[:300]
+
+
 def faltas_entorno() -> list[str]:
     f = []
     for prog in ("git", "node", "npm"):
         if not shutil.which(prog):
             f.append(f"no hay {prog}")
-    if not (RAIZ / "node_modules" / "vite").is_dir():
+    if faltan_dependencias():
         f.append("faltan las dependencias (python3 loop/loop.py entorno --instalar)")
+    elif shutil.which("node"):
+        sin_navegador = falta_navegador()
+        if sin_navegador:
+            f.append(sin_navegador)
     if not ref(f"origin/{INTEGRACION}"):
         f.append(f"no hay origin/{INTEGRACION} (git fetch origin {INTEGRACION})")
     return f
 
 
+def instalar(*orden: str) -> None:
+    nombre = " ".join(o for o in orden if not o.startswith("--"))
+    try:
+        r = sh(*orden, timeout=480)
+        print(f"{nombre}:", "ok" if r.returncode == 0 else (r.stderr or r.stdout)[-500:])
+    except subprocess.TimeoutExpired:
+        print(f"{nombre}: tiempo agotado")
+
+
 def cmd_entorno(a) -> int:
-    if a.instalar and shutil.which("npm") and not (RAIZ / "node_modules" / "vite").is_dir():
-        try:
-            r = sh("npm", "install", "--no-audit", "--no-fund", timeout=480)
-            print("npm install:", "ok" if r.returncode == 0 else (r.stderr or r.stdout)[-500:])
-        except subprocess.TimeoutExpired:
-            print("npm install: tiempo agotado")
+    if a.instalar and shutil.which("npm"):
+        if faltan_dependencias():
+            instalar("npm", "install", "--no-audit", "--no-fund")
+        if not faltan_dependencias() and falta_navegador():
+            instalar("npx", "playwright", "install", "chromium")
     if ref(f"origin/{INTEGRACION}"):
         r = git("fetch", "-q", ".", f"refs/remotes/origin/{INTEGRACION}:refs/heads/{INTEGRACION}")
         if r.returncode != 0:
