@@ -579,3 +579,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #74
 - Siguiente: `Sistema.jsx` junta arranque, avisos, calendario, ajustes y Actividades en un archivo de más de 500 líneas.
+
+## Loop 54 · CONTENIDO · 2026-12-23
+- Qué: direcciones `#slug` y `#app` que abren una ficha o una app, y la dirección sigue a la ventana de adelante (`src/direccion.js`, 5 pruebas).
+- Por qué: los README de supermcp y skillsf99 enlazan a «su ficha» en el portafolio y no había cómo llegar a ella. De paso se comprobó que las cifras de supermcp (306, 16, 287 KB → 1,7 KB, 91 % y 94 %) siguen iguales en su README.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 105/base 105, build, navegador, secretos, frontera declarada); recorrido en el navegador de 11 casos sin errores en la consola.
+- Rinde: producto
+- Skills: technical-seo (de turno, del foco «buscadores»), test-driven-development
+- Revisión: propia (lógica pura con pruebas y recorrido en el navegador)
+- Issues: sin pedidos
+- PR: #75
+- Siguiente: cuando esto llegue a `master`, los README de supermcp y skillsf99 pueden enlazar a `/#supermcp` y `/#skillsf99` (otros repos).
