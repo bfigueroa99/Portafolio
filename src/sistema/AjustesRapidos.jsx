@@ -1,12 +1,12 @@
 import { FASES, FRASE_FASE, NOMBRE_FASE } from '../hora.js';
 import { Apagar, Bateria, IconoFase, Red } from '../Iconos.jsx';
-import { useFocoAlAbrir } from './foco.js';
+import { useFocoDentro } from './foco.js';
 
 // Los ajustes rápidos: la luz de la escena y reiniciar.
 export default function AjustesRapidos({ fase, faseManual, setFaseManual, reiniciar }) {
-  const raiz = useFocoAlAbrir();
+  const raiz = useFocoDentro();
   return (
-    <div ref={raiz} tabIndex={-1} className="popover ajustes" role="dialog" aria-label="Ajustes rápidos">
+    <div ref={raiz} tabIndex={-1} className="popover ajustes" role="dialog" aria-modal="true" aria-label="Ajustes rápidos">
       <div className="ajustes-cabeza">
         <span className="ajustes-bateria">
           <Bateria /> 100 %

@@ -722,3 +722,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #87
 - Siguiente: JavaScript no tiene cuenta porque ninguna ficha lo nombra, aunque tres proyectos usan React o Vite; lo decide quien edite `hechoCon`.
+
+## Loop 67 · ACCESIBILIDAD · 2026-12-23
+- Qué: `useFocoDentro` retiene el foco en el calendario y los ajustes; el menú de ventana sale con el dedo sostenido; un espacio entre los dos nombres de Bienvenida.
+- Por qué: era el pendiente del foco con el calendario abierto, y el del loop 61 sobre las tabletas.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 124/base 124, build, navegador, secretos, frontera). Tab y Mayús+Tab no salen de los menús; dedo sostenido, toque y arrastre a 1024 × 768; tres recorridos de foco, 0 fallas. Sin probar en un iPad de verdad. Una corrección: el loop 66 dice que tres proyectos usan React o Vite, y son dos.
+- Rinde: producto
+- Skills: accessibility (de turno)
+- Revisión: propia (recorrida con teclado y con dedo simulado)
+- Issues: sin pedidos
+- PR: #88
+- Siguiente: revisar el sitio con un lector de pantalla de verdad (NVDA o VoiceOver): aquí solo se miró el árbol de accesibilidad.
