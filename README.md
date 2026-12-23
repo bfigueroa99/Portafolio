@@ -46,9 +46,9 @@ Cada proyecto tiene su dirección: `…/#supermcp` abre su ficha, y `…/#notas`
 - **La hora y las fases**: `src/hora.js`. El amanecer y la puesta se calculan en UTC para no depender del horario
   de verano chileno.
 - **Pruebas**: `node --test` sobre `test/`, para la lógica que no es dibujo (la hora y las fases, la Terminal, GitHub,
-  el teclado, la búsqueda, el arranque y la escena), y `loop/humo.js`, que abre la build en un navegador, en tamaño de
-  teléfono y de escritorio, y falla si una ventana o un menú deja un error en la consola, una fila cortada sin aviso o
-  el foco del teclado perdido. La puerta
+  el teclado, la búsqueda, el arranque y la escena), y `loop/humo.js`, que abre la build en un navegador, en tres
+  teléfonos y un escritorio, por la dirección de un proyecto y sin JavaScript. Falla con un error en la consola, una
+  fila cortada sin aviso, un control que no se alcanza o el foco del teclado perdido. La puerta
   del loop corre todo: `python3 loop/loop.py puerta`. El navegador lo maneja Playwright, que es solo de desarrollo; si
   no tienes Chrome ni Chromium, `npx playwright install chromium`.
 - **La barra, el dock, Actividades y el arranque**: `src/App.jsx` y `src/Sistema.jsx`; las ventanas, en

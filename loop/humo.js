@@ -1,7 +1,8 @@
 // La prueba de humo de la puerta (#34): abre la build de dist/ en un navegador de verdad y pasa por cada ventana en
 // tres teléfonos (uno angosto y uno acostado) y en un escritorio. Falla si hay un error en la consola, si una fila se
 // corta de lado sin avisar que sigue (L-2), si un control no se alcanza (L-7) o si un menú de la barra, abierto y
-// cerrado con el teclado, pierde el foco (L-6). Sale 0 en verde, 1 con fallas y 3 si no hay con qué abrir el sitio,
+// cerrado con el teclado, pierde el foco (L-6). También entra por la dirección de un proyecto (`/#supermcp`) y sin
+// JavaScript, que son otras dos formas de llegar. Sale 0 en verde, 1 con fallas y 3 si no hay con qué abrir el sitio,
 // que es «no evaluado» y no verde.
 //
 //   node loop/humo.js              la prueba (necesita la build: npm run build)
@@ -16,7 +17,8 @@ const telefono = { deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const PANTALLAS = [
   { nombre: '320 × 568', viewport: { width: 320, height: 568 }, ...telefono },
   { nombre: '390 × 844', viewport: { width: 390, height: 844 }, ...telefono },
-  { nombre: '844 × 390', viewport: { width: 844, height: 390 }, ...telefono },
+  // Con el movimiento reducido, el arranque y los menús siguen otro camino: así también se recorre.
+  { nombre: '844 × 390', viewport: { width: 844, height: 390 }, ...telefono, reducedMotion: 'reduce' },
   { nombre: '1440 × 900', viewport: { width: 1440, height: 900 } },
 ];
 
@@ -143,7 +145,8 @@ async function control(navegador) {
   }
 }
 
-async function recorrer(navegador, url, { nombre, ...opciones }) {
+// Una página vigilada, con lo de afuera contestado aquí.
+async function abrirPagina(navegador, url, { nombre, ...opciones }) {
   const contexto = await navegador.newContext(opciones);
   const pagina = await contexto.newPage();
   pagina.setDefaultTimeout(30_000);
@@ -157,6 +160,49 @@ async function recorrer(navegador, url, { nombre, ...opciones }) {
       return ruta.abort();
     },
   );
+  return { contexto, pagina, v };
+}
+
+// Quien llega por la dirección de un proyecto tiene que ver su ficha.
+async function porDireccion(navegador, url) {
+  const { contexto, pagina, v } = await abrirPagina(navegador, url, { ...PANTALLAS[1], nombre: 'por dirección' });
+  const [{ slug }] = proyectos;
+  try {
+    await pagina.goto(`${url}#${slug}`);
+    await pagina.locator(`.ventana.activa[data-ventana="proyecto:${slug}"]`).waitFor();
+    await v.mirar(`#${slug}`);
+  } catch (e) {
+    v.anotar(`#${slug} no abre su ficha: ${e.message.split('\n')[0]}`);
+  }
+  await contexto.close();
+  return v.fallas();
+}
+
+// Sin JavaScript no hay escritorio: el <noscript> tiene que decir cada proyecto, a la vista y sin marcas a medio llenar.
+async function sinJavaScript(navegador, url) {
+  const { contexto, pagina, v } = await abrirPagina(navegador, url, { ...PANTALLAS[0], nombre: 'sin JavaScript', javaScriptEnabled: false });
+  v.lugar = 'la página';
+  try {
+    await pagina.goto(url);
+    // La página del escritorio no se desplaza: si este texto tampoco, lo que no cabe se pierde.
+    const seVeEntera = await pagina.locator('.sin-js').evaluate((el) => {
+      const { top, bottom } = el.getBoundingClientRect();
+      const cabe = el.scrollHeight <= el.clientHeight || /auto|scroll/.test(getComputedStyle(el).overflowY);
+      return cabe && top >= 0 && bottom <= window.innerHeight;
+    });
+    if (!seVeEntera) v.anotar('lo que no cabe en la pantalla no se puede ver');
+    const texto = await pagina.locator('.sin-js').innerText();
+    for (const { nombre } of proyectos) if (!texto.includes(nombre)) v.anotar(`falta ${nombre}`);
+    if (/<!--/.test(await pagina.locator('.sin-js').innerHTML())) v.anotar('quedó una marca sin llenar (vite.config.js)');
+  } catch (e) {
+    v.anotar(`no se pudo leer: ${e.message.split('\n')[0]}`);
+  }
+  await contexto.close();
+  return v.fallas();
+}
+
+async function recorrer(navegador, url, pantalla) {
+  const { contexto, pagina, v } = await abrirPagina(navegador, url, pantalla);
   const abiertas = new Set();
   const menus = new Set();
   // Abre una ventana, la mira y la cierra con Esc. `dentro` es lo que se hace con ella abierta.
@@ -231,9 +277,12 @@ const { preview } = await import('vite');
 const servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { host: '127.0.0.1', port: 0 } });
 const url = servidor.resolvedUrls.local[0];
 // A la vez: cada pantalla es un contexto propio, y de a una la puerta se demora el doble.
-const resultados = await Promise.all(PANTALLAS.map((pantalla) => recorrer(navegador, url, pantalla)));
+const [entradas, ...resultados] = await Promise.all([
+  Promise.all([porDireccion(navegador, url), sinJavaScript(navegador, url)]),
+  ...PANTALLAS.map((pantalla) => recorrer(navegador, url, pantalla)),
+]);
 await navegador.close();
 
-const fallas = resultados.flatMap((r) => r.fallas);
+const fallas = [...entradas.flat(), ...resultados.flatMap((r) => r.fallas)];
 if (fallas.length) salir(1, `${fallas.length} ${fallas.length === 1 ? 'falla' : 'fallas'} al abrir el sitio\n${fallas.join('\n')}`);
-salir(0, resultados.map((r, i) => `${r.abiertas} ventanas y ${r.menus} menús en ${PANTALLAS[i].nombre}`).join(', ') + ', sin errores en la consola, filas cortadas ni controles fuera de alcance');
+salir(0, resultados.map((r, i) => `${r.abiertas} ventanas y ${r.menus} menús en ${PANTALLAS[i].nombre}`).join(', ') + ', por dirección y sin JavaScript; sin errores en la consola, filas cortadas ni controles fuera de alcance');
