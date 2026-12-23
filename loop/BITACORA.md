@@ -843,3 +843,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #98
 - Siguiente: falta oírlo con un lector de pantalla y probar Mayús+F10 en un Mac de verdad.
+
+## Loop 78 · CONTENIDO · 2026-12-23
+- Qué: `hasPart` en el JSON-LD de `src/persona.js`, con los ocho proyectos.
+- Por qué: los buscadores que no corren JavaScript sabían quién es Benjamin, pero no qué hizo.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 144/base 144, build, navegador, secretos, frontera). Cuatro mutaciones detectadas, leído antes de escribir esto. Corrección del loop 77: de sus seis mutaciones se detectaron cinco; la otra era equivalente, y el PR #98 ya lo dice.
+- Rinde: producto
+- Skills: schema-markup (de turno)
+- Revisión: propia (el JSON leído de la build)
+- Issues: sin pedidos
+- PR: #99
+- Siguiente: la prueba de resultados enriquecidos de Google necesita el sitio publicado, o sea `master`.
