@@ -542,6 +542,9 @@ export default memo(function Escena({ fase, avance }) {
     let x = 0;
     let y = 0;
     const mover = (e) => {
+      // Mientras se arrastra una ventana, o si una maximizada tapa la escena, se queda quieta: el trabajo de correr
+      // cuatro capas competía con el arrastre. Al soltar, alcanza al puntero de a poco, como siempre.
+      if (e.buttons || document.documentElement.hasAttribute('data-cubierta')) return;
       tx = e.clientX / window.innerWidth - 0.5;
       ty = e.clientY / window.innerHeight - 0.5;
       if (!raf) raf = requestAnimationFrame(paso);

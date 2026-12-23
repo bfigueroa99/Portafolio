@@ -73,8 +73,8 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
     // La cabecera nunca queda fuera de alcance.
     a.x = Math.min(Math.max(e.clientX - a.dx, 80 - v.w), window.innerWidth - 80);
     a.y = Math.min(Math.max(e.clientY - a.dy, ALTO_BARRA + 4), window.innerHeight - 60);
-    ref.current.style.left = `${a.x}px`;
-    ref.current.style.top = `${a.y}px`;
+    // Con `translate` y no con left y top: se corre la ventana ya pintada, sin volver a medir ni pintar.
+    ref.current.style.translate = `${a.x - v.x}px ${a.y - v.y}px`;
   };
 
   const soltar = () => {
@@ -82,10 +82,13 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
     if (!a) return;
     arrastre.current = null;
     ref.current.classList.remove('arrastrando');
+    ref.current.style.translate = '';
+    ref.current.style.left = `${a.x}px`;
+    ref.current.style.top = `${a.y}px`;
     acciones.mover(v.id, a.x, a.y);
   };
 
-  const estilo = movil || v.max ? { zIndex: v.z } : { zIndex: v.z, left: v.x, top: v.y, width: v.w, height: v.h || undefined, maxHeight: v.h ? undefined : `calc(100% - ${v.y + 8}px)` };
+  const estilo = movil || v.max ? { zIndex: v.z } : { zIndex: v.z, left: v.x, top: v.y, width: v.w, height: v.h || undefined, maxHeight: v.h ? undefined : `calc(100% - ${ALTO_BARRA + 16}px)` };
 
   const clases = [
     'ventana',

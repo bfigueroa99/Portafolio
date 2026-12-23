@@ -576,6 +576,7 @@ a {
 }
 
 .ventana.arrastrando {
+  will-change: translate;
   transition: none;
   user-select: none;
 }
