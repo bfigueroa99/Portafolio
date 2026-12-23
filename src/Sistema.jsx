@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { diaSantiago, fechaLargaSantiago, FASES, FRASE_FASE, horaSantiago, NOMBRE_FASE } from './hora.js';
-import { cuantosHay, textoBuscable } from './buscar.js';
+import { buscarApps, buscarEnlaces, buscarProyectos, cuantosHay } from './buscar.js';
 import { enComposicion } from './teclas.js';
 import { Apagar, Bateria, Campana, Carpeta, EnOtraPestana, IconoFase, Lupa, Red } from './Iconos.jsx';
 import Vista from './Vistas.jsx';
@@ -387,16 +387,15 @@ function Previa({ v, todos }) {
 export function Actividades({ apps, enlaces, ventanas, iconoDe, todos, abrir, abrirProyecto, cerrarVentana, cerrar }) {
   const [q, setQ] = useState('');
   const campo = useRef(null);
-  const filtro = textoBuscable(q.trim());
+  const filtro = q.trim();
 
   useEffect(() => {
     campo.current?.focus({ preventScroll: true });
   }, []);
 
-  const coincide = (texto) => textoBuscable(texto).includes(filtro);
-  const appsVisibles = apps.filter((a) => !filtro || coincide(`${a.nombre} ${a.claves || ''}`));
-  const enlacesVisibles = enlaces.filter((e) => !filtro || coincide(e.titulo));
-  const proyectos = filtro ? todos.filter((p) => coincide(`${p.nombre} ${p.linea} ${p.etiqueta}`)).slice(0, 6) : [];
+  const appsVisibles = buscarApps(apps, filtro);
+  const enlacesVisibles = buscarEnlaces(enlaces, filtro);
+  const proyectos = filtro ? buscarProyectos(todos, filtro).slice(0, 6) : [];
 
   const elegirApp = (id) => {
     abrir(id);
