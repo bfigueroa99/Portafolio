@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { enlaceCorreo } from '../correo.js';
 import { enlaces, perfil } from '../datos.js';
 import { Copiar, Externo } from '../Iconos.jsx';
 import { borradorConTexto } from '../teclas.js';
@@ -62,7 +63,7 @@ export default function Correo() {
     }
   };
 
-  const href = `mailto:${perfil.correo}?subject=${encodeURIComponent(asunto || 'Hola, Benjamin')}&body=${encodeURIComponent(mensaje)}`;
+  const href = enlaceCorreo(asunto, mensaje);
 
   return (
     <div className="correo" ref={raiz}>

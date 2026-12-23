@@ -341,3 +341,15 @@ export function opcionesCompletar(entrada, proyectos) {
   const opciones = partes.length === 1 ? [...ayuda, 'uname', 'history', 'cd', 'echo', 'sudo'] : segun[cmd] || slugs;
   return [...new Set(opciones)].filter((o) => o.startsWith(ultima));
 }
+
+// Qué hace Tab con la línea: completa la palabra; si hay varias, llega hasta donde coinciden y, si no avanza nada, las
+// muestra en `opciones`. Como bash.
+export function completarLinea(entrada, proyectos) {
+  const hallados = opcionesCompletar(entrada, proyectos);
+  if (!hallados.length) return { entrada, opciones: [] };
+  const [corte, ultima] = [entrada.lastIndexOf(' ') + 1, entrada.slice(entrada.lastIndexOf(' ') + 1)];
+  if (hallados.length === 1) return { entrada: `${entrada.slice(0, corte)}${hallados[0]} `, opciones: [] };
+  let comun = hallados[0];
+  while (!hallados.every((h) => h.startsWith(comun))) comun = comun.slice(0, -1);
+  return comun.length > ultima.length ? { entrada: entrada.slice(0, corte) + comun, opciones: [] } : { entrada, opciones: hallados };
+}

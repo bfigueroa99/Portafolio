@@ -854,3 +854,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #99
 - Siguiente: la prueba de resultados enriquecidos de Google necesita el sitio publicado, o sea `master`.
+
+## Loop 79 · PRUEBAS · 2026-12-23
+- Qué: `src/historial.js` (Terminal y Archivos), `src/correo.js` y `completarLinea` en `src/terminal.js`, con `test/historial.test.js`.
+- Por qué: era la lógica que quedaba dentro de los componentes; al probarla, el historial repetía órdenes, Tab no avanzaba y el correo no usaba CRLF.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 149/base 149, build, navegador, secretos, frontera). Doce mutaciones: once detectadas, y la que sobrevivió obligó a alargar una prueba; ahora las doce.
+- Rinde: producto
+- Skills: plain-language (de turno)
+- Revisión: propia (mutaciones y recorrido en el navegador)
+- Issues: sin pedidos
+- PR: #100
+- Siguiente: del arranque queda sin prueba la espera de 300 ms antes de escuchar el teclado.

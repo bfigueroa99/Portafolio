@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { buscarProyectos, cuantosHay } from '../buscar.js';
 import { categorias, perfil } from '../datos.js';
 import Vista from '../Vistas.jsx';
+import { irA, moverse } from '../historial.js';
 import { enComposicion } from '../teclas.js';
 import { Adelante, Atras, Candado, CarpetaSimbolica, Estrella, Globo, Inicio, Lupa } from '../Iconos.jsx';
 
@@ -23,14 +24,11 @@ export default function Proyectos({ todos, cargandoGithub, abrirProyecto, pedido
   const [q, setQ] = useState('');
   const cat = historia.pila[historia.i];
 
-  const ir = (id) => {
-    if (id === cat) return;
-    setHistoria((h) => ({ pila: [...h.pila.slice(0, h.i + 1), id], i: h.i + 1 }));
-  };
+  const ir = (id) => setHistoria((h) => irA(h, id));
   // Una búsqueda que llega de otra ventana (una tecnología de «Acerca de mí» o de una ficha).
   useEffect(() => {
     if (!pedido) return;
-    setHistoria((h) => (h.pila[h.i] === 'destacados' ? h : { pila: [...h.pila.slice(0, h.i + 1), 'destacados'], i: h.i + 1 }));
+    setHistoria((h) => irA(h, 'destacados'));
     setBuscando('pedida');
     setQ(pedido.q);
   }, [pedido]);
@@ -41,7 +39,7 @@ export default function Proyectos({ todos, cargandoGithub, abrirProyecto, pedido
     lado.current.querySelector('.activa')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [cat]);
 
-  const moverHistoria = (d) => setHistoria((h) => ({ ...h, i: Math.min(Math.max(0, h.i + d), h.pila.length - 1) }));
+  const moverHistoria = (d) => setHistoria((h) => moverse(h, d));
 
   const de = (id) => (id === 'destacados' ? todos.filter((p) => !p.repo) : todos.filter((p) => p.categoria === id));
   const filtro = q.trim();
