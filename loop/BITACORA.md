@@ -403,3 +403,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #58
 - Siguiente: en el teléfono, «Escribir el correo» ocupa todo el ancho con el texto a la izquierda; al cambiar la luz, los botones grises de una ventana quedan ilegibles cerca de un segundo; «Escriba para buscar» trata de usted y el resto del sitio, de tú.
+
+## Loop 38 · CONTENIDO · 2026-12-23
+- Qué: quien abre el sitio sin JavaScript (o un buscador que no lo corre) lee quién es Benjamin, sus proyectos y el contacto. La lista de proyectos la pone la build desde `src/datos.js` (`src/sinjs.js`).
+- Por qué: se veía una pantalla negra. El `<noscript>` empezaba bajo el borde (y = 892 de 844 en el teléfono) porque `#root` ocupa el alto entero y la página no se desplaza; y no nombraba ningún proyecto.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 39, check ok, pruebas 74/base 74, build ok, navegador, secretos, frontera declarada); Playwright con JavaScript apagado en 390 × 844 y 1440 × 900: el texto empieza en y = 0 y se desplaza hasta el final; capturas revisadas.
+- Rinde: producto
+- Skills: technical-seo (de turno), test-driven-development, browser-qa
+- Revisión: propia (sin JavaScript no hay más estados que la página misma; vista en los dos tamaños)
+- Issues: sin pedidos
+- PR: #59
+- Siguiente: el sitio dice «más de 600» skills y el `master` de skillsf99 ya tiene 705; `index.html` no trae datos estructurados (Person).
