@@ -7,7 +7,7 @@ import { fechaSantiago, horaSantiago, NOMBRE_FASE } from './hora.js';
 
 // Las tablas donde se busca lo que escribe la persona no heredan nada (`__proto__: null`): si no, `open constructor`
 // encontraba lo que todo objeto trae y abría una ventana vacía.
-const APPS_ABRIBLES = {
+export const APPS_ABRIBLES = {
   __proto__: null,
   proyectos: 'proyectos',
   archivos: 'proyectos',
