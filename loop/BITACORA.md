@@ -491,3 +491,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #66
 - Siguiente: el buscador de Actividades no dice cuántos resultados hay; el calendario repite «M» en martes y miércoles; a 320 px el dock corta el botón de Bienvenida.
+
+## Loop 46 · CONTENIDO · 2026-12-23
+- Qué: Brunell.io dice FastAPI y PostgreSQL (ficha, miniatura y stack) en vez de Django; supermcp dice «por defecto» en la aprobación y «las claves de su configuración» en los secretos; el piso y una etiqueta de la miniatura de Brunell.io caben en su cuadro.
+- Por qué: tres datos del sitio decían más, o algo más viejo, que su fuente.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 82/base 82, build, navegador, secretos, frontera). Fuentes: búsqueda en el código vigente de la plataforma (FastAPI y PostgreSQL en cientos de archivos, Django en una prueba) y README de supermcp, «Permisos y aprobaciones».
+- Rinde: producto
+- Skills: make-interfaces-feel-better (de turno, del foco «interfaz»)
+- Revisión: propia (textos con fuente y un dibujo mirado en los dos tamaños)
+- Issues: sin pedidos
+- PR: #67
+- Siguiente: el CV (`tmp.pdf`, del dueño) todavía dice Django para Brunell.io; `index.html` no trae datos estructurados (Person).
