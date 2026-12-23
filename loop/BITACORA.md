@@ -349,3 +349,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #51
 - Siguiente: la vista previa de Vercel falla por el límite diario de despliegues de la cuenta gratuita; no es del código.
+
+## Loop 33 · RENDIMIENTO · 2026-12-23
+- Qué: la escena de fondo (312 nodos SVG) va con `memo`: abrir un menú o una ventana, o recibir un aviso, ya no la vuelve a recorrer; solo cambia con la luz.
+- Por qué: `App` guarda ventanas, menús y avisos en su estado, y cada cambio recorría `Escena` entera aunque sus props fueran las mismas.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 39, check ok, pruebas 67/base 67, build ok, navegador 12 + 12 ventanas, secretos, frontera); CPU frenada 6 veces, builds alternadas, 7 muestras de 60 cambios: 12,4 ms de script por cambio (12,0 a 14,6) → 9,3 (7,6 a 11,3).
+- Rinde: producto
+- Skills: performance-optimization (de turno: medir alternando y no quedarse con lo que cae dentro del ruido), revision-adversaria, verification-before-completion
+- Revisión: subagente (sin defectos; repitió la medición y comparó luz, sol, paralaje y pausas entre las dos builds)
+- Issues: sin pedidos
+- PR: #54
