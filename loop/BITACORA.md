@@ -733,3 +733,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #88
 - Siguiente: revisar el sitio con un lector de pantalla de verdad (NVDA o VoiceOver): aquí solo se miró el árbol de accesibilidad.
+
+## Loop 68 · PRUEBAS · 2026-12-23
+- Qué: `src/ventanas.js` con la lista de ventanas, y seis pruebas.
+- Por qué: es lo que más usa quien visita y era la última lógica de App.jsx sin prueba. No apareció ninguna falla.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 130/base 130, build, navegador, secretos, frontera). Once mutaciones aplicadas, once detectadas. Tres recorridos de foco, 0 fallas; direcciones, fichas y menú de ventana, igual que antes.
+- Rinde: evidencia
+- Skills: cazar-bugs (reserva del foco «codigo»)
+- Revisión: propia (con mutaciones)
+- Issues: sin pedidos
+- PR: #89
+- Siguiente: el arranque (cuándo se salta y qué tecla) solo tiene pruebas de si se muestra.
