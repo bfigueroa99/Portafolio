@@ -311,7 +311,7 @@ export const notas = [
         'Dos ventanas a la vez.',
         'En una pantalla ancha, lleva una ventana a un lado y ocupa esa mitad; arriba, se maximiza. El botón derecho en su cabecera hace lo mismo sin arrastrar.',
       ],
-      ['Cambiar el tamaño.', 'Con el mouse, tira de un borde o de una esquina de la ventana.'],
+      ['Cambiar el tamaño.', 'Con el mouse, tira de un borde o de una esquina de la ventana. Con el teclado, Mayús y F10 en sus botones abre un menú para moverla o estirarla con las flechas.'],
       ['Mandar un proyecto.', 'La dirección sigue a la ventana de adelante: con una ficha abierta, copia el enlace y quien entre verá esa ficha.'],
       ['Cambiar la luz.', 'Sigue la hora de Santiago. En los ajustes rápidos, arriba a la derecha, se puede dejar fija en el amanecer o en la noche.'],
       ['Usar la Terminal.', 'help lista las órdenes, y tocarlas las corre. Con teclado, Tab completa; man explica cada una.'],

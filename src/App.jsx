@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Escena from './Escena.jsx';
+import ConFlechas from './ConFlechas.jsx';
 import MenuVentana from './MenuVentana.jsx';
 import Ventana from './Ventana.jsx';
 import Actividades from './sistema/Actividades.jsx';
@@ -140,6 +141,8 @@ export default function App() {
   // entonces `deVentana` dice cuál y dónde).
   const [menu, setMenu] = useState(null);
   const [deVentana, setDeVentana] = useState(null);
+  // La ventana que se está moviendo o estirando con las flechas: { id, que }.
+  const [flechas, setFlechas] = useState(null);
   const github = useGithub();
 
   const todos = useMemo(() => {
@@ -217,8 +220,9 @@ export default function App() {
       maximizar: (id) => cambiar(id, (v) => ({ max: !v.max })),
       colocar: (id, lado) => cambiar(id, (v) => colocar(v, lado, pantalla())),
       mover: (id, x, y) => cambiar(id, { x, y }),
-      estirar: (id, { x, y, w, h, wIdeal, hIdeal, suya }) => cambiar(id, { x, y, w, h, wIdeal, hIdeal, suya }),
+      medir: (id, { x, y, w, h, wIdeal, hIdeal, suya }) => cambiar(id, { x, y, w, h, wIdeal, hIdeal, suya }),
       despegar: (id, x, y) => cambiar(id, (v) => despegar(v, x, y, pantalla())),
+      conFlechas: (id, que) => setFlechas({ id, que }),
       pedirMenu: (id, x, y) => {
         setDeVentana({ id, x, y });
         alternar('ventana');
@@ -524,6 +528,9 @@ export default function App() {
         {ventanas.map((v) => (
           <Ventana key={v.id} v={v} activa={activa?.id === v.id} movil={movil} acciones={acciones} tono={v.tono}>
             {contenido(v)}
+            {flechas?.id === v.id && !movil && !v.max && !v.min && (
+              <ConFlechas key={flechas.que} v={v} que={flechas.que} pantalla={pantalla} poner={acciones.medir} cerrar={() => setFlechas(null)} />
+            )}
           </Ventana>
         ))}
       </main>
