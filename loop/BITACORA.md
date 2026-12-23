@@ -656,3 +656,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #81
 - Siguiente: la puerta no mira contraste ni nombres de controles; axe pediría una dependencia de desarrollo.
+
+## Loop 61 · ACCESIBILIDAD · 2026-12-23
+- Qué: menú de la ventana (`src/MenuVentana.jsx`) con izquierda, derecha, centro, minimizar, maximizar y cerrar.
+- Por qué: mover una ventana solo se podía arrastrando (WCAG 2.5.7), y con el teclado, de ninguna forma.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 114/base 114, build, navegador, secretos, frontera). Recorrido con botón secundario y con Mayús+F10 a 1280 × 720: posición y foco comprobados en cada paso; tres recorridos de foco, 0 fallas.
+- Rinde: producto
+- Skills: ux-copy (reserva del foco «textos»)
+- Revisión: propia (lógica con pruebas y foco recorrido en el navegador)
+- Issues: sin pedidos
+- PR: #82
+- Siguiente: en una tableta con iOS no hay botón secundario ni aviso de dedo sostenido, así que ahí el menú no sale.
