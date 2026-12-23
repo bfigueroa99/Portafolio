@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { alBorde, ALTO_BARRA, despegar, estirar } from './lugar.js';
+import { alAlcance, alBorde, ALTO_BARRA, despegar, estirar } from './lugar.js';
 
 const pantalla = () => ({ ancho: window.innerWidth, alto: window.innerHeight });
 
@@ -141,9 +141,7 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
       return;
     }
     marcar(alBorde(e.clientX, e.clientY, pantalla()));
-    // La cabecera nunca queda fuera de alcance.
-    a.x = Math.min(Math.max(e.clientX - a.dx, 80 - v.w), window.innerWidth - 80);
-    a.y = Math.min(Math.max(e.clientY - a.dy, ALTO_BARRA + 4), window.innerHeight - 60);
+    Object.assign(a, alAlcance(v, e.clientX - a.dx, e.clientY - a.dy, pantalla()));
     // Con `translate` y no con left y top: se corre la ventana ya pintada, sin volver a medir ni pintar.
     ref.current.style.translate = `${a.x - v.x}px ${a.y - v.y}px`;
   };
@@ -177,6 +175,14 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
     e.preventDefault();
     cancelar();
     acciones.pedirMenu(v.id, e.clientX, e.clientY);
+  };
+
+  // En un Mac no hay tecla de menú y Mayús+F10 no hace nada por su cuenta: se atiende aquí, igual en todos.
+  const teclaMenu = (e) => {
+    if (movil || e.key !== 'F10' || !e.shiftKey) return;
+    e.preventDefault();
+    const { left, bottom } = e.target.getBoundingClientRect();
+    acciones.pedirMenu(v.id, left, bottom);
   };
 
   // En un iPad, Safari no avisa que el dedo se quedó en un lugar: se mira al levantarlo. Donde sí avisa, el menú ya se
@@ -222,6 +228,7 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
         onPointerUp={levantar}
         onPointerCancel={cancelar}
         onContextMenu={pedirMenu}
+        onKeyDown={teclaMenu}
         onDoubleClick={(e) => !movil && !e.target.closest('button') && acciones.maximizar(v.id)}
       >
         <h2 className="ventana-titulo">{v.titulo}</h2>
@@ -241,7 +248,7 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
       </header>
       <div className="ventana-cuerpo">{children}</div>
     </section>
-    {!movil && !v.max && !v.min && v.h && <Bordes v={v} ventana={ref} estirada={acciones.estirar} />}
+    {!movil && !v.max && !v.min && v.h && <Bordes v={v} ventana={ref} estirada={acciones.medir} />}
     </>
   );
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acomodar, alBorde, ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK, ANCHO_MOVIL, cabenDos, colocar, despegar, estirar, MINIMO, ubicar } from '../src/lugar.js';
+import { acomodar, alAlcance, alBorde, ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK, ANCHO_MOVIL, cabenDos, colocar, conFlecha, despegar, estirar, MINIMO, ubicar } from '../src/lugar.js';
 
 const PANTALLAS = [[1440, 900], [1280, 720], [1024, 600], [844, 390], [760, 1000], [759, 1000], [390, 844], [320, 568], [2560, 1440]].map(
   ([ancho, alto]) => ({ ancho, alto }),
@@ -138,4 +138,24 @@ test('una ventana más chica que el mínimo, en una pantalla chica, se puede agr
   const v = { x: 100, y: 60, w: 300, h: 200 };
   assert.equal(estirar(v, 'se', -50, -50, p), v);
   assert.deepEqual([estirar(v, 'se', 40, 30, p)].map(({ w, h }) => [w, h]), [[340, 230]]);
+});
+
+test('con las flechas la ventana se mueve o cambia de tamaño, y nunca queda fuera de alcance', () => {
+  const p = { ancho: 1280, alto: 720 };
+  const v = { id: 'x', x: 300, y: 150, w: 680, h: 440, suya: { wIdeal: 1, hIdeal: 1 } };
+  const queda = (que, flecha) => (({ x, y, w, h }) => [x, y, w, h])(conFlecha(v, que, `Arrow${flecha}`, 10, p));
+  assert.deepEqual(['Left', 'Right', 'Up', 'Down'].map((f) => queda('mover', f)), [
+    [290, 150, 680, 440], [310, 150, 680, 440], [300, 140, 680, 440], [300, 160, 680, 440],
+  ]);
+  assert.deepEqual(['Left', 'Right', 'Up', 'Down'].map((f) => queda('tamano', f)), [
+    [300, 150, 670, 440], [300, 150, 690, 440], [300, 150, 680, 430], [300, 150, 680, 450],
+  ]);
+  // Una ventana en una mitad deja de estarlo: al arrastrarla después no vuelve al tamaño viejo.
+  assert.equal(conFlecha(v, 'mover', 'ArrowLeft', 10, p).suya, null);
+  for (const [flecha, tope] of [['ArrowLeft', { x: 80 - v.w }], ['ArrowRight', { x: 1200 }], ['ArrowUp', { y: ALTO_BARRA + 4 }], ['ArrowDown', { y: 660 }]]) {
+    const lejos = conFlecha(v, 'mover', flecha, 9999, p);
+    assert.deepEqual({ x: lejos.x, y: lejos.y }, { x: v.x, y: v.y, ...tope }, flecha);
+    assert.equal(conFlecha(lejos, 'mover', flecha, 10, p), lejos, `${flecha}: en el tope no cambia nada`);
+  }
+  assert.deepEqual(alAlcance(v, 5, 200, p), { x: 5, y: 200 }, 'dentro, queda donde se pide');
 });

@@ -18,6 +18,9 @@ export default function MenuVentana({ v, x, y, pantalla, acciones, cerrar }) {
         ]
       : []),
     ['Poner al centro', () => acciones.colocar(v.id, 'centro')],
+    ...(v.max ? [] : [['Mover con las flechas', () => acciones.conFlechas(v.id, 'mover')]]),
+    // Bienvenida mide lo que su contenido.
+    ...(v.max || !v.h ? [] : [['Cambiar el tamaño', () => acciones.conFlechas(v.id, 'tamano')]]),
     ['Cerrar', () => acciones.cerrar(v.id)],
   ];
 

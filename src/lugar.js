@@ -115,3 +115,16 @@ export function estirar(v, lado, dx, dy, pantalla) {
   if (x === v.x && y === v.y && w === v.w && h === v.h) return v;
   return { ...v, x, y, w, h, wIdeal: w, hIdeal: h, suya: null };
 }
+
+// Hasta dónde se puede llevar una ventana: su cabecera nunca queda fuera de alcance.
+export function alAlcance(v, x, y, { ancho, alto }) {
+  return { x: entre(x, 80 - v.w, ancho - 80), y: entre(y, ALTO_BARRA + 4, alto - 60) };
+}
+
+// Una ventana movida o estirada `paso` píxeles con una flecha. Al cambiar el tamaño, derecha y abajo la agrandan.
+export function conFlecha(v, que, flecha, paso, pantalla) {
+  const [dx, dy] = { ArrowLeft: [-paso, 0], ArrowRight: [paso, 0], ArrowUp: [0, -paso], ArrowDown: [0, paso] }[flecha];
+  if (que === 'tamano') return estirar(v, dx ? 'e' : 's', dx, dy, pantalla);
+  const { x, y } = alAlcance(v, v.x + dx, v.y + dy, pantalla);
+  return x === v.x && y === v.y ? v : { ...v, x, y, suya: null };
+}

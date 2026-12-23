@@ -1976,6 +1976,34 @@ kbd {
   background: var(--shell-chip);
 }
 
+/* Lo que se ve mientras una ventana se mueve o se estira con las flechas (ConFlechas.jsx). */
+.con-flechas {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 16px;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--vent-fondo);
+  box-shadow: 0 0 0 1px var(--linea), 0 6px 24px rgba(0, 0, 0, 0.35);
+  font-size: 13.5px;
+  text-align: center;
+}
+
+.con-flechas p {
+  margin: 0;
+}
+
+.con-flechas-medida {
+  font-variant-numeric: tabular-nums;
+}
+
 .calendario {
   left: 50%;
   margin-left: -340px;

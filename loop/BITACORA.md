@@ -832,3 +832,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #97
 - Siguiente: no queda una mejora de rendimiento medible sin cambiar el aspecto o react-dom, que decide el dueño.
+
+## Loop 77 · ACCESIBILIDAD · 2026-12-23
+- Qué: `src/ConFlechas.jsx`: mover o estirar una ventana con las flechas, desde su menú; Mayús+F10 abre ese menú en todos los sistemas.
+- Por qué: el cambio de tamaño del loop 75 solo tenía mouse o dedo, y mover a un lugar cualquiera también.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 143/base 143, build, navegador, secretos, frontera). Recorrido solo con teclado en el navegador; al principio el foco se perdía al terminar, corregido. Seis mutaciones detectadas.
+- Rinde: producto
+- Skills: testing-strategy (de turno)
+- Revisión: propia (con teclado de verdad y árbol de accesibilidad)
+- Issues: sin pedidos
+- PR: #98
+- Siguiente: falta oírlo con un lector de pantalla y probar Mayús+F10 en un Mac de verdad.
