@@ -66,15 +66,16 @@ export function Arranque({ alTerminar, fase, quieto }) {
 }
 
 // ---------------------------------------------------------------------------------------
-export function Aviso({ a, cerrar }) {
+function Aviso({ a, quieto, cerrar, alCerrar }) {
   useEffect(() => {
+    if (quieto) return undefined;
     const t = setTimeout(() => cerrar(a.id), a.dura || 7000);
     return () => clearTimeout(t);
-  }, [a, cerrar]);
+  }, [a, cerrar, quieto]);
   const Icono = a.icono;
   return (
     // Solo la × lo cierra: tocar el cuerpo para leerlo no lo hace desaparecer (#17).
-    <div className="aviso" role="status">
+    <div className="aviso">
       <span className="aviso-icono">
         <Icono />
       </span>
@@ -85,9 +86,41 @@ export function Aviso({ a, cerrar }) {
         </p>
         <p>{a.texto}</p>
       </div>
-      <button type="button" className="aviso-cerrar" onClick={() => cerrar(a.id)} aria-label={`Cerrar el aviso de ${a.titulo}`}>
+      <button type="button" className="aviso-cerrar" onClick={(e) => alCerrar(e, a.id)} aria-label={`Cerrar el aviso de ${a.titulo}`}>
         ×
       </button>
+    </div>
+  );
+}
+
+export function Avisos({ avisos, cerrar, alCerrarUltimo }) {
+  // Mientras alguien los lee (el puntero encima, el foco del teclado en una ×) no se van, como en GNOME. Los
+  // dos juntos: el que llega empuja al otro hacia arriba y lo saca de debajo del puntero.
+  const [quietos, setQuietos] = useState(false);
+  // La × se va con su aviso: el foco pasa a la del otro o, si no queda, a lo que está adelante.
+  const alCerrar = (e, id) => {
+    const aviso = e.currentTarget.closest('.aviso');
+    const vecino = (aviso.nextElementSibling || aviso.previousElementSibling)?.querySelector('.aviso-cerrar');
+    const conFoco = document.activeElement === e.currentTarget;
+    cerrar(id);
+    // Lo que desaparece debajo del puntero no avisa que el puntero salió.
+    setQuietos(false);
+    if (!conFoco) return;
+    if (vecino) vecino.focus({ preventScroll: true });
+    else alCerrarUltimo();
+  };
+  return (
+    <div
+      className="avisos"
+      aria-live="polite"
+      onPointerEnter={() => setQuietos(true)}
+      onPointerLeave={() => setQuietos(false)}
+      onFocus={(e) => e.target.matches(':focus-visible') && setQuietos(true)}
+      onBlur={() => setQuietos(false)}
+    >
+      {avisos.map((a) => (
+        <Aviso key={a.id} a={a} quieto={quietos} cerrar={cerrar} alCerrar={alCerrar} />
+      ))}
     </div>
   );
 }

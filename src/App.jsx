@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Escena from './Escena.jsx';
 import Ventana, { ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK } from './Ventana.jsx';
-import { Actividades, AjustesRapidos, Arranque, Aviso, Calendario } from './Sistema.jsx';
+import { Actividades, AjustesRapidos, Arranque, Avisos, Calendario } from './Sistema.jsx';
 import { enlaces, perfil, proyectos as curados } from './datos.js';
 import { enComposicion, enterRepetido, queHaceEsc } from './teclas.js';
 import { CLAVE_VISITA, verArranque } from './arranque.js';
@@ -242,6 +242,15 @@ export default function App() {
   const visibles = ventanas.filter((v) => !v.min);
   const activa = visibles.reduce((a, v) => (!a || v.z > a.z ? v : a), null);
 
+  // Lo que está adelante recibe el foco cuando lo que lo tenía desaparece.
+  const activaId = activa?.id;
+  const enfocarAdelante = useCallback(() => {
+    const ventana = activaId && document.querySelector(`.ventana[data-ventana="${CSS.escape(activaId)}"]`);
+    // Con el dedo va a la ventana y no a su campo: enfocarlo abriría el teclado del teléfono.
+    const campo = !window.matchMedia('(pointer: coarse)').matches && ventana?.querySelector('[data-autofoco="siempre"]');
+    (campo || ventana || document.querySelector('.barra-actividades'))?.focus({ preventScroll: true });
+  }, [activaId]);
+
   // Al cerrar lo desplegado, lo que tenía el foco desaparece y el navegador lo deja en la página: vuelve a
   // quien lo abrió o, si ya no está o se eligió algo en Actividades, a la ventana de adelante.
   const menuAntes = useRef(null);
@@ -249,12 +258,9 @@ export default function App() {
     const antes = menuAntes.current;
     menuAntes.current = menu;
     if (!antes || menu || !encendida || document.activeElement !== document.body) return;
-    const quien = abridor.current?.isConnected ? abridor.current : null;
-    const ventana = activa && document.querySelector(`.ventana[data-ventana="${CSS.escape(activa.id)}"]`);
-    // Con el dedo va a la ventana y no a su campo: enfocarlo abriría el teclado del teléfono.
-    const campo = !window.matchMedia('(pointer: coarse)').matches && ventana?.querySelector('[data-autofoco="siempre"]');
-    (quien || campo || ventana || document.querySelector('.barra-actividades'))?.focus({ preventScroll: true });
-  }, [menu, encendida, activa]);
+    if (abridor.current?.isConnected) abridor.current.focus({ preventScroll: true });
+    else enfocarAdelante();
+  }, [menu, encendida, enfocarAdelante]);
 
   // Al cerrar o minimizar la última ventana (con Esc, con sus botones o con `exit`), el foco vuelve a su botón
   // del dock y no se pierde en la página (#16); si queda otra, la toma esa ventana (Ventana.jsx).
@@ -520,11 +526,7 @@ export default function App() {
         />
       )}
 
-      <div className="avisos" aria-live="polite">
-        {avisos.map((a) => (
-          <Aviso key={a.id} a={a} cerrar={cerrarAviso} />
-        ))}
-      </div>
+      <Avisos avisos={avisos} cerrar={cerrarAviso} alCerrarUltimo={enfocarAdelante} />
 
       <nav className="dock" aria-label="Dock">
         {DOCK.map((id) => {
