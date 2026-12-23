@@ -436,3 +436,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #61
 - Siguiente: la × de un aviso deja el foco en la página; a 320 px de ancho el dock corta el botón de Bienvenida (x = −16); en la Terminal, Shift+Tab no sale del campo.
+
+## Loop 41 · PRUEBAS · 2026-12-23
+- Qué: la Terminal entiende rutas (`~/proyectos/x/`, `./x`, `/home/benjamin/proyectos/x`) en open, cat, cd y ls; `ls` de algo que no existe da el error de ls, y `ls --help` ya no se lee como `ls -l`. `test/terminal-rutas.test.js` suma 6 pruebas.
+- Por qué: pendiente del loop 31 y del 36: `ls foo` listaba los proyectos y ninguna ruta con carpeta se reconocía.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (loop 39, check ok, pruebas 81/base 81, build ok, navegador, secretos, frontera declarada); las pruebas nuevas fallan sin el cambio y 6 mutaciones de `ruta` y de `ls` quedan atrapadas.
+- Rinde: producto
+- Skills: testing-strategy (de turno, del foco «código»), test-driven-development
+- Revisión: propia (lógica pura, con mutaciones)
+- Issues: sin pedidos
+- PR: #62
+- Siguiente: `man help` dice que no hay entrada, justo la que `man` sugiere; Tab no completa después de un alias (`abrir n`) ni `ls github`.
