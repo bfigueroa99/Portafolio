@@ -43,11 +43,14 @@ test('help lista las órdenes y una orden desconocida responde como bash', () =>
 });
 
 test('ls -l (y su alias ll) muestra privados sin permiso de lectura para otros', () => {
-  const { ctx } = contexto({ proyectos: [PRIVADO, PUBLICO, REPO] });
+  const { ctx } = contexto({ proyectos: [PRIVADO, PUBLICO, REPO], angosta: false });
   for (const orden of ['ls -l', 'll']) {
     const salida = texto(ejecutar(orden, ctx));
     assert.equal(salida, ['total 8', 'drwx------ 2 benjamin benjamin 4096 2024 secreto', 'drwxr-xr-x 2 benjamin benjamin 4096 2023 abierto'].join('\n'));
   }
+  // En un teléfono de 320 px caben 38 letras: el permiso, el año y el nombre van en una sola línea.
+  const angosta = texto(ejecutar('ls -l', { ...ctx, angosta: true })).split('\n');
+  assert.deepEqual(angosta, ['total 8', 'drwx------ 2024 secreto', 'drwxr-xr-x 2023 abierto']);
   assert.equal(texto(ejecutar('ls -l github', ctx)), 'total 4\ndrwxr-xr-x 2 benjamin benjamin 4096 2025 gh-x');
 });
 

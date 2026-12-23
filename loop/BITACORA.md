@@ -865,3 +865,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #100
 - Siguiente: del arranque queda sin prueba la espera de 300 ms antes de escuchar el teclado.
+
+## Loop 80 · PULIDO · 2026-12-23
+- Qué: `ls -l` en una Terminal angosta muestra permiso, año y nombre en una línea.
+- Por qué: en el teléfono el nombre caía en otra línea y la lista, ahora de ocho, no se podía leer.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 149/base 149, build, navegador, secretos, frontera). Veinte órdenes a 390 y 320 px; la prueba falla sin el cambio.
+- Rinde: producto
+- Skills: performance-optimization (de turno; no aportó)
+- Revisión: propia (capturas antes y después)
+- Issues: sin pedidos
+- PR: #101
+- Siguiente: nada a la vista en el teléfono ni en el escritorio; falta mirarlo en un iPad de verdad.

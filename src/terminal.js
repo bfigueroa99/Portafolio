@@ -209,8 +209,9 @@ export function ejecutar(texto, ctx) {
           ...lista.map((p) => ({
             partes: [
               // Sin permiso de lectura para otros: así se ve un repo privado. La fecha va como
-              // con --time-style=+%Y, que es lo que se sabe de cada proyecto.
-              [`${p.codigo ? 'drwxr-xr-x' : 'drwx------'} 2 benjamin benjamin 4096 ${String(p.anio || '').slice(0, 4).padEnd(4)} `, ''],
+              // con --time-style=+%Y, que es lo que se sabe de cada proyecto. En una pantalla angosta, sin dueño ni
+              // tamaño, que son iguales en todos: con ellos el nombre caía en otra línea.
+              [`${p.codigo ? 'drwxr-xr-x' : 'drwx------'} ${ctx.angosta ? '' : '2 benjamin benjamin 4096 '}${String(p.anio || '').slice(0, 4).padEnd(4)} `, ''],
               [p.slug, 't-dir', `open ${p.slug}`],
             ],
           })),
