@@ -14,7 +14,7 @@ En vivo: <https://portafolio-f99-s-projects.vercel.app>
 | Bienvenida | Quién soy en dos líneas y los atajos a lo demás |
 | Archivos | Los proyectos como carpetas de `~/proyectos`, al estilo de Nautilus, y en «Otras ubicaciones» mis repos públicos de GitHub, traídos en vivo |
 | Terminal | Bash: `help`, `fastfetch`, `ls -l`, `open supermcp`, `cat skillsf99`, `escena noche`, `reboot`… con Tab y el historial con ↑ ↓ |
-| Notas | Cómo trabajo y en qué estoy ahora |
+| Notas | Cómo trabajo, en qué estoy ahora y los trucos de esta compu |
 | Acerca de | Bio, experiencia, formación y stack |
 | Correo | Arma un correo y lo abre en tu programa de correo; el sitio no guarda nada |
 
@@ -22,6 +22,9 @@ Arranca con el registro de systemd. La barra negra de arriba tiene Actividades (
 reloj de Santiago con el calendario y los avisos, y los ajustes rápidos para fijar la luz a mano o reiniciar. El
 dock va a la izquierda, como en Ubuntu, y en el teléfono baja. Al entrar, un aviso trae la última actividad
 pública en GitHub.
+
+Las ventanas se arrastran, se estiran desde un borde y ocupan una mitad al llevarlas a un lado. Lo mismo se puede con
+el teclado: Mayús+F10 en sus botones abre su menú.
 
 Cada proyecto tiene su dirección: `…/#supermcp` abre su ficha, y `…/#notas` o `…/#correo`, esa app (`src/direccion.js`).
 
