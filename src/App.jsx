@@ -249,7 +249,9 @@ export default function App() {
     if (!antes || menu || !encendida || document.activeElement !== document.body) return;
     const quien = abridor.current?.isConnected ? abridor.current : null;
     const ventana = activa && document.querySelector(`.ventana[data-ventana="${CSS.escape(activa.id)}"]`);
-    (quien || ventana?.querySelector('[data-autofoco="siempre"]') || ventana || document.querySelector('.barra-actividades'))?.focus({ preventScroll: true });
+    // Con el dedo va a la ventana y no a su campo: enfocarlo abriría el teclado del teléfono.
+    const campo = !window.matchMedia('(pointer: coarse)').matches && ventana?.querySelector('[data-autofoco="siempre"]');
+    (quien || campo || ventana || document.querySelector('.barra-actividades'))?.focus({ preventScroll: true });
   }, [menu, encendida, activa]);
 
   // Esc cierra primero lo desplegado y después la ventana de adelante. Si era la última, el foco
