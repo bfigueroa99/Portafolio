@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Herramienta del loop de Portafolio. Solo biblioteca estándar.
 
-Órdenes: contexto, turno, issues, reclamar, puerta, cierre, fusionada, check, entorno.
+Órdenes: contexto, turno, issues, reclamar, puerta, mutar, cierre, fusionada, check, entorno.
 Lo que decide lee la rama de integración remota (origin/dev); la puerta y el cierre leen el árbol de trabajo.
 El protocolo es LOOP.md; esta herramienta es su parte ejecutable.
 """
@@ -15,6 +15,8 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -528,6 +530,62 @@ def cmd_puerta(a) -> int:
     return peor
 
 
+# ---------------------------------------------------------------- mutaciones
+
+def ruta_mutaciones() -> Path:
+    return ruta_sello().with_name("loop-mutaciones")
+
+
+def mutar_una(m: dict, raiz: Path) -> str:
+    """«detectada», «sobrevive» o por qué no se aplicó. Corre en una copia: el árbol de trabajo no se toca."""
+    texto = (raiz / m["archivo"]).read_text(encoding="utf-8")
+    veces = texto.count(m["de"])
+    if veces != 1 or m["de"] == m["a"]:
+        return "no aplicada: " + ("no cambia nada" if veces == 1 else f"el texto está {veces} veces")
+    with tempfile.TemporaryDirectory() as d:
+        for x in raiz.iterdir():
+            if x.name in ("src", "test"):
+                shutil.copytree(x, Path(d) / x.name)
+            elif x.name not in (".git", "dist"):
+                (Path(d) / x.name).symlink_to(x)
+        (Path(d) / m["archivo"]).write_text(texto.replace(m["de"], m["a"]), encoding="utf-8")
+        pruebas = sorted(str(p) for p in (Path(d) / "test").glob("*.test.js"))
+        r = sh("node", "--test", *pruebas, cwd=Path(d), timeout=120)
+    return "sobrevive" if r.returncode == 0 else "detectada"
+
+
+def cmd_mutar(a) -> int:
+    lista = json.loads(Path(a.lista).read_text(encoding="utf-8"))
+    fuera = [m["archivo"] for m in lista if not m["archivo"].startswith("src/")]
+    if not lista or fuera:
+        print("mutar: la lista es [{\"archivo\": \"src/…\", \"de\": …, \"a\": …}], con archivos de src/")
+        return ROJO
+    # Sin esto, unas pruebas que ya fallaban darían todas las mutaciones por detectadas.
+    if sh("node", "--test", *archivos_prueba(), timeout=600).returncode != 0:
+        print("mutar: las pruebas fallan sin ninguna mutación; arréglalas primero")
+        return ROJO
+    with ThreadPoolExecutor(4) as ex:
+        como = list(ex.map(lambda m: mutar_una(m, RAIZ), lista))
+    for m, c in zip(lista, como):
+        if c != "detectada":
+            print(f"{c}: {m['archivo']}: {m['de']!r} por {m['a']!r}")
+    dicho = f"{como.count('detectada')} de {len(lista)} mutaciones detectadas"
+    ruta_mutaciones().write_text(f"{git('branch', '--show-current').stdout.strip()}\n{dicho}\n", encoding="utf-8")
+    print(dicho)
+    return OK if como.count("detectada") == len(lista) else ROJO
+
+
+def faltas_mutaciones(e: dict, guardado: str) -> list[str]:
+    """L-8: la cuenta de mutaciones de la bitácora es la que midió `mutar` en esta rama, no la que se recuerda."""
+    dicho = " ".join(e["campos"].values())
+    if not re.search(r"mutaci[oó]n", dicho, re.I):
+        return []
+    rama, _, medido = guardado.strip().partition("\n")
+    if rama != f"loop/{e['n']}" or not medido:
+        return ["la bitácora habla de mutaciones y en esta rama no se corrió «loop.py mutar»"]
+    return [] if medido in dicho else [f"la bitácora no dice lo que midió «loop.py mutar»: «{medido}»"]
+
+
 # ---------------------------------------------------------------- cierre y fusionada
 
 def cmd_cierre(a) -> int:
@@ -540,6 +598,8 @@ def cmd_cierre(a) -> int:
         faltas.append(f"no hay entrada «## Loop {n} · MODO · AAAA-MM-DD» en {BITACORA}")
     else:
         faltas += faltas_entrada(ents[-1])
+        medidas = ruta_mutaciones()
+        faltas += faltas_mutaciones(ents[-1], medidas.read_text(encoding="utf-8") if medidas.exists() else "")
     sello = ruta_sello()
     if not sello.exists():
         faltas.append("no hay sello: corre la puerta en verde con el árbol commiteado")
@@ -719,7 +779,7 @@ def cmd_entorno(a) -> int:
 
 # ---------------------------------------------------------------- main
 
-ORDENES = {"contexto", "turno", "issues", "reclamar", "puerta", "cierre", "fusionada", "check", "entorno"}
+ORDENES = {"contexto", "turno", "issues", "reclamar", "puerta", "mutar", "cierre", "fusionada", "check", "entorno"}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -734,6 +794,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--repo", help=argparse.SUPPRESS)
     p.set_defaults(fn=cmd_reclamar)
     sub.add_parser("puerta", help="la puerta: un comando, un código; deja el sello").set_defaults(fn=cmd_puerta)
+    p = sub.add_parser("mutar", help="prueba las pruebas: cambia el código en una copia y cuenta cuántos cambios notan")
+    p.add_argument("lista", help="JSON con [{archivo, de, a}]")
+    p.set_defaults(fn=cmd_mutar)
     p = sub.add_parser("cierre", help="¿la iteración N está lista para fusionar?")
     p.add_argument("n", type=int)
     p.set_defaults(fn=cmd_cierre)

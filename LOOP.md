@@ -97,7 +97,8 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
   si no se puede comprobar, no entra. Los repos privados o de terceros se describen sin código ni capturas.
 - **ACCESIBILIDAD**: se prueba con teclado de verdad (Playwright con `keyboard.press`) y se lee el árbol de
   accesibilidad (`page.ariaSnapshot()`), no solo el código.
-- **PRUEBAS**: la prueba nueva se ve fallar sin el código que prueba (revirtiéndolo un momento) antes de dejarla.
+- **PRUEBAS**: la prueba nueva se ve fallar sin el código que prueba, con `python3 loop/loop.py mutar <lista.json>`: cambia
+  el código en una copia y dice qué cambios no notó nadie. Si la bitácora habla de mutaciones, `cierre` exige esa cuenta.
 - **PULIDO**: captura antes y después, en 390 × 844 y en 1440 × 900, al pie del PR.
 - **RENDIMIENTO**: se mide alternando la build vieja y la nueva en la misma corrida; el peso de `dist/` antes y
   después va en el PR.

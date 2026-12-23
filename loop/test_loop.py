@@ -88,6 +88,42 @@ class Bitacora(unittest.TestCase):
         self.assertIn("modo desconocido", " ".join(loop.faltas_entrada(entrada(4, "INVENTADO"))))
 
 
+class Mutaciones(unittest.TestCase):
+    MEDIDO = "loop/7\n5 de 6 mutaciones detectadas\n"
+
+    def faltas(self, dice, guardado=MEDIDO):
+        return loop.faltas_mutaciones(entrada(7, "PRUEBAS", **{"Verificación": dice}), guardado)
+
+    def test_la_bitacora_dice_lo_que_se_midio(self):
+        self.assertEqual(self.faltas("puerta VERDE; 5 de 6 mutaciones detectadas"), [])
+        self.assertEqual(self.faltas("puerta VERDE", ""), [])
+        self.assertIn("5 de 6", self.faltas("Seis mutaciones, todas detectadas")[0])
+        self.assertIn("5 de 6", self.faltas("una mutación detectada")[0])
+
+    def test_lo_medido_en_otra_rama_no_vale(self):
+        for guardado in ("", "loop/6\n5 de 6 mutaciones detectadas\n"):
+            self.assertIn("no se corrió", self.faltas("5 de 6 mutaciones detectadas", guardado)[0])
+
+    @unittest.skipUnless(loop.shutil.which("node"), "sin node")
+    def test_distingue_detectada_sobrevive_y_no_aplicada(self):
+        with tempfile.TemporaryDirectory() as d:
+            raiz = Path(d)
+            (raiz / "src").mkdir()
+            (raiz / "test").mkdir()
+            (raiz / "package.json").write_text('{"type": "module"}')
+            (raiz / "src/x.js").write_text("export const dos = 1 + 1; // nota\n")
+            (raiz / "test/x.test.js").write_text(
+                "import test from 'node:test'; import a from 'node:assert'; import { dos } from '../src/x.js';\n"
+                "test('x', () => a.equal(dos, 2));\n")
+            una = lambda de, por: loop.mutar_una({"archivo": "src/x.js", "de": de, "a": por}, raiz)
+            self.assertEqual(una("1 + 1", "1 + 2"), "detectada")
+            self.assertEqual(una("// nota", "// otra"), "sobrevive")
+            self.assertIn("0 veces", una("no está", "x"))
+            self.assertIn("2 veces", una("1", "2"))
+            self.assertIn("no cambia", una("1 + 1", "1 + 1"))
+            self.assertIn("1 + 1", (raiz / "src/x.js").read_text())
+
+
 class Turno(unittest.TestCase):
     def test_rama_propia_va_primero(self):
         modo, _ = loop.elegir_modo([], ["loop/3"], [{"number": 1, "title": "t"}], True)
