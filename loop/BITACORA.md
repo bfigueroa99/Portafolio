@@ -590,3 +590,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #75
 - Siguiente: cuando esto llegue a `master`, los README de supermcp y skillsf99 pueden enlazar a `/#supermcp` y `/#skillsf99` (otros repos).
+
+## Loop 55 · RENDIMIENTO · 2026-12-23
+- Qué: el arrastre usa `translate` en vez de left y top; el paralaje se detiene con un botón apretado o con la escena tapada; el alto máximo de Bienvenida ya no depende de su posición.
+- Por qué: medido: quieto, escribir y abrir ventanas cuestan poco; lo caro era arrastrar. El alto máximo era un error del loop 48.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 105/base 105, build, navegador, secretos, frontera). Hilo principal en 1,5 s de arrastre a 6x, mediana de 3 alternadas: día 2.133 → 1.814 ms, noche 2.953 → 2.051; disposición 106 → 63 y 124 → 47.
+- Rinde: producto
+- Skills: click-path-audit (de turno, del foco «interfaz»)
+- Revisión: propia (medida antes y después, posición comprobada)
+- Issues: sin pedidos
+- PR: #76
+- Siguiente: react-dom es más de la mitad del JS (129 de 240 KB): cambiarlo sería otra dependencia, lo decide el dueño.
