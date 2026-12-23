@@ -530,6 +530,17 @@ a {
   transition:
     opacity 0.22s ease,
     transform 0.28s var(--suave),
+    background 1.8s ease,
+    color 1.8s ease;
+}
+
+/* `visibility` espera solo al esconderse. Al volver tiene que ser inmediata: una ventana todavía oculta no
+   recibe el foco, y al cerrar Actividades se perdía. */
+.ventana.minimizada,
+.compu[data-menu='actividades'] .ventana {
+  transition:
+    opacity 0.22s ease,
+    transform 0.28s var(--suave),
     visibility 0.28s,
     background 1.8s ease,
     color 1.8s ease;
@@ -2705,7 +2716,8 @@ button.pastilla.activa:hover {
   *::after {
     animation-duration: 0.001s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.001s !important;
+    /* Con una duración, aunque sea mínima, `visibility` cambia un cuadro tarde y el foco no entra. */
+    transition: none !important;
   }
 }
 

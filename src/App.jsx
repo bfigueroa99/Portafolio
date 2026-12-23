@@ -148,7 +148,11 @@ export default function App() {
   // Quién tenía el foco al desplegar algo: al cerrarlo sin elegir nada, el foco vuelve ahí.
   const abridor = useRef(null);
   const alternar = useCallback((m) => {
-    if (!document.activeElement?.closest('.popover, .actividades')) abridor.current = document.activeElement;
+    // Con otro menú ya desplegado, el que vale es quien abrió el primero o el botón que se usó ahora.
+    const quien = document.activeElement;
+    const enMenu = Boolean(quien?.closest('.popover, .actividades'));
+    if (quien !== document.body && !enMenu) abridor.current = quien;
+    else if (!document.querySelector('.popover, .actividades')) abridor.current = null;
     setMenu((actual) => (actual === m ? null : m));
   }, []);
   // Como en GNOME, al desplegar algo los avisos se guardan: siguen en el calendario.
@@ -243,7 +247,7 @@ export default function App() {
     const antes = menuAntes.current;
     menuAntes.current = menu;
     if (!antes || menu || !encendida || document.activeElement !== document.body) return;
-    const quien = abridor.current?.isConnected && abridor.current !== document.body ? abridor.current : null;
+    const quien = abridor.current?.isConnected ? abridor.current : null;
     const ventana = activa && document.querySelector(`.ventana[data-ventana="${CSS.escape(activa.id)}"]`);
     (quien || ventana?.querySelector('[data-autofoco="siempre"]') || ventana || document.querySelector('.barra-actividades'))?.focus({ preventScroll: true });
   }, [menu, encendida, activa]);
