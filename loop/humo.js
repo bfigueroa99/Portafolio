@@ -1,0 +1,181 @@
+// La prueba de humo de la puerta (#34): abre la build de dist/ en un navegador de verdad y pasa por cada ventana en
+// un teléfono y en un escritorio. Falla si hay un error en la consola o si una fila se corta de lado sin avisar que
+// sigue (L-2). Sale 0 en verde, 1 con fallas y 3 si no hay con qué abrir el sitio, que es «no evaluado» y no verde.
+//
+//   node loop/humo.js              la prueba (necesita la build: npm run build)
+//   node loop/humo.js --navegador  solo dice si hay un navegador que sirva
+import { existsSync } from 'node:fs';
+import { delimiter, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { proyectos } from '../src/datos.js';
+
+const RAIZ = fileURLToPath(new URL('..', import.meta.url));
+const PANTALLAS = [
+  { nombre: '390 × 844', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  { nombre: '1440 × 900', viewport: { width: 1440, height: 900 } },
+];
+
+const salir = (codigo, texto) => {
+  console.log(texto);
+  process.exit(codigo);
+};
+
+// ---------------------------------------------------------------------------------------
+// El navegador: el Chromium de Playwright, el Chrome instalado o uno que esté en el PATH.
+async function abrirNavegador() {
+  let chromium;
+  try {
+    ({ chromium } = await import('playwright'));
+  } catch {
+    salir(3, 'falta Playwright: python3 loop/loop.py entorno --instalar');
+  }
+  const enPath = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser']
+    .flatMap((n) => (process.env.PATH || '').split(delimiter).map((d) => join(d, n)))
+    .filter((ruta) => existsSync(ruta));
+  for (const opciones of [{}, { channel: 'chrome' }, ...enPath.map((executablePath) => ({ executablePath }))]) {
+    try {
+      return await chromium.launch(opciones);
+    } catch {
+      // Este no está o no abre: se prueba el siguiente.
+    }
+  }
+  return salir(3, 'no hay un navegador que abra: npx playwright install chromium, o instala Google Chrome');
+}
+
+// ---------------------------------------------------------------------------------------
+// Lo que el sitio pide afuera se contesta aquí con datos inventados: la prueba no depende de la red ni de lo que
+// GitHub diga hoy. Las fuentes de Google no se cargan: el texto se mide con las que tenga la máquina.
+const cuando = '2026-12-12T12:00:00Z';
+const REPO = 'un-repositorio-publico-con-un-nombre-bastante-largo';
+const json = (datos) => ({ json: datos, headers: { 'access-control-allow-origin': '*' } });
+const AFUERA = {
+  'fonts.googleapis.com': () => ({ contentType: 'text/css', body: '' }),
+  'github.com': () => ({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"/>' }),
+  'api.github.com': (ruta) =>
+    ruta.includes('/events')
+      ? json([{ type: 'PushEvent', repo: { name: `alguien/${REPO}` }, created_at: cuando }])
+      : json([{ name: REPO, fork: false, language: 'JavaScript', stargazers_count: 3, created_at: cuando, pushed_at: cuando, html_url: 'https://github.com/' }]),
+};
+
+// Corre en la página. Una fila cortada es un elemento a la vista que recorta o desplaza lo suyo de lado y cuyo
+// contenido no cabe. Avisa que sigue si el borde se desvanece (mask) o si el texto termina en «…».
+function filasCortadas() {
+  return [...document.querySelectorAll('body, body *')].flatMap((el) => {
+    const sobra = el.scrollWidth - el.clientWidth;
+    const estilo = getComputedStyle(el);
+    if (sobra <= 1 || !el.clientWidth || estilo.overflowX === 'visible') return [];
+    if (!el.checkVisibility({ visibilityProperty: true }) || el.closest('[aria-hidden="true"], .visualmente-oculto')) return [];
+    const puntos = estilo.textOverflow === 'ellipsis' && !/flex|grid/.test(estilo.display);
+    if (puntos || estilo.maskImage !== 'none') return [];
+    return [`fila cortada sin aviso: ${[el.localName, ...el.classList].join('.')} (${sobra} px de más)`];
+  });
+}
+
+// Anota las fallas de una página: cada una, una vez, con el lugar donde apareció primero.
+function vigilar(pagina, pantalla) {
+  const vistas = new Map();
+  const v = { lugar: 'el arranque', fallas: () => [...vistas].map(([falla, lugar]) => `${pantalla}, ${lugar}: ${falla}`) };
+  v.anotar = (falla) => vistas.has(falla) || vistas.set(falla, v.lugar);
+  v.mirar = async (lugar) => {
+    v.lugar = lugar;
+    (await pagina.evaluate(filasCortadas)).forEach(v.anotar);
+  };
+  pagina.on('console', (m) => m.type() === 'error' && v.anotar(`error en la consola: ${m.text().split('\n')[0]}`));
+  pagina.on('pageerror', (e) => v.anotar(`error en la página: ${e.message}`));
+  return v;
+}
+
+// ---------------------------------------------------------------------------------------
+// Antes del sitio, la prueba se prueba (L-3): en una página con los dos defectos puestos a propósito tiene que ver
+// esos dos, y ninguno en las filas que avisan o caben.
+async function control(navegador) {
+  const pagina = await navegador.newPage({ viewport: { width: 390, height: 844 } });
+  const v = vigilar(pagina, 'control');
+  await pagina.setContent(`
+    <style>div { display: flex; overflow-x: auto } p { flex: none; width: 300px }</style>
+    <div class="cortada"><p>a</p><p>b</p></div>
+    <div class="avisa" style="mask-image: linear-gradient(to right, #000 90%, transparent)"><p>a</p><p>b</p></div>
+    <div class="cabe"><p>a</p></div>
+    <script>console.error('a propósito')</script>`);
+  await v.mirar('la página de control');
+  await pagina.close();
+  const fallas = v.fallas();
+  const ve = (texto) => fallas.filter((f) => f.includes(texto)).length === 1;
+  if (fallas.length !== 2 || !ve('div.cortada') || !ve('a propósito')) {
+    salir(1, `la prueba de humo no ve lo que tiene que ver; en la página de control vio:\n${fallas.join('\n') || 'nada'}`);
+  }
+}
+
+async function recorrer(navegador, url, { nombre, ...opciones }) {
+  const contexto = await navegador.newContext(opciones);
+  const pagina = await contexto.newPage();
+  pagina.setDefaultTimeout(30_000);
+  const v = vigilar(pagina, nombre);
+  await contexto.route(
+    (u) => u.origin !== new URL(url).origin,
+    (ruta) => {
+      const { hostname, pathname } = new URL(ruta.request().url());
+      if (AFUERA[hostname]) return ruta.fulfill(AFUERA[hostname](pathname));
+      v.anotar(`pide algo a ${hostname}, que la prueba no conoce (AFUERA en loop/humo.js)`);
+      return ruta.abort();
+    },
+  );
+  const abiertas = new Set();
+  // Abre una ventana, la mira y la cierra con Esc. `dentro` es lo que se hace con ella abierta.
+  const ventana = async (id, abrir, dentro) => {
+    v.lugar = id;
+    const seccion = pagina.locator(`.ventana[data-ventana="${id}"]`);
+    await abrir();
+    await seccion.waitFor();
+    await v.mirar(id);
+    abiertas.add(id);
+    await dentro?.();
+    await pagina.keyboard.press('Escape');
+    await seccion.waitFor({ state: 'detached' });
+  };
+  const fichas = async (slugs) => {
+    const tarjetas = pagina.locator('.tarjeta');
+    for (const [i, slug] of slugs.entries()) await ventana(`proyecto:${slug}`, () => tarjetas.nth(i).click());
+  };
+
+  try {
+    await pagina.clock.setFixedTime(new Date('2026-12-12T15:00:00Z'));
+    await pagina.goto(url);
+    await v.mirar('el arranque');
+    await pagina.locator('.ventana[data-ventana="inicio"]').waitFor();
+    const apps = await pagina.locator('.dock [data-grupo]').evaluateAll((bs) => bs.map((b) => b.dataset.grupo));
+    if (!apps.includes('proyectos')) throw new Error(`el dock no trae Archivos: ${apps.join(', ') || 'está vacío'}`);
+    for (const id of apps) {
+      const enArchivos = async () => {
+        await fichas(proyectos.map((p) => p.slug));
+        await pagina.locator('.finder-cat').last().click();
+        await v.mirar('github.com en Archivos');
+        await fichas([`gh-${REPO}`]);
+      };
+      await ventana(id, () => pagina.locator(`.dock [data-grupo="${id}"]`).click(), id === 'proyectos' ? enArchivos : undefined);
+    }
+  } catch (e) {
+    v.anotar(`no se pudo seguir: ${e.message.split('\n')[0]}`);
+  }
+  await contexto.close();
+  return { fallas: v.fallas(), abiertas: abiertas.size };
+}
+
+// ---------------------------------------------------------------------------------------
+const navegador = await abrirNavegador();
+if (process.argv.includes('--navegador')) {
+  const version = navegador.version();
+  await navegador.close();
+  salir(0, `Chromium ${version}`);
+}
+await control(navegador);
+const { preview } = await import('vite');
+const servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { host: '127.0.0.1', port: 0 } });
+const url = servidor.resolvedUrls.local[0];
+const resultados = [];
+for (const pantalla of PANTALLAS) resultados.push(await recorrer(navegador, url, pantalla));
+await navegador.close();
+
+const fallas = resultados.flatMap((r) => r.fallas);
+if (fallas.length) salir(1, `${fallas.length} ${fallas.length === 1 ? 'falla' : 'fallas'} al abrir el sitio\n${fallas.join('\n')}`);
+salir(0, resultados.map((r, i) => `${r.abiertas} ventanas en ${PANTALLAS[i].nombre}`).join(', ') + ', sin errores en la consola ni filas cortadas');

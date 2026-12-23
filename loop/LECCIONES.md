@@ -10,8 +10,8 @@ creación · creación del loop, 2026-12-12 · resuelta: el dueño las confirmó
 L-2 · visto 2 · en el teléfono, una fila que se desplaza de lado (`overflow-x: auto`) dejaba el último
 elemento cortado sin señal → en pantallas angostas, que la fila quepa (los elementos reparten el ancho) o que avise
 que sigue (desvanecido en el borde); se mide en Playwright `scrollWidth` contra `clientWidth` · categorías de
-Proyectos (loop 11, #28) y notas (loop 15, #32) · por promover: la guarda necesita un navegador en la puerta, que
-decide el dueño (#34)
+Proyectos (loop 11, #28) y notas (loop 15, #32) · promovida (#34): el paso `navegador` de la puerta (`loop/humo.js`)
+falla con una fila así
 
 L-3 · visto 3 · una prueba nueva pasaba igual con el error que decía atrapar → antes de dejar una prueba, romper a
 propósito lo que prueba (una mutación por regla) y verla fallar; las de formato usan datos inventados, no los de
@@ -19,11 +19,12 @@ propósito lo que prueba (una mutación por regla) y verla fallar; las de format
 blanco de `cat` (loop 14, #31) y las de `src/hora.js`, donde dos mutaciones pasaban o fallaban según el TZ de la
 máquina (loop 25, #43) · promovida en parte (loop 28): la puerta corre `node --test` en Asia/Tokyo y en
 Pacific/Honolulu (`ZONAS_PRUEBAS`, pruebas `PruebasEnOtraZona`), una a cada lado de UTC, así que la zona de la
-máquina ya no decide; el resto sigue por promover: depende del recorrido en navegador que decide el dueño (#34), y
-mientras tanto LOOP.md §5 PRUEBAS pide verla fallar
+máquina ya no decide; y `loop/humo.js` se prueba a sí misma en cada corrida, con una página que trae los defectos que
+dice ver (#34). Para las demás pruebas no hay guarda: LOOP.md §5 PRUEBAS pide verlas fallar
 
 L-4 · visto 1 · `npm run build` quedó verde con un nombre usado y sin importar (`fechaSantiago` en la Terminal) →
-después de mover código entre archivos, cargar la página y mirar la consola · loop 14, #31
+después de mover código entre archivos, cargar la página y mirar la consola · loop 14, #31 · promovida (#34): el paso
+`navegador` de la puerta abre cada ventana y falla con un error en la consola
 
 L-5 · visto 1 · una regla global para el teléfono (campos a 16 px, loop 21, #39) cortó la dirección del Correo, que
 no era uno de los campos que el cambio miraba → un cambio de estilo que toca un selector amplio se mide en cada

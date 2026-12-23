@@ -74,13 +74,20 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
 | `check` | el validador del loop: rutas y órdenes nombradas, tabla de modos igual a la del código, prompt sin hechos, permisos y guardia |
 | `pruebas` | `node --test` sobre `test/**/*.test.js`; la cantidad no baja de `loop/puerta_base.json` (trinquete) |
 | `build` | `npm run build` en verde |
+| `navegador` | `loop/humo.js` abre esa build con Playwright en 390 × 844 y 1440 × 900 y pasa por cada ventana del dock y cada ficha de proyecto: ningún error en la consola y ninguna fila que se corte de lado sin avisar (desvanecido o «…»). Antes se prueba a sí misma con una página que trae los dos defectos |
 | `secretos` | ninguna clave en los archivos del repo |
-| `frontera` | borrar pruebas o tocar la puerta (`loop/loop.py`, `loop/puerta_base.json`, la guardia, `.claude/settings.json`, `loop/protegidas.json`) pasa solo con una línea `Frontera: <motivo>` en un commit; aflojar un umbral lo hace una persona |
+| `frontera` | borrar pruebas o tocar la puerta (`loop/loop.py`, `loop/humo.js`, `loop/puerta_base.json`, la guardia, `.claude/settings.json`, `loop/protegidas.json`) pasa solo con una línea `Frontera: <motivo>` en un commit; aflojar un umbral lo hace una persona |
 
 - **Sello**: la puerta verde con el árbol commiteado guarda el árbol que vio; después solo puede cambiar la
   bitácora, y `cierre` lo comprueba.
 - **Trinquete**: subir la base de pruebas va en el mismo commit que suma las pruebas.
-- **Lo que no corrió falla**: no hay SKIP. Sin `test/`, el paso `pruebas` vale solo mientras la base sea 0.
+- **Lo que no corrió falla**: no hay SKIP. Sin `test/`, el paso `pruebas` vale solo mientras la base sea 0. Sin un
+  navegador que abra, `navegador` dice `no evaluado` y la puerta sale 3: no aprueba ni sella. Sirve el
+  Chromium de Playwright, Google Chrome o un Chromium del `PATH`; `python3 loop/loop.py entorno --instalar` baja el
+  primero si no hay ninguno.
+- **Lo que `navegador` no ve**: contesta con datos inventados lo que el sitio pide afuera y mide con las fuentes de
+  la máquina, no con las de Google. No abre los menús de la barra ni dice si algo se ve bien: un cambio visual se
+  sigue mirando a mano (§3, paso 4).
 - `package-lock.json` va versionado (el dueño, issue #12): las versiones quedan fijas, así que una build roja recién
   salida de `dev` es del código o del lock. Si `npm install` cambia el lock, ese cambio va en su propio commit.
 
@@ -89,7 +96,7 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
 - **CONTENIDO**: cada dato cambiado lleva su fuente en el PR (el repo, su README, la API de GitHub). No se inventa:
   si no se puede comprobar, no entra. Los repos privados o de terceros se describen sin código ni capturas.
 - **ACCESIBILIDAD**: se prueba con teclado de verdad (Playwright con `keyboard.press`) y se lee el árbol de
-  accesibilidad (`page.accessibility.snapshot()`), no solo el código.
+  accesibilidad (`page.ariaSnapshot()`), no solo el código.
 - **PRUEBAS**: la prueba nueva se ve fallar sin el código que prueba (revirtiéndolo un momento) antes de dejarla.
 - **PULIDO**: captura antes y después, en 390 × 844 y en 1440 × 900, al pie del PR.
 - **RENDIMIENTO**: se mide alternando la build vieja y la nueva en la misma corrida; el peso de `dist/` antes y
