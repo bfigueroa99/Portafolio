@@ -670,7 +670,10 @@ def faltan_dependencias() -> bool:
 
 def falta_navegador() -> str:
     """Lo que dice la prueba de humo si no hay un navegador que abra; vacío si lo hay."""
-    r = sh("node", HUMO, "--navegador", timeout=120)
+    try:
+        r = sh("node", HUMO, "--navegador", timeout=120)
+    except subprocess.TimeoutExpired:
+        return "el navegador no abrió en 120 s"
     return "" if r.returncode == 0 else (r.stdout + r.stderr).strip()[:300]
 
 

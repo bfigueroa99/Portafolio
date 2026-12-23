@@ -387,6 +387,10 @@ class Navegador(unittest.TestCase):
         self.assertEqual(codigo, loop.ROJO)
         self.assertIn("fila cortada en Notas", salida)
 
+    def test_un_navegador_que_no_contesta_no_tumba_el_contexto(self):
+        with mock.patch.object(loop, "sh", side_effect=subprocess.TimeoutExpired("node", 120)):
+            self.assertIn("120 s", loop.falta_navegador())
+
     def test_playwright_es_solo_de_desarrollo(self):
         paquete = json.loads((RAIZ / "package.json").read_text(encoding="utf-8"))
         self.assertIn("playwright", paquete["devDependencies"])
