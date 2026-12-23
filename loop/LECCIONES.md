@@ -29,3 +29,8 @@ después de mover código entre archivos, cargar la página y mirar la consola �
 L-5 · visto 1 · una regla global para el teléfono (campos a 16 px, loop 21, #39) cortó la dirección del Correo, que
 no era uno de los campos que el cambio miraba → un cambio de estilo que toca un selector amplio se mide en cada
 ventana que lo usa, no solo en las que motivaron el cambio · loop 27, #45
+
+L-6 · visto 1 · la prueba en navegador del foco pasaba con 120 ms de espera y fallaba a ritmo de persona: a los
+0,3 s terminaba una transición que dejaba la ventana oculta, sin poder recibir el foco → una prueba de teclado o de
+animación espera más que la transición más larga que cruza, y se repite con movimiento reducido · loop 35, #56 ·
+promovida en parte (loop 39): `loop/humo.js` abre y cierra cada menú de la barra con el teclado, con 0,6 s abierto
