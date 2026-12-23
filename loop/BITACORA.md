@@ -634,3 +634,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #79
 - Siguiente: la nota «Cómo trabajo» dice que los identificadores van en inglés, y los de este repo van en español: lo decide el dueño.
+
+## Loop 59 · PULIDO · 2026-12-23
+- Qué: órdenes que se corren tocándolas en la Terminal; ayuda con sangría; la inicial bajo la foto de «Acerca de mí»; tres renglones para la línea de cada carpeta.
+- Por qué: la crítica de las seis ventanas en teléfono y escritorio mostró una Terminal vacía donde solo se podía escribir.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 112/base 112, build, navegador, secretos, frontera). Recorrido con toques a 390 px (el teclado no se abre al tocar `help`, sí al tocar `open <nombre>`) y con ratón a 1280 px; tres recorridos de foco, 0 fallas.
+- Rinde: producto
+- Skills: design-critique (de turno)
+- Revisión: propia (recorrida en el navegador en las dos entradas)
+- Issues: sin pedidos
+- PR: #80
+- Siguiente: `Sistema.jsx` sigue juntando cinco cosas; code-simplification está sin usar.
