@@ -667,3 +667,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #82
 - Siguiente: en una tableta con iOS no hay botón secundario ni aviso de dedo sostenido, así que ahí el menú no sale.
+
+## Loop 62 · CONTENIDO · 2026-12-23
+- Qué: enlaces de la experiencia a sus fichas y «Siguiente proyecto» al pie de cada ficha.
+- Por qué: la experiencia nombraba proyectos sin llevar a ellos, y leer los cinco pedía volver a Archivos cada vez.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 116/base 116, build, navegador, secretos, frontera). Tres fichas seguidas a 1280 y a 390 px: misma posición, una sola ventana y la dirección al día; axe, 0 hallazgos en la ficha.
+- Rinde: producto
+- Skills: react-performance (de turno; aportó poco)
+- Revisión: propia (lógica con pruebas y vista en el navegador)
+- Issues: sin pedidos
+- PR: #83
+- Siguiente: las tecnologías de «Con qué trabajo» podrían llevar a los proyectos hechos con cada una.

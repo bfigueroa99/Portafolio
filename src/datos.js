@@ -27,11 +27,13 @@ export const enlaces = {
   sitio: 'https://portafolio-f99-s-projects.vercel.app',
 };
 
+// `proyecto` es el slug de su ficha, si tiene.
 export const experiencia = [
   {
     periodo: '2025 · hoy',
     cargo: 'Desarrollador web',
     lugar: 'Brunell.io',
+    proyecto: 'brunell',
     detalle:
       'Plataforma de analítica de video con IA de punta a punta: backend de eventos, detección en vivo con YOLO y un panel de reportes dinámicos.',
   },
@@ -39,6 +41,7 @@ export const experiencia = [
     periodo: '2025',
     cargo: 'Tesis',
     lugar: 'Media Master',
+    proyecto: 'media-master',
     detalle:
       'Un juego de alfabetización mediática en Django y React, donde los jugadores clasifican noticias como reales o falsas.',
   },
@@ -186,6 +189,14 @@ export const proyectos = [
     sitio: 'https://portafolio-f99-s-projects.vercel.app',
   },
 ];
+
+// El que sigue en la lista, para leer una ficha tras otra; después del último viene el primero. Un repo de GitHub
+// sigue al otro repo, no a un destacado. `null` si está solo.
+export function siguienteProyecto(slug, todos = proyectos) {
+  const este = todos.find((p) => p.slug === slug);
+  const lista = todos.filter((p) => Boolean(p.repo) === Boolean(este?.repo));
+  return este && lista.length > 1 ? lista[(lista.indexOf(este) + 1) % lista.length] : null;
+}
 
 // Los repos públicos que ya tienen ficha propia (o que no son un proyecto) no se repiten en "En GitHub".
 export const reposConFicha = new Set(['portafolio', 'bfigueroa99']);

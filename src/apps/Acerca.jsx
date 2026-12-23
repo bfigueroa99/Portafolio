@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { enlaces, experiencia, formacion, perfil, stack } from '../datos.js';
 import { Externo } from '../Iconos.jsx';
 
-export default function Acerca({ abrir }) {
+export default function Acerca({ abrir, abrirProyecto }) {
   const [sinFoto, setSinFoto] = useState(false);
   return (
     <div className="acerca">
@@ -47,7 +47,14 @@ export default function Acerca({ abrir }) {
               <span className="lt-periodo">{e.periodo}</span>
               <div>
                 <p className="lt-titulo">
-                  {e.cargo} <span>en</span> {e.lugar}
+                  {e.cargo} <span>en</span>{' '}
+                  {e.proyecto ? (
+                    <button type="button" className="enlace" onClick={() => abrirProyecto(e.proyecto)}>
+                      {e.lugar}
+                    </button>
+                  ) : (
+                    e.lugar
+                  )}
                 </p>
                 <p className="lt-detalle">{e.detalle}</p>
               </div>

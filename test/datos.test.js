@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { categorias, enlaces, experiencia, formacion, notas, proyectos, reposConFicha, stack } from '../src/datos.js';
+import { categorias, enlaces, experiencia, formacion, notas, proyectos, reposConFicha, siguienteProyecto, stack } from '../src/datos.js';
 
 // Lo que las ventanas dan por hecho de src/datos.js: un error aquí se ve como una carpeta vacía o un enlace roto.
 const vistas = readFileSync(new URL('../src/Vistas.jsx', import.meta.url), 'utf8');
@@ -45,4 +45,20 @@ test('experiencia, formación, stack y notas no traen campos vacíos', () => {
   for (const g of stack) assert.equal(new Set(g.items).size, g.items.length, g.grupo);
   assert.equal(new Set(notas.map((n) => n.id)).size, notas.length);
   for (const n of notas) assert.ok(n.puntos.every(([t, d]) => t?.trim() && d?.trim()), n.id);
+});
+
+test('cada experiencia que dice tener ficha la tiene', () => {
+  const conFicha = experiencia.filter((e) => e.proyecto);
+  assert.ok(conFicha.length > 0);
+  for (const e of conFicha) assert.equal(proyectos.find((p) => p.slug === e.proyecto)?.nombre, e.lugar);
+});
+
+test('de ficha en ficha se pasa por todos los destacados y se vuelve al primero, sin entrar a los repos', () => {
+  const todos = [...proyectos, { slug: 'gh-uno', repo: true }, { slug: 'gh-dos', repo: true }];
+  const vistos = [proyectos[0].slug];
+  while (vistos.length <= proyectos.length) vistos.push(siguienteProyecto(vistos.at(-1), todos).slug);
+  assert.deepEqual(vistos, [...proyectos.map((p) => p.slug), proyectos[0].slug]);
+  assert.equal(siguienteProyecto('gh-dos', todos).slug, 'gh-uno');
+  assert.equal(siguienteProyecto('gh-uno', [...proyectos, { slug: 'gh-uno', repo: true }]), null);
+  assert.equal(siguienteProyecto('no-esta', todos), null);
 });

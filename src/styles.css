@@ -1461,6 +1461,55 @@ kbd {
   margin-top: 22px;
 }
 
+/* Un enlace que abre algo de aquí adentro. */
+.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--acento);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.enlace:hover {
+  text-decoration-thickness: 2.5px;
+}
+
+.ficha-pie {
+  margin-top: 26px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linea);
+}
+
+.ficha-pie button {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--chip);
+  text-align: left;
+}
+
+.ficha-pie button:hover {
+  background: var(--chip-fuerte);
+}
+
+.ficha-pie-rotulo,
+.ficha-pie-linea {
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+
+.ficha-pie-nombre {
+  font-size: 16px;
+  font-weight: 700;
+}
+
 .linea-tiempo {
   margin: 0;
   padding: 0;

@@ -2,7 +2,7 @@ import Vista from '../Vistas.jsx';
 import { perfil } from '../datos.js';
 import { Candado, Externo } from '../Iconos.jsx';
 
-export default function Proyecto({ p }) {
+export default function Proyecto({ p, siguiente, irA }) {
   if (!p) return <p className="vacio">Este proyecto ya no está.</p>;
   return (
     <article className="ficha">
@@ -75,6 +75,15 @@ export default function Proyecto({ p }) {
           )}
         </div>
       </div>
+      {siguiente && (
+        <footer className="ficha-pie">
+          <button type="button" onClick={() => irA(siguiente.slug)}>
+            <span className="ficha-pie-rotulo">Siguiente proyecto</span>
+            <span className="ficha-pie-nombre">{siguiente.nombre}</span>
+            <span className="ficha-pie-linea">{siguiente.linea}</span>
+          </button>
+        </footer>
+      )}
     </article>
   );
 }

@@ -3,7 +3,7 @@ import Escena from './Escena.jsx';
 import MenuVentana from './MenuVentana.jsx';
 import Ventana from './Ventana.jsx';
 import { Actividades, AjustesRapidos, Arranque, Avisos, Calendario } from './Sistema.jsx';
-import { enlaces, perfil, proyectos as curados } from './datos.js';
+import { enlaces, perfil, proyectos as curados, siguienteProyecto } from './datos.js';
 import { enComposicion, enterRepetido, queHaceEsc } from './teclas.js';
 import { CLAVE_VISITA, verArranque } from './arranque.js';
 import { direccionDe, loQuePide } from './direccion.js';
@@ -213,6 +213,20 @@ export default function App() {
     },
     [abrir, todos],
   );
+
+  // La ficha siguiente toma el lugar de esta, para no apilar una ventana por proyecto. Si ya estaba abierta, pasa adelante.
+  const cambiarProyecto = (id, slug) => {
+    abrirProyecto(slug);
+    setVentanas((vs) => {
+      const esta = vs.find((v) => v.id === id);
+      if (!esta) return vs;
+      const { x, y, w, h, wIdeal, hIdeal, suya, max } = esta;
+      const estaba = ventanas.some((v) => v.id === `proyecto:${slug}`);
+      return vs
+        .filter((v) => v.id !== id)
+        .map((v) => (v.id === `proyecto:${slug}` && !estaba ? { ...v, x, y, w, h, wIdeal, hIdeal, suya, max } : v));
+    });
+  };
 
   const acciones = useMemo(
     () => ({
@@ -448,13 +462,19 @@ export default function App() {
       case 'proyectos':
         return <Proyectos todos={todos} cargandoGithub={github.cargando} abrirProyecto={abrirProyecto} />;
       case 'proyecto':
-        return <Proyecto p={todos.find((p) => p.slug === v.datos)} />;
+        return (
+          <Proyecto
+            p={todos.find((p) => p.slug === v.datos)}
+            siguiente={siguienteProyecto(v.datos, todos)}
+            irA={(slug) => cambiarProyecto(v.id, slug)}
+          />
+        );
       case 'terminal':
         return <Terminal ctx={ctxTerminal} />;
       case 'notas':
         return <Notas />;
       case 'acerca':
-        return <Acerca abrir={abrir} />;
+        return <Acerca abrir={abrir} abrirProyecto={abrirProyecto} />;
       case 'contacto':
         return <Correo />;
       default:
