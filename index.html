@@ -41,14 +41,26 @@
   <body>
     <div id="root"></div>
     <noscript>
-      <main style="max-width: 640px; margin: 48px auto; padding: 0 20px; font-family: system-ui, sans-serif; color: #eceae4; line-height: 1.6">
+      <!-- Encima de todo y con su propio desplazamiento: la página del escritorio no se desplaza (styles.css) y
+           dejaba este texto debajo de la pantalla. -->
+      <style>
+        .sin-js { position: fixed; inset: 0; overflow: auto; box-sizing: border-box; padding: 32px 20px; background: #08090b; color: #eceae4; font: 16px/1.6 system-ui, sans-serif }
+        .sin-js > * { max-width: 640px; margin-left: auto; margin-right: auto }
+        .sin-js a { color: #62a0ea }
+      </style>
+      <main class="sin-js">
         <h1>Benjamin Figueroa Guzman</h1>
         <p>Ingeniero de Software en Santiago, Chile. Hago aplicaciones web de punta a punta y herramientas para agentes de IA.</p>
-        <p>Este sitio es un escritorio que necesita JavaScript. Mientras tanto:</p>
+        <p>Este sitio es un escritorio que necesita JavaScript. Mientras tanto, esto es lo que hay adentro.</p>
+        <h2>Proyectos</h2>
         <ul>
-          <li><a style="color: #62a0ea" href="mailto:bfigueroa@miuandes.cl">bfigueroa@miuandes.cl</a></li>
-          <li><a style="color: #62a0ea" href="https://github.com/bfigueroa99">github.com/bfigueroa99</a></li>
-          <li><a style="color: #62a0ea" href="https://www.linkedin.com/in/bfigueroag">linkedin.com/in/bfigueroag</a></li>
+          <!-- proyectos -->
+        </ul>
+        <h2>Contacto</h2>
+        <ul>
+          <li><a href="mailto:bfigueroa@miuandes.cl">bfigueroa@miuandes.cl</a></li>
+          <li><a href="https://github.com/bfigueroa99">github.com/bfigueroa99</a></li>
+          <li><a href="https://www.linkedin.com/in/bfigueroag">linkedin.com/in/bfigueroag</a></li>
         </ul>
       </main>
     </noscript>
