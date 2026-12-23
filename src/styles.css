@@ -335,10 +335,12 @@ a {
 
 .dock-app {
   position: relative;
-  flex: none;
+  /* Con poca altura (un teléfono acostado) los nueve se achican antes que salirse por abajo. */
+  flex: 0 1 56px;
+  min-height: 34px;
   width: 56px;
-  height: 56px;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   padding: 0;
   border: 0;
@@ -351,6 +353,7 @@ a {
 .dock-app svg {
   width: 44px;
   height: 44px;
+  max-height: 100%;
   display: block;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
 }
@@ -432,6 +435,17 @@ a {
   width: 36px;
   height: 36px;
   filter: none;
+}
+
+@media (max-height: 460px) {
+  .dock {
+    gap: 1px;
+    padding: 4px 0;
+  }
+
+  .dock-separador {
+    display: none;
+  }
 }
 
 /* ------------------------------------------------------------------ íconos del escritorio */
@@ -653,10 +667,6 @@ a {
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-}
-
-.ventana--auto .ventana-cuerpo {
-  overflow: visible;
 }
 
 /* La Terminal va oscura siempre, con la cabecera del mismo color que el fondo, como Ptyxis. */
@@ -953,6 +963,7 @@ kbd {
 }
 
 .finder-ruta li {
+  flex: none;
   display: inline-flex;
   align-items: center;
 }
@@ -964,6 +975,11 @@ kbd {
 }
 
 .finder-ruta [aria-current] {
+  flex: 0 1 auto;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--tinta);
   font-weight: 700;
 }
@@ -2454,8 +2470,10 @@ button.pastilla.activa:hover {
     border-top: 1px solid rgba(255, 255, 255, 0.06);
   }
 
+  /* En un teléfono de 320 px no caben los siete: se angostan antes que salirse. */
   .dock-app {
-    width: 48px;
+    flex: 0 1 48px;
+    min-width: 40px;
     height: 48px;
   }
 
@@ -2501,6 +2519,7 @@ button.pastilla.activa:hover {
 
   .ventana--tarjeta {
     top: auto;
+    max-height: calc(100% - var(--alto-barra) - var(--alto-dock) - 12px);
   }
 
   .ventana-barra {
@@ -2565,7 +2584,8 @@ button.pastilla.activa:hover {
   }
 
   .finder {
-    grid-template-columns: 1fr;
+    /* Con 1fr solo, la ruta (que no se parte) ensancha la columna y a 320 px las tarjetas quedaban cortadas. */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
   }
 

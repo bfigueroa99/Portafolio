@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Escena from './Escena.jsx';
 import Ventana, { ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK } from './Ventana.jsx';
 import { Actividades, AjustesRapidos, Arranque, Avisos, Calendario } from './Sistema.jsx';
@@ -335,6 +335,20 @@ export default function App() {
     if (conMenu.current) return;
     setAvisos((as) => [...as.filter((x) => x.id !== a.id), telefono ? { ...a, dura: 6000 } : a].slice(telefono ? -1 : -2));
   }, []);
+
+  // Un aviso nunca tapa la ventana de adelante (sus botones, lo que uno escribe): si se cruzan, se guarda en el
+  // calendario. Se mide lo que hay en pantalla, sin las animaciones de entrada, que `offset*` no cuenta.
+  useLayoutEffect(() => {
+    const ventana = activaId && document.querySelector(`.ventana[data-ventana="${CSS.escape(activaId)}"]`);
+    const pila = document.querySelector('.avisos');
+    if (!ventana || !pila?.childElementCount) return;
+    const cruza =
+      ventana.offsetLeft < pila.offsetLeft + pila.offsetWidth &&
+      pila.offsetLeft < ventana.offsetLeft + ventana.offsetWidth &&
+      ventana.offsetTop < pila.offsetTop + pila.offsetHeight &&
+      pila.offsetTop < ventana.offsetTop + ventana.offsetHeight;
+    if (cruza) setAvisos([]);
+  }, [avisos, activaId, ventanas]);
 
   const terminarArranque = useCallback(() => {
     setEncendida(true);
