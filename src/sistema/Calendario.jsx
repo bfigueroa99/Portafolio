@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { diaSantiago, fechaLargaSantiago, FRASE_FASE, horaSantiago, NOMBRE_FASE } from '../hora.js';
 import { Campana, IconoFase } from '../Iconos.jsx';
-import { useFocoAlAbrir } from './foco.js';
+import { useFocoDentro } from './foco.js';
 
 // El calendario de la barra: avisos a la izquierda, el mes a la derecha.
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
@@ -9,7 +9,7 @@ const mayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const fmtMes = new Intl.DateTimeFormat('es-CL', { timeZone: 'UTC', month: 'long', year: 'numeric' });
 
 export default function Calendario({ ahora, fase, notis, limpiar }) {
-  const raiz = useFocoAlAbrir();
+  const raiz = useFocoDentro();
   const { anio, mes, dia } = diaSantiago(ahora);
   const larga = fechaLargaSantiago(ahora);
   const semanas = useMemo(() => {
@@ -21,7 +21,7 @@ export default function Calendario({ ahora, fase, notis, limpiar }) {
   }, [anio, mes]);
 
   return (
-    <div ref={raiz} tabIndex={-1} className="popover calendario" role="dialog" aria-label="Calendario y avisos">
+    <div ref={raiz} tabIndex={-1} className="popover calendario" role="dialog" aria-modal="true" aria-label="Calendario y avisos">
       <section className="cal-avisos" aria-label="Avisos">
         {notis.length ? (
           <>

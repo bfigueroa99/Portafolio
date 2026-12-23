@@ -4,8 +4,8 @@ export default function Inicio({ abrir, hora }) {
   return (
     <div className="inicio">
       <h1 className="inicio-nombre">
-        {perfil.nombrePila}
-        <br />
+        {/* Con el espacio, un lector de pantalla no junta los dos nombres. */}
+        {perfil.nombrePila} <br />
         Figueroa
       </h1>
       <p className="inicio-cargo">{perfil.cargo}</p>

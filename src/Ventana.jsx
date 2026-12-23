@@ -62,7 +62,7 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
 
   const empezar = (e) => {
     if (movil || v.max || e.button !== 0 || e.target.closest('button')) return;
-    arrastre.current = { dx: e.clientX - v.x, dy: e.clientY - v.y, x: v.x, y: v.y };
+    arrastre.current = { dx: e.clientX - v.x, dy: e.clientY - v.y, x: v.x, y: v.y, desde: e.timeStamp };
     e.currentTarget.setPointerCapture(e.pointerId);
     ref.current.classList.add('arrastrando');
   };
@@ -96,6 +96,15 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
     acciones.pedirMenu(v.id, e.clientX, e.clientY);
   };
 
+  // En un iPad, Safari no avisa que el dedo se quedó en un lugar: se mira al levantarlo. Donde sí avisa, el menú ya se
+  // abrió y aquí no queda arrastre.
+  const levantar = (e) => {
+    const a = arrastre.current;
+    const quieto = a && Math.hypot(a.x - v.x, a.y - v.y) < 6 && e.timeStamp - a.desde > 500;
+    if (quieto && e.pointerType === 'touch') pedirMenu(e);
+    else soltar();
+  };
+
   const estilo = movil || v.max ? { zIndex: v.z } : { zIndex: v.z, left: v.x, top: v.y, width: v.w, height: v.h || undefined, maxHeight: v.h ? undefined : `calc(100% - ${ALTO_BARRA + 16}px)` };
 
   const clases = [
@@ -126,7 +135,7 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
         className="ventana-barra"
         onPointerDown={empezar}
         onPointerMove={mover}
-        onPointerUp={soltar}
+        onPointerUp={levantar}
         onPointerCancel={soltar}
         onContextMenu={pedirMenu}
         onDoubleClick={(e) => !movil && !e.target.closest('button') && acciones.maximizar(v.id)}

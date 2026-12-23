@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { borradorConTexto, enComposicion, queHaceEsc, enterRepetido, superSola } from '../src/teclas.js';
+import { borradorConTexto, enComposicion, enVuelta, queHaceEsc, enterRepetido, superSola } from '../src/teclas.js';
 
 test('un Escape durante una composición es del editor del teclado', () => {
   assert.equal(enComposicion({ key: 'Escape', isComposing: true }), true);
@@ -73,4 +73,11 @@ test('la tecla Super combinada con otra cosa no abre nada', () => {
   assert.equal(conSuper(baja('Meta'), ['pointerdown'], sube('Meta')), 0, 'Comando+clic en un enlace');
   assert.equal(conSuper(baja('Meta'), ['wheel'], sube('Meta')), 0, 'Super+rueda');
   assert.equal(conSuper(baja('Meta'), ['blur'], sube('Meta')), 0, 'Comando+Tab a otro programa');
+});
+
+test('Tab da la vuelta por los controles de un menú abierto, en los dos sentidos', () => {
+  const recorrer = (desde, n, atras) => Array.from({ length: n + 1 }).reduce((pasos) => [...pasos, enVuelta(pasos.at(-1), n, atras)], [desde]);
+  assert.deepEqual(recorrer(-1, 3, false), [-1, 0, 1, 2, 0]);
+  assert.deepEqual(recorrer(-1, 3, true), [-1, 2, 1, 0, 2]);
+  assert.equal(enVuelta(-1, 0, false), -1, 'sin controles se queda en la caja');
 });

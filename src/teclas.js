@@ -41,3 +41,10 @@ export function superSola(alSoltar) {
     blur: otraCosa,
   };
 }
+
+// A cuál de `n` controles va Tab (o Mayús+Tab) dentro de algo que lo encierra: del último se pasa al primero y al revés.
+// `i` es -1 si el foco está en la caja misma. Sin controles, -1: se queda ahí.
+export function enVuelta(i, n, atras) {
+  if (!n) return -1;
+  return atras ? (i <= 0 ? n : i) - 1 : (i + 1) % n;
+}
