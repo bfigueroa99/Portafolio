@@ -140,10 +140,16 @@ const Simbolico = ({ children, size = 16 }) => (
   </svg>
 );
 
+// La flecha de los enlaces que salen del sitio. Quien no la ve la escucha.
+export const EnOtraPestana = () => <span className="visualmente-oculto"> (se abre en otra pestaña)</span>;
+
 export const Externo = () => (
-  <Simbolico size={14}>
-    <path d="M9 3h4v4M13 3 7.5 8.5M12 9.5V13H3V4h3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-  </Simbolico>
+  <>
+    <Simbolico size={14}>
+      <path d="M9 3h4v4M13 3 7.5 8.5M12 9.5V13H3V4h3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </Simbolico>
+    <EnOtraPestana />
+  </>
 );
 
 export const Candado = () => (

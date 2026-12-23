@@ -546,3 +546,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #71
 - Siguiente: con `master` publicado, pasar la página por la prueba de resultados enriquecidos de Google.
+
+## Loop 51 · ACCESIBILIDAD · 2026-12-23
+- Qué: anuncio de la cantidad de resultados en Actividades y Archivos; días completos para el lector en el calendario; «se abre en otra pestaña» en todos los enlaces que salen; escritorio inerte durante el arranque; Archivos busca sin tildes; rojo de error de la Terminal a `#f66151`. 1 prueba.
+- Por qué: pendientes de los loops 40 y 45. Lo del arranque lo encontró la sonda de controles tapados; el rojo, axe.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 92/base 92, build, navegador, secretos, frontera declarada). axe 4.10 en 9 vistas, 2 tamaños y 4 luces, con las animaciones quietas: de 2 hallazgos a 1. Arranque con 6 formas de saltarlo y `reboot`; recorridos de foco: 0 fallas.
+- Rinde: producto
+- Skills: controles-tapados (de turno, del foco «interfaz»)
+- Revisión: propia (medida con axe y con los recorridos de foco)
+- Issues: sin pedidos
+- PR: #72
+- Siguiente: el texto blanco sobre el azul de la pastilla activa de Ajustes da 3,8:1 (y su línea chica, 2,8:1): toca el acento, lo decide el dueño.
