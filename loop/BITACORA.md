@@ -799,3 +799,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #94
 - Siguiente: la lógica que vive dentro de los componentes (historial de la Terminal y de Archivos) no tiene pruebas propias.
+
+## Loop 74 · CONTENIDO · 2026-12-23
+- Qué: fichas de GraphBranch, Políglota y R6 Replay Lab con su miniatura; `reposConFicha` se calcula de los proyectos con código público.
+- Por qué: los proyectos públicos más grandes de la cuenta solo aparecían con la línea de GitHub.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 138/base 138, build, navegador, secretos, frontera). Cada frase contra el README y las dependencias de su repo; capturas en 390 × 844 y 1440 × 900.
+- Rinde: producto
+- Skills: react-performance (de turno; no aportó)
+- Revisión: propia (texto contra su fuente y capturas)
+- Issues: sin pedidos
+- PR: #95
+- Siguiente: GraphBranch dice tener página publicada; falta comprobar que abre antes de enlazarla.
