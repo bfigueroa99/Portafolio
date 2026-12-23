@@ -13,7 +13,8 @@ import { CLAVE_VISITA, verArranque } from './arranque.js';
 import { direccionDe, loQuePide } from './direccion.js';
 import { escenaCubierta } from './escena.js';
 import { sumarAviso } from './avisos.js';
-import { acomodar, ANCHO_MOVIL, colocar, ubicar } from './lugar.js';
+import { acomodar, ANCHO_MOVIL, colocar } from './lugar.js';
+import { abrirVentana, cambiarVentana, cerrarVentana, laActiva, reemplazarVentana, traerAdelante } from './ventanas.js';
 import { CLAVE_GITHUB, datosGithub, leerCacheGithub, reposPublicos, resumirEvento } from './github.js';
 import { faseSolar, fechaSantiago, FRASE_FASE, haceCuanto, horaSantiago, NOMBRE_FASE, useReloj } from './hora.js';
 import {
@@ -49,6 +50,13 @@ const APPS = {
   acerca: { nombre: 'Acerca de mí', titulo: 'Acerca de Benjamin', icono: IconoAcerca, w: 640, h: 620, claves: 'sobre mi cv experiencia' },
   contacto: { nombre: 'Correo', titulo: 'Correo nuevo', icono: IconoCorreo, w: 560, h: 560, claves: 'contacto mail escribir' },
 };
+
+// Lo que hace falta para abrir una ventana: lo de su app y lo propio de esta (`extra`).
+const nuevaVentana = (app, extra) => {
+  const { titulo, tono = 'claro', tarjeta, w, h } = APPS[app] || {};
+  return { id: app, app, titulo, tono, tarjeta, w, h, ...extra };
+};
+const ficha = (p) => ({ id: `proyecto:${p.slug}`, titulo: p.nombre, datos: p.slug, w: 880, h: 640 });
 
 const DOCK = ['inicio', 'proyectos', 'terminal', 'notas', 'acerca', 'contacto'];
 const DOCK_ENLACES = [
@@ -132,7 +140,6 @@ export default function App() {
   // entonces `deVentana` dice cuál y dónde).
   const [menu, setMenu] = useState(null);
   const [deVentana, setDeVentana] = useState(null);
-  const zTope = useRef(10);
   const github = useGithub();
 
   const todos = useMemo(() => {
@@ -181,40 +188,16 @@ export default function App() {
 
   // ----- ventanas ------------------------------------------------------------------------
   const abrir = useCallback((app, extra = {}) => {
-    const id = extra.id || app;
     // En el teléfono una ventana llena la pantalla bajo la barra, justo donde sale el aviso:
     // al abrirla, los avisos se guardan en el calendario, como al desplegar un menú (#14).
     if (esMovil() && app !== 'inicio') setAvisos([]);
-    setVentanas((vs) => {
-      zTope.current += 1;
-      const ya = vs.find((v) => v.id === id);
-      if (ya) return vs.map((v) => (v.id === id ? { ...v, min: false, z: zTope.current, datos: extra.datos ?? v.datos } : v));
-      const base = APPS[app] || {};
-      const abiertas = vs.filter((v) => !v.min).length;
-      const lugar = ubicar({ w: extra.w || base.w, h: base.h === null ? null : extra.h || base.h, esInicio: app === 'inicio' }, abiertas, pantalla());
-      return [
-        ...vs,
-        {
-          id,
-          app,
-          titulo: extra.titulo || base.titulo,
-          tono: base.tono || 'claro',
-          tarjeta: base.tarjeta,
-          datos: extra.datos,
-          ...lugar,
-          z: zTope.current,
-          min: false,
-          max: false,
-        },
-      ];
-    });
+    setVentanas((vs) => abrirVentana(vs, nuevaVentana(app, extra), pantalla()));
   }, []);
 
   const abrirProyecto = useCallback(
     (slug) => {
       const p = todos.find((q) => q.slug === slug);
-      if (!p) return;
-      abrir('proyecto', { id: `proyecto:${slug}`, titulo: p.nombre, datos: slug, w: 880, h: 640 });
+      if (p) abrir('proyecto', ficha(p));
     },
     [abrir, todos],
   );
@@ -223,44 +206,26 @@ export default function App() {
   const buscarEnArchivos = (q) => abrir('proyectos', { datos: { q } });
 
   // La ficha siguiente toma el lugar de esta, para no apilar una ventana por proyecto. Si ya estaba abierta, pasa adelante.
-  const cambiarProyecto = (id, slug) => {
-    abrirProyecto(slug);
-    setVentanas((vs) => {
-      const esta = vs.find((v) => v.id === id);
-      if (!esta) return vs;
-      const { x, y, w, h, wIdeal, hIdeal, suya, max } = esta;
-      const estaba = ventanas.some((v) => v.id === `proyecto:${slug}`);
-      return vs
-        .filter((v) => v.id !== id)
-        .map((v) => (v.id === `proyecto:${slug}` && !estaba ? { ...v, x, y, w, h, wIdeal, hIdeal, suya, max } : v));
-    });
-  };
+  const cambiarProyecto = (id, p) => setVentanas((vs) => reemplazarVentana(vs, id, nuevaVentana('proyecto', ficha(p)), pantalla()));
 
-  const acciones = useMemo(
-    () => ({
-      enfocar: (id) =>
-        setVentanas((vs) => {
-          const v = vs.find((x) => x.id === id);
-          if (!v || v.z === zTope.current) return vs;
-          zTope.current += 1;
-          return vs.map((x) => (x.id === id ? { ...x, z: zTope.current } : x));
-        }),
-      cerrar: (id) => setVentanas((vs) => vs.filter((v) => v.id !== id)),
-      minimizar: (id) => setVentanas((vs) => vs.map((v) => (v.id === id ? { ...v, min: true } : v))),
-      maximizar: (id) => setVentanas((vs) => vs.map((v) => (v.id === id ? { ...v, max: !v.max } : v))),
-      colocar: (id, lado) => setVentanas((vs) => vs.map((v) => (v.id === id ? colocar(v, lado, pantalla()) : v))),
+  const acciones = useMemo(() => {
+    const cambiar = (id, cambio) => setVentanas((vs) => cambiarVentana(vs, id, cambio));
+    return {
+      enfocar: (id) => setVentanas((vs) => traerAdelante(vs, id)),
+      cerrar: (id) => setVentanas((vs) => cerrarVentana(vs, id)),
+      minimizar: (id) => cambiar(id, { min: true }),
+      maximizar: (id) => cambiar(id, (v) => ({ max: !v.max })),
+      colocar: (id, lado) => cambiar(id, (v) => colocar(v, lado, pantalla())),
+      mover: (id, x, y) => cambiar(id, { x, y }),
       pedirMenu: (id, x, y) => {
         setDeVentana({ id, x, y });
         alternar('ventana');
       },
-      mover: (id, x, y) => setVentanas((vs) => vs.map((v) => (v.id === id ? { ...v, x, y } : v))),
-    }),
-    [alternar],
-  );
+    };
+  }, [alternar]);
 
   const ventanaDelMenu = ventanas.find((v) => v.id === deVentana?.id);
-  const visibles = ventanas.filter((v) => !v.min);
-  const activa = visibles.reduce((a, v) => (!a || v.z > a.z ? v : a), null);
+  const activa = laActiva(ventanas);
 
   // Lo que está adelante recibe el foco cuando lo que lo tenía desaparece.
   const activaId = activa?.id;
@@ -464,7 +429,7 @@ export default function App() {
           <Proyecto
             p={todos.find((p) => p.slug === v.datos)}
             siguiente={siguienteProyecto(v.datos, todos)}
-            irA={(slug) => cambiarProyecto(v.id, slug)}
+            irA={(p) => cambiarProyecto(v.id, p)}
             buscar={buscarEnArchivos}
           />
         );
