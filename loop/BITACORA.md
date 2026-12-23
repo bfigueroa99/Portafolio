@@ -810,3 +810,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #95
 - Siguiente: GraphBranch dice tener página publicada; falta comprobar que abre antes de enlazarla.
+
+## Loop 75 · PULIDO · 2026-12-23
+- Qué: `estirar` en `src/lugar.js` y `Bordes` en `src/Ventana.jsx`; el contenido de las ventanas responde al ancho de la ventana (`@container ventana`); un truco nuevo en Notas.
+- Por qué: las ventanas solo cambiaban de tamaño por mitades; al probar una angosta, Archivos se cortaba.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 142/base 142, build, navegador, secretos, frontera). Ocho lados y cinco ventanas a 400 px en el navegador, 0 px de desborde; once mutaciones detectadas (una sobrevivía y pidió la cuarta prueba).
+- Rinde: producto
+- Skills: plain-language (de turno), make-interfaces-feel-better
+- Revisión: propia (elemento por elemento contra la build anterior en cinco anchos)
+- Issues: sin pedidos
+- PR: #96
+- Siguiente: con teclado todavía no se puede cambiar el tamaño, solo ocupar mitades o maximizar desde el menú.
