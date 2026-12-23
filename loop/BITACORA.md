@@ -502,3 +502,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #67
 - Siguiente: el CV (`tmp.pdf`, del dueño) todavía dice Django para Brunell.io; `index.html` no trae datos estructurados (Person).
+
+## Loop 47 · PRUEBAS · 2026-12-23
+- Qué: `man <orden>` muestra una página para cada orden de `help`; Tab completa después de un alias, con mayúsculas y con espacios adelante, y ofrece `github` a `ls` y las órdenes a `man`. `test/terminal-completar.test.js` suma 5 pruebas.
+- Por qué: pendiente de los loops 41 y 43: `man` sugería «man help», que no existía.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 87/base 87, build, navegador, secretos, frontera declarada); las 5 pruebas fallan sin el cambio. La aserción de `man ls` del loop viejo pasó a `man sudo`.
+- Rinde: producto
+- Skills: plain-language (de turno, del foco «textos»), test-driven-development
+- Revisión: propia (lógica pura con pruebas)
+- Issues: sin pedidos
+- PR: #68
+- Siguiente: nada prueba la integridad de `src/datos.js` (slugs únicos, categorías que existen, nota en los privados) ni dónde cae una ventana nueva.
