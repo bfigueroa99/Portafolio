@@ -346,7 +346,7 @@ export function Actividades({ apps, enlaces, ventanas, iconoDe, todos, abrir, ab
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={tecla}
-          placeholder="Escriba para buscar"
+          placeholder="Escribe para buscar"
           aria-label="Buscar apps y proyectos"
           autoComplete="off"
           spellCheck="false"

@@ -118,14 +118,14 @@ export const proyectos = [
     etiqueta: 'IA · Agentes',
     anio: '2026',
     vista: 'skillsf99',
-    linea: 'Más de 600 skills para Claude Code y Codex, cada una con su procedencia.',
+    linea: 'Más de 700 skills para Claude Code y Codex, cada una con su procedencia.',
     descripcion: [
       'Una skill es una carpeta con instrucciones que un agente de IA lee antes de hacer una tarea: probar, revisar, diseñar. Aquí están las que usan mis proyectos, las de afuera y las propias, en un catálogo por áreas con un resumen en español de cada una.',
       'De cada skill se sabe de dónde salió: su origen, versión, licencia, los cambios respecto del original y una huella (sha256) que delata si alguien la tocó.',
       'Dos skills eligen por ti: qué skills copiar a un proyecto y con qué modelo y esfuerzo correr cada paso. Un loop de agentes mantiene el catálogo y deja escrito lo que aprende.',
     ],
     cifras: [
-      ['600+', 'skills listas para copiar a un proyecto'],
+      ['700+', 'skills listas para copiar a un proyecto'],
       ['2', 'agentes de destino: Claude Code y Codex'],
       ['1', 'guía para crear loops, con su evidencia'],
     ],
