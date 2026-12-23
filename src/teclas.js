@@ -14,3 +14,7 @@ export function queHaceEsc({ menu, activa, borrador }) {
   if (!activa) return 'nada';
   return borrador ? 'retener' : 'cerrar';
 }
+
+// Enter sostenido sobre un botón o un enlace lo activa una y otra vez. Aquí el foco pasa a otro botón al cerrar
+// algo, así que la misma pulsación seguiría cerrando o abriendo cosas: solo vale la primera.
+export const enterRepetido = (e) => Boolean(e?.repeat && e.key === 'Enter' && e.target?.closest?.('button, a'));

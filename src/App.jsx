@@ -3,7 +3,7 @@ import Escena from './Escena.jsx';
 import Ventana, { ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK } from './Ventana.jsx';
 import { Actividades, AjustesRapidos, Arranque, Aviso, Calendario } from './Sistema.jsx';
 import { enlaces, perfil, proyectos as curados } from './datos.js';
-import { enComposicion, queHaceEsc } from './teclas.js';
+import { enComposicion, enterRepetido, queHaceEsc } from './teclas.js';
 import { CLAVE_VISITA, verArranque } from './arranque.js';
 import { escenaCubierta } from './escena.js';
 import { CLAVE_GITHUB, datosGithub, leerCacheGithub, reposPublicos, resumirEvento } from './github.js';
@@ -285,6 +285,12 @@ export default function App() {
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
   }, [menu, activa, acciones]);
+
+  useEffect(() => {
+    const frenar = (e) => enterRepetido(e) && e.preventDefault();
+    window.addEventListener('keydown', frenar, true);
+    return () => window.removeEventListener('keydown', frenar, true);
+  }, []);
 
   // La tecla Super sola (sin combinarla con otra) abre y cierra Actividades, como en GNOME.
   useEffect(() => {

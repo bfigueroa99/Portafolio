@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { borradorConTexto, enComposicion, queHaceEsc } from '../src/teclas.js';
+import { borradorConTexto, enComposicion, queHaceEsc, enterRepetido } from '../src/teclas.js';
 
 test('un Escape durante una composición es del editor del teclado', () => {
   assert.equal(enComposicion({ key: 'Escape', isComposing: true }), true);
@@ -36,4 +36,15 @@ test('Esc retiene la ventana de adelante si tiene un borrador, y si no la cierra
 
 test('sin menú ni ventanas, Esc no hace nada', () => {
   assert.equal(queHaceEsc({ menu: null, activa: null, borrador: false }), 'nada');
+});
+
+test('Enter sostenido no vuelve a activar un botón o un enlace, pero sí sirve en un campo', () => {
+  const en = (selector) => ({ closest: (s) => (s.split(', ').includes(selector) ? {} : null) });
+  const tecla = (mas) => ({ key: 'Enter', repeat: true, target: en('button'), ...mas });
+  assert.equal(enterRepetido(tecla()), true);
+  assert.equal(enterRepetido(tecla({ target: en('a') })), true);
+  assert.equal(enterRepetido(tecla({ repeat: false })), false);
+  assert.equal(enterRepetido(tecla({ key: 'Tab' })), false);
+  assert.equal(enterRepetido(tecla({ target: en('textarea') })), false);
+  assert.equal(enterRepetido(tecla({ target: {} })), false);
 });
