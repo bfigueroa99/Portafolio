@@ -41,7 +41,7 @@ function Supermcp() {
     ['✓', 'fs', 'stdio', '16 herramientas'],
     ['✓', 'git', 'stdio', '14 herramientas'],
     ['✓', 'web', 'stdio', '25 herramientas'],
-    ['✓', 'equipo', 'local', '617 skills'],
+    ['✓', 'skillsf99', 'local', '700+ skills'],
     ['✓', 'gimp', 'stdio', '40 herramientas'],
   ];
   return (
