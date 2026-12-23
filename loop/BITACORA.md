@@ -601,3 +601,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #76
 - Siguiente: react-dom es más de la mitad del JS (129 de 240 KB): cambiarlo sería otra dependencia, lo decide el dueño.
+
+## Loop 56 · ACCESIBILIDAD · 2026-12-23
+- Qué: estilos para `forced-colors` (bordes, selección, foco, miniaturas) y desplazamiento de la ventana entera en Archivos y Notas con poca altura en el teléfono.
+- Por qué: dos formas de usar el sitio que nadie había abierto: contraste alto de Windows y zoom al 400 % (WCAG 1.4.10 y 1.4.11).
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 105/base 105, build, navegador, secretos, frontera). Capturas con colores forzados en claro y oscuro; `elementFromPoint` en cada control de 6 ventanas a 320 × 256, 640 × 360 y con el espaciado de 1.4.12: de 5 controles tapados a 0.
+- Rinde: producto
+- Skills: accessibility (reserva del foco «accesibilidad»)
+- Revisión: propia (CSS dentro de dos consultas de medios, mirado antes y después)
+- Issues: sin pedidos
+- PR: #77
+- Siguiente: mover una ventana solo se puede arrastrando (WCAG 2.5.7): falta otra forma, con el teclado o con un clic.

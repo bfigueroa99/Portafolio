@@ -2793,3 +2793,94 @@ button.pastilla.activa:hover {
     font-size: 16px;
   }
 }
+
+/* ------------------------------------------------------------------ contraste alto del sistema */
+
+/* Con el contraste alto de Windows, el sistema pone los colores y borra fondos y sombras: sin esto no se veía dónde
+   termina una ventana, qué está elegido ni dónde está el foco, que aquí se marcaban solo con eso. */
+@media (forced-colors: active) {
+  .ventana,
+  .popover,
+  .aviso,
+  .dock-nombre,
+  .miniatura-ventana {
+    border: 1px solid CanvasText;
+  }
+
+  .boton,
+  .boton-redondo,
+  .boton-icono,
+  .pastilla,
+  .ajustes-fases button,
+  .ventana-controles button,
+  .actividades-buscar,
+  .finder-ruta,
+  .finder-busqueda,
+  .chips li {
+    border: 1px solid ButtonBorder;
+  }
+
+  .finder-cat.activa,
+  .notas-item.activa,
+  .pastilla.activa,
+  .ajustes-fases button.activa,
+  .boton-icono.activo,
+  .cal-mes td.hoy {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .finder-cat.activa *,
+  .notas-item.activa *,
+  .pastilla.activa * {
+    color: HighlightText;
+  }
+
+  .cal-mes td.hoy::before {
+    display: none;
+  }
+
+  .barra-pendiente,
+  .barra-espacio,
+  .barra-espacio.activo,
+  .dock-puntos span {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .previa--dibujo svg,
+  .previa--dibujo .previa-titulo,
+  .previa--dibujo .previa-boton {
+    fill: CanvasText;
+  }
+
+  .previa--dibujo .previa-lado {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  /* `!important`: varios controles se quitan el contorno porque marcan el foco con el fondo. */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+}
+
+/* Con el zoom al 400 % quedan unos 320 × 256: la cabecera y la leyenda de Archivos no dejaban ver ninguna carpeta. La
+   ventana entera se desplaza, y no solo la grilla. */
+@media (max-width: 759px) and (max-height: 460px) {
+  .finder,
+  .notas {
+    display: block;
+    height: auto;
+  }
+
+  .finder-grilla,
+  .notas-hoja {
+    overflow: visible;
+  }
+}
