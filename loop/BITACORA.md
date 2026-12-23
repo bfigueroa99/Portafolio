@@ -524,3 +524,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #69
 - Siguiente: la puerta solo mira 390 × 844 y 1440 × 900: ninguno de estos cortes la ponía en rojo.
+
+## Loop 49 · META · 2026-12-23
+- Qué: `loop/humo.js` suma dos pantallas (320 × 568 y 844 × 390), corre las cuatro a la vez y falla si un control no se alcanza con un clic; lección L-7. En el sitio, el calendario se desplaza con el teléfono acostado.
+- Por qué: pendiente del loop 48: la puerta quedó verde con una lupa y tres botones del dock fuera de la pantalla.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 87/base 87, build, navegador en 4 pantallas, secretos, frontera declarada). La prueba nueva sobre el código del loop 47: 9 fallas; sobre el de ahora: 0, tres corridas. Su página de control ve los 4 defectos puestos.
+- Rinde: loop
+- Skills: cazar-bugs (de turno, del foco «código»)
+- Revisión: propia (la prueba se probó contra el código con los defectos)
+- Issues: sin pedidos
+- PR: #70
+- Siguiente: la puerta no abre el sitio sin JavaScript ni con movimiento reducido.
