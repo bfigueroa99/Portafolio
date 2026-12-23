@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { ALTO_BARRA } from './lugar.js';
+import { alBorde, ALTO_BARRA, despegar } from './lugar.js';
+
+const pantalla = () => ({ ancho: window.innerWidth, alto: window.innerHeight });
 
 // Si la última interacción fue con el teclado, el foco entra al primer control de la ventana;
 // con mouse o dedo se queda en la ventana misma, sin anillo de foco que nadie pidió.
@@ -61,15 +63,35 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
   }, [activa, v.min]);
 
   const empezar = (e) => {
-    if (movil || v.max || e.button !== 0 || e.target.closest('button')) return;
-    arrastre.current = { dx: e.clientX - v.x, dy: e.clientY - v.y, x: v.x, y: v.y, desde: e.timeStamp };
+    if (movil || e.button !== 0 || e.target.closest('button')) return;
+    // Una maximizada o en una mitad se despega recién al moverla: un clic en la cabecera no la cambia.
+    const pegada = v.max || v.suya ? [e.clientX, e.clientY] : null;
+    arrastre.current = { dx: e.clientX - v.x, dy: e.clientY - v.y, x: v.x, y: v.y, desde: e.timeStamp, pegada, lado: null };
     e.currentTarget.setPointerCapture(e.pointerId);
     ref.current.classList.add('arrastrando');
+  };
+
+  // Dónde quedaría si se suelta ahora: el recuadro `.mosaico` de App.jsx, justo debajo de esta ventana.
+  const marcar = (lado) => {
+    const a = arrastre.current;
+    if (a.lado === lado) return;
+    a.lado = lado;
+    const recuadro = ref.current.parentElement.querySelector('.mosaico');
+    recuadro.style.zIndex = v.z;
+    recuadro.dataset.lado = lado || '';
   };
 
   const mover = (e) => {
     const a = arrastre.current;
     if (!a) return;
+    if (a.pegada) {
+      if (Math.hypot(e.clientX - a.pegada[0], e.clientY - a.pegada[1]) < 8) return;
+      const { x, y } = despegar(v, e.clientX, e.clientY, pantalla());
+      Object.assign(a, { x, y, dx: e.clientX - x, dy: e.clientY - y, pegada: null });
+      acciones.despegar(v.id, e.clientX, e.clientY);
+      return;
+    }
+    marcar(alBorde(e.clientX, e.clientY, pantalla()));
     // La cabecera nunca queda fuera de alcance.
     a.x = Math.min(Math.max(e.clientX - a.dx, 80 - v.w), window.innerWidth - 80);
     a.y = Math.min(Math.max(e.clientY - a.dy, ALTO_BARRA + 4), window.innerHeight - 60);
@@ -80,19 +102,31 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
   const soltar = () => {
     const a = arrastre.current;
     if (!a) return;
+    const { lado } = a;
+    marcar(null);
     arrastre.current = null;
     ref.current.classList.remove('arrastrando');
     ref.current.style.translate = '';
-    ref.current.style.left = `${a.x}px`;
-    ref.current.style.top = `${a.y}px`;
-    acciones.mover(v.id, a.x, a.y);
+    if (a.pegada) return;
+    if (lado === 'entera') acciones.maximizar(v.id);
+    else if (lado) acciones.colocar(v.id, lado);
+    else {
+      ref.current.style.left = `${a.x}px`;
+      ref.current.style.top = `${a.y}px`;
+      acciones.mover(v.id, a.x, a.y);
+    }
+  };
+
+  const cancelar = () => {
+    if (arrastre.current) marcar(null);
+    soltar();
   };
 
   // El navegador lo dispara igual con el botón secundario, con Mayús+F10 o la tecla de menú, y al mantener el dedo.
   const pedirMenu = (e) => {
     if (movil) return;
     e.preventDefault();
-    soltar();
+    cancelar();
     acciones.pedirMenu(v.id, e.clientX, e.clientY);
   };
 
@@ -136,7 +170,7 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
         onPointerDown={empezar}
         onPointerMove={mover}
         onPointerUp={levantar}
-        onPointerCancel={soltar}
+        onPointerCancel={cancelar}
         onContextMenu={pedirMenu}
         onDoubleClick={(e) => !movil && !e.target.closest('button') && acciones.maximizar(v.id)}
       >

@@ -74,3 +74,23 @@ export function colocar(v, lado, pantalla) {
   const x = lado === 'izquierda' ? izq + 8 : pantalla.ancho - w - 8;
   return { ...v, suya, wIdeal: w, hIdeal: h, w, h, x, y: ALTO_BARRA + 8, max: false };
 }
+
+// Dónde queda una ventana si se suelta con el puntero ahí, como en GNOME: en el borde de arriba se maximiza y en los
+// lados ocupa una mitad. Lejos de los bordes, `null`: se queda donde se soltó.
+export function alBorde(x, y, pantalla) {
+  if (y <= ALTO_BARRA) return 'entera';
+  if (!cabenDos(pantalla)) return null;
+  if (x <= libre(pantalla).izq) return 'izquierda';
+  return x >= pantalla.ancho - 4 ? 'derecha' : null;
+}
+
+// Una ventana maximizada o en una mitad recupera su tamaño al arrastrarla, con la cabecera bajo el puntero en la misma
+// proporción. Las demás se devuelven igual.
+export function despegar(v, x, y, pantalla) {
+  if (!v.max && !v.suya) return v;
+  const { izq } = libre(pantalla);
+  const [desde, ancho] = v.max ? [izq, pantalla.ancho - izq] : [v.x, v.w];
+  const suya = v.suya || { wIdeal: v.wIdeal, hIdeal: v.hIdeal };
+  const { w, h } = medida(suya, pantalla);
+  return { ...v, ...suya, suya: null, max: false, w, h, x: Math.round(x - ((x - desde) / ancho) * w), y: Math.max(ALTO_BARRA + 4, y - 23) };
+}

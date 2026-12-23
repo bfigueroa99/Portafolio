@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acomodar, ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK, ANCHO_MOVIL, cabenDos, colocar, ubicar } from '../src/lugar.js';
+import { acomodar, alBorde, ALTO_BARRA, ALTO_DOCK_MOVIL, ANCHO_DOCK, ANCHO_MOVIL, cabenDos, colocar, despegar, ubicar } from '../src/lugar.js';
 
 const PANTALLAS = [[1440, 900], [1280, 720], [1024, 600], [844, 390], [760, 1000], [759, 1000], [390, 844], [320, 568], [2560, 1440]].map(
   ([ancho, alto]) => ({ ancho, alto }),
@@ -67,4 +67,26 @@ test('al centro, la ventana recupera el tamaño que tenía antes de ocupar una m
     assert.deepEqual([vuelta.w, vuelta.h], [w, h]);
     assert.equal(vuelta.x - ANCHO_DOCK, p.ancho - vuelta.x - vuelta.w, 'queda al centro');
   }
+});
+
+test('soltar en un borde maximiza u ocupa una mitad; lejos de los bordes no pasa nada', () => {
+  const p = { ancho: 1440, alto: 900 };
+  assert.equal(alBorde(700, ALTO_BARRA, p), 'entera');
+  assert.equal(alBorde(2, 10, p), 'entera', 'en la esquina gana el borde de arriba');
+  assert.equal(alBorde(ANCHO_DOCK, 400, p), 'izquierda');
+  assert.equal(alBorde(1439, 400, p), 'derecha');
+  for (const [x, y] of [[700, 400], [ANCHO_DOCK + 1, 400], [1430, 400], [700, 899], [700, ALTO_BARRA + 1]]) assert.equal(alBorde(x, y, p), null, `${x},${y}`);
+  assert.equal(alBorde(1, 400, { ancho: 800, alto: 600 }), null, 'donde no caben dos no hay mitades');
+});
+
+test('al arrastrarla, una maximizada o en una mitad vuelve a su tamaño bajo el puntero', () => {
+  const p = { ancho: 1440, alto: 900 };
+  const v = ubicar({ w: 680, h: 440 }, 0, p);
+  for (const pegada of [{ ...v, max: true }, colocar(v, 'derecha', p), { ...colocar(v, 'izquierda', p), max: true }]) {
+    const x = (pegada.max ? ANCHO_DOCK : pegada.x) + 100;
+    const libre = despegar(pegada, x, 60, p);
+    assert.deepEqual([libre.w, libre.h, libre.max, libre.suya], [680, 440, false, null]);
+    assert.ok(x > libre.x && x < libre.x + libre.w && libre.y < 60, 'el puntero sigue sobre la cabecera');
+  }
+  assert.equal(despegar(v, 500, 60, p), v);
 });

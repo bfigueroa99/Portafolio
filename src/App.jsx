@@ -13,7 +13,7 @@ import { CLAVE_VISITA, verArranque } from './arranque.js';
 import { direccionDe, loQuePide } from './direccion.js';
 import { escenaCubierta } from './escena.js';
 import { sumarAviso } from './avisos.js';
-import { acomodar, ANCHO_MOVIL, colocar } from './lugar.js';
+import { acomodar, ANCHO_MOVIL, colocar, despegar } from './lugar.js';
 import { abrirVentana, cambiarVentana, cerrarVentana, laActiva, reemplazarVentana, traerAdelante } from './ventanas.js';
 import { CLAVE_GITHUB, datosGithub, leerCacheGithub, reposPublicos, resumirEvento } from './github.js';
 import { faseSolar, fechaSantiago, FRASE_FASE, haceCuanto, horaSantiago, NOMBRE_FASE, useReloj } from './hora.js';
@@ -217,6 +217,7 @@ export default function App() {
       maximizar: (id) => cambiar(id, (v) => ({ max: !v.max })),
       colocar: (id, lado) => cambiar(id, (v) => colocar(v, lado, pantalla())),
       mover: (id, x, y) => cambiar(id, { x, y }),
+      despegar: (id, x, y) => cambiar(id, (v) => despegar(v, x, y, pantalla())),
       pedirMenu: (id, x, y) => {
         setDeVentana({ id, x, y });
         alternar('ventana');
@@ -518,6 +519,7 @@ export default function App() {
       )}
 
       <main className="ventanas" aria-label={`La compu de ${perfil.nombrePila}`}>
+        <div className="mosaico" aria-hidden="true" />
         {ventanas.map((v) => (
           <Ventana key={v.id} v={v} activa={activa?.id === v.id} movil={movil} acciones={acciones} tono={v.tono}>
             {contenido(v)}
