@@ -623,3 +623,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #78
 - Siguiente: los avisos y la tecla Super siguen sin pruebas propias.
+
+## Loop 58 · CONTENIDO · 2026-12-23
+- Qué: la página sin JavaScript suma experiencia, formación y tecnologías, desde `src/datos.js`.
+- Por qué: es lo que busca quien contrata, y no estaba en el HTML servido. Las cifras de supermcp se cotejaron con su README y siguen vigentes.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 111/base 111, build, navegador, secretos, frontera). Captura sin JavaScript a 390 px.
+- Rinde: producto
+- Skills: technical-seo (reserva del foco «buscadores»)
+- Revisión: propia (texto que ya estaba en el sitio, escapado y con prueba)
+- Issues: sin pedidos
+- PR: #79
+- Siguiente: la nota «Cómo trabajo» dice que los identificadores van en inglés, y los de este repo van en español: lo decide el dueño.
