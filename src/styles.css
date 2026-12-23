@@ -1692,6 +1692,10 @@ kbd {
   animation: entrar-menu 0.18s var(--suave);
 }
 
+.popover:focus {
+  outline: none;
+}
+
 @keyframes entrar-menu {
   from {
     opacity: 0;
