@@ -23,7 +23,7 @@ const primera = (orden, c = ctx()) => {
 };
 
 test('un proyecto se encuentra con cualquiera de sus rutas', () => {
-  for (const ruta of ['secreto', 'secreto/', './secreto', '~/secreto', '~/proyectos/secreto/', 'proyectos/secreto', '/home/benjamin/proyectos/secreto']) {
+  for (const ruta of ['secreto', 'secreto/', 'secreto//', './secreto', '~/secreto', '~/proyectos/secreto/', 'proyectos/secreto', '/home/benjamin/proyectos/secreto']) {
     const c = ctx();
     assert.deepEqual(ejecutar(`open ${ruta}`, c), [], ruta);
     assert.deepEqual(c.hecho, [['proyecto', 'secreto']], ruta);
