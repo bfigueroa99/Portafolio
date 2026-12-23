@@ -1,6 +1,8 @@
 // La prueba de humo de la puerta (#34): abre la build de dist/ en un navegador de verdad y pasa por cada ventana en
-// un teléfono y en un escritorio. Falla si hay un error en la consola, si una fila se corta de lado sin avisar que
-// sigue (L-2) o si un menú de la barra, abierto y cerrado con el teclado, pierde el foco (L-6). Sale 0 en verde, 1 con fallas y 3 si no hay con qué abrir el sitio, que es «no evaluado» y no verde.
+// tres teléfonos (uno angosto y uno acostado) y en un escritorio. Falla si hay un error en la consola, si una fila se
+// corta de lado sin avisar que sigue (L-2), si un control no se alcanza (L-7) o si un menú de la barra, abierto y
+// cerrado con el teclado, pierde el foco (L-6). Sale 0 en verde, 1 con fallas y 3 si no hay con qué abrir el sitio,
+// que es «no evaluado» y no verde.
 //
 //   node loop/humo.js              la prueba (necesita la build: npm run build)
 //   node loop/humo.js --navegador  solo dice si hay un navegador que sirva
@@ -10,8 +12,11 @@ import { fileURLToPath } from 'node:url';
 import { proyectos } from '../src/datos.js';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
+const telefono = { deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const PANTALLAS = [
-  { nombre: '390 × 844', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  { nombre: '320 × 568', viewport: { width: 320, height: 568 }, ...telefono },
+  { nombre: '390 × 844', viewport: { width: 390, height: 844 }, ...telefono },
+  { nombre: '844 × 390', viewport: { width: 844, height: 390 }, ...telefono },
   { nombre: '1440 × 900', viewport: { width: 1440, height: 900 } },
 ];
 
@@ -71,6 +76,33 @@ function filasCortadas() {
   });
 }
 
+// Corre en la página. Un control de lo que está adelante (el arranque o el menú abierto; si no hay, la ventana activa y el dock)
+// se alcanza si, desplazando lo que la persona puede desplazar, un clic en su centro le llega a él.
+function sinAlcance() {
+  const menu = document.querySelector('.arranque, .actividades, .popover');
+  const raices = menu ? [menu] : [...document.querySelectorAll('.ventana.activa, .dock')];
+  return raices.flatMap((raiz) =>
+    [...raiz.querySelectorAll('button, a, input, textarea')].flatMap((el) => {
+      if (!el.checkVisibility({ visibilityProperty: true })) return [];
+      const cajas = [];
+      for (let c = el.parentElement; c; c = c.parentElement) cajas.push([c, c.scrollLeft, c.scrollTop]);
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      const { left, top, width, height } = el.getBoundingClientRect();
+      const encima = document.elementFromPoint(left + width / 2, top + height / 2);
+      // Lo que recorta sin dejar desplazar se mueve igual con scrollIntoView, pero no con el dedo.
+      const recorta = cajas.find(([c, x, y]) => {
+        const { overflowX, overflowY } = getComputedStyle(c);
+        return (c.scrollLeft !== x && overflowX === 'hidden') || (c.scrollTop !== y && overflowY === 'hidden');
+      });
+      cajas.forEach(([c, x, y]) => c.scrollTo({ left: x, top: y, behavior: 'instant' }));
+      if (!recorta && encima && (el.contains(encima) || encima.contains(el))) return [];
+      const nombre = (el.getAttribute('aria-label') || el.textContent || el.id).trim().slice(0, 40);
+      const [caja] = recorta || [encima];
+      return [`no se alcanza «${nombre}»: ${recorta ? 'lo recorta' : 'encima está'} ${caja ? [caja.localName, ...caja.classList].join('.') : 'el borde de la pantalla'}`];
+    }),
+  );
+}
+
 // Anota las fallas de una página: cada una, una vez, con el lugar donde apareció primero.
 function vigilar(pagina, pantalla) {
   const vistas = new Map();
@@ -78,7 +110,7 @@ function vigilar(pagina, pantalla) {
   v.anotar = (falla) => vistas.has(falla) || vistas.set(falla, v.lugar);
   v.mirar = async (lugar) => {
     v.lugar = lugar;
-    (await pagina.evaluate(filasCortadas)).forEach(v.anotar);
+    for (const mira of [filasCortadas, sinAlcance]) (await pagina.evaluate(mira)).forEach(v.anotar);
   };
   pagina.on('console', (m) => m.type() === 'error' && v.anotar(`error en la consola: ${m.text().split('\n')[0]}`));
   pagina.on('pageerror', (e) => v.anotar(`error en la página: ${e.message}`));
@@ -86,8 +118,8 @@ function vigilar(pagina, pantalla) {
 }
 
 // ---------------------------------------------------------------------------------------
-// Antes del sitio, la prueba se prueba (L-3): en una página con los dos defectos puestos a propósito tiene que ver
-// esos dos, y ninguno en las filas que avisan o caben.
+// Antes del sitio, la prueba se prueba (L-3): en una página con los cuatro defectos puestos a propósito tiene que ver
+// esos cuatro, y ninguno en las filas que avisan o caben ni en el botón que se alcanza desplazando.
 async function control(navegador) {
   const pagina = await navegador.newPage({ viewport: { width: 390, height: 844 } });
   const v = vigilar(pagina, 'control');
@@ -96,12 +128,17 @@ async function control(navegador) {
     <div class="cortada"><p>a</p><p>b</p></div>
     <div class="avisa" style="mask-image: linear-gradient(to right, #000 90%, transparent)"><p>a</p><p>b</p></div>
     <div class="cabe"><p>a</p></div>
+    <div class="ventana activa" style="position: relative; display: block; height: 90px; overflow: hidden">
+      <section style="height: 40px; overflow: auto"><p style="height: 200px"></p><button>desplazado</button></section>
+      <button style="position: absolute; top: 50px">tapado</button><b style="position: absolute; inset: 48px 0 0; background: red"></b>
+      <button style="position: absolute; top: 300px">recortado</button>
+    </div>
     <script>console.error('a propósito')</script>`);
   await v.mirar('la página de control');
   await pagina.close();
   const fallas = v.fallas();
   const ve = (texto) => fallas.filter((f) => f.includes(texto)).length === 1;
-  if (fallas.length !== 2 || !ve('div.cortada') || !ve('a propósito')) {
+  if (fallas.length !== 4 || !['div.cortada', 'a propósito', '«tapado»: encima', '«recortado»: lo recorta'].every(ve)) {
     salir(1, `la prueba de humo no ve lo que tiene que ver; en la página de control vio:\n${fallas.join('\n') || 'nada'}`);
   }
 }
@@ -193,10 +230,10 @@ await control(navegador);
 const { preview } = await import('vite');
 const servidor = await preview({ root: RAIZ, logLevel: 'error', preview: { host: '127.0.0.1', port: 0 } });
 const url = servidor.resolvedUrls.local[0];
-const resultados = [];
-for (const pantalla of PANTALLAS) resultados.push(await recorrer(navegador, url, pantalla));
+// A la vez: cada pantalla es un contexto propio, y de a una la puerta se demora el doble.
+const resultados = await Promise.all(PANTALLAS.map((pantalla) => recorrer(navegador, url, pantalla)));
 await navegador.close();
 
 const fallas = resultados.flatMap((r) => r.fallas);
 if (fallas.length) salir(1, `${fallas.length} ${fallas.length === 1 ? 'falla' : 'fallas'} al abrir el sitio\n${fallas.join('\n')}`);
-salir(0, resultados.map((r, i) => `${r.abiertas} ventanas y ${r.menus} menús en ${PANTALLAS[i].nombre}`).join(', ') + ', sin errores en la consola ni filas cortadas');
+salir(0, resultados.map((r, i) => `${r.abiertas} ventanas y ${r.menus} menús en ${PANTALLAS[i].nombre}`).join(', ') + ', sin errores en la consola, filas cortadas ni controles fuera de alcance');

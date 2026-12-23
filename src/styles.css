@@ -446,6 +446,11 @@ a {
   .dock-separador {
     display: none;
   }
+
+  .popover {
+    max-height: calc(100% - var(--alto-barra) - 12px);
+    overflow: auto;
+  }
 }
 
 /* ------------------------------------------------------------------ íconos del escritorio */
