@@ -777,3 +777,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #92
 - Siguiente: el contraste sigue fuera de la puerta; la única falla conocida es la pastilla activa de Ajustes, que toca el acento.
+
+## Loop 72 · ACCESIBILIDAD · 2026-12-23
+- Qué: estilos para `prefers-contrast: more` y `prefers-reduced-transparency`; foco a la vista en asunto y mensaje; texto de ejemplo con contraste; enlaces más altos para el dedo.
+- Por qué: al medir tamaños y foco en cada ventana aparecieron los dos campos sin marca y los enlaces de 19 px; las dos preferencias del sistema no se atendían.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 134/base 134, build, navegador, secretos, frontera). Texto de ejemplo: 3,65:1 a 7,10:1 (oscuro) y 4,61:1 a 6,58:1 (claro). A 390 px, 0 controles de menos de 24 px. Cuatro capturas con el contraste aumentado.
+- Rinde: producto
+- Skills: performance-optimization (reserva; no aportó)
+- Revisión: propia (estilos, medidos antes y después)
+- Issues: sin pedidos
+- PR: #93
+- Siguiente: revisar con un lector de pantalla de verdad sigue pendiente.
