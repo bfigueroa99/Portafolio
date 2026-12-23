@@ -568,3 +568,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #73
 - Siguiente: `App.jsx` sigue siendo el archivo más largo; los atajos de teclado y los avisos no tienen pruebas propias.
+
+## Loop 53 · PULIDO · 2026-12-23
+- Qué: en Actividades cada miniatura dibuja la disposición de su ventana, y con cinco o más se achican; el candado de la leyenda de Archivos no se encoge; la línea de Acerca se equilibra.
+- Por qué: visto en las capturas de las 9 vistas: cinco miniaturas iguales, y en 1280 × 720 con seis ventanas los nombres de las apps bajo el borde.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (check, pruebas 100/base 100, build, navegador, secretos, frontera); capturas antes y después en 1280 × 720 de noche y 390 × 844 de día.
+- Rinde: producto
+- Skills: make-interfaces-feel-better (de turno, del foco «interfaz»)
+- Revisión: propia (visual, mirada en los dos tamaños)
+- Issues: sin pedidos
+- PR: #74
+- Siguiente: `Sistema.jsx` junta arranque, avisos, calendario, ajustes y Actividades en un archivo de más de 500 líneas.
