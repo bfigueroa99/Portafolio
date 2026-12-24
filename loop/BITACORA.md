@@ -1078,3 +1078,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #120
 - Siguiente: React 19 y Vite 8 son decisión del dueño.
+
+## Loop 98 · CONTENIDO · 2026-12-24
+
+- Qué: la versión sin JavaScript trae la ficha completa de cada proyecto (descripción, cifras, tecnologías y si es privado).
+- Por qué: decía solo el nombre y una línea, y es lo único que leen los buscadores y asistentes que no corren JavaScript.
+- Verificación: puerta VERDE; 5 de 5 mutaciones detectadas; capturas con JavaScript apagado a 390 y 1100 px; el HTML pasa de 4,2 a 5,3 kB comprimido.
+- Rinde: producto
+- Skills: accessibility (de turno: cada proyecto con su título)
+- Revisión: propia; los textos van escapados.
+- Issues: ninguno
+- PR: #121
+- Siguiente: más de Brunell.io, Media Master o Lippinet solo lo puede dar el dueño.

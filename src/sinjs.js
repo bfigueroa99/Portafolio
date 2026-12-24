@@ -6,13 +6,20 @@ const escapar = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>
 
 export const MARCA_PROYECTOS = '<!-- proyectos -->';
 
+// Cada uno con lo mismo que dice su ficha: hay buscadores y asistentes que leen solo esto.
 export const proyectosEnHtml = (lista = proyectos) =>
   lista
-    .map((p) => {
-      const nombre = p.codigo ? `<a href="${escapar(p.codigo)}">${escapar(p.nombre)}</a>` : `<strong>${escapar(p.nombre)}</strong>`;
-      return `<li>${nombre}. ${escapar(p.linea)}</li>`;
-    })
-    .join('\n          ');
+    .map((p) =>
+      [
+        `<h3>${p.codigo ? `<a href="${escapar(p.codigo)}">${escapar(p.nombre)}</a>` : escapar(p.nombre)}</h3>`,
+        `<p><strong>${escapar(p.linea)}</strong></p>`,
+        ...p.descripcion.map((t) => `<p>${escapar(t)}</p>`),
+        ...(p.cifras.length ? ['<ul>', ...p.cifras.map(([n, que]) => `  <li>${escapar(n)} ${escapar(que)}</li>`), '</ul>'] : []),
+        ...(p.hechoCon.length ? [`<p>Hecho con ${p.hechoCon.map(escapar).join(', ')}.</p>`] : []),
+        ...(p.nota ? [`<p>${escapar(p.nota)}.</p>`] : []),
+      ].join('\n        '),
+    )
+    .join('\n        ');
 
 export const MARCA_RECORRIDO = '<!-- recorrido -->';
 
