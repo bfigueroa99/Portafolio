@@ -152,10 +152,26 @@ test('con las flechas la ventana se mueve o cambia de tamaño, y nunca queda fue
   ]);
   // Una ventana en una mitad deja de estarlo: al arrastrarla después no vuelve al tamaño viejo.
   assert.equal(conFlecha(v, 'mover', 'ArrowLeft', 10, p).suya, null);
-  for (const [flecha, tope] of [['ArrowLeft', { x: 80 - v.w }], ['ArrowRight', { x: 1200 }], ['ArrowUp', { y: ALTO_BARRA + 4 }], ['ArrowDown', { y: 660 }]]) {
+  for (const [flecha, tope] of [['ArrowLeft', { x: ANCHO_DOCK + 150 - v.w }], ['ArrowRight', { x: 1200 }], ['ArrowUp', { y: ALTO_BARRA + 4 }], ['ArrowDown', { y: 660 }]]) {
     const lejos = conFlecha(v, 'mover', flecha, 9999, p);
     assert.deepEqual({ x: lejos.x, y: lejos.y }, { x: v.x, y: v.y, ...tope }, flecha);
     assert.equal(conFlecha(lejos, 'mover', flecha, 10, p), lejos, `${flecha}: en el tope no cambia nada`);
   }
   assert.deepEqual(alAlcance(v, 5, 200, p), { x: 5, y: 200 }, 'dentro, queda donde se pide');
+});
+
+test('por mucho que se lleve una ventana, un tramo de su cabecera queda a la vista y fuera del dock', () => {
+  for (const p of PANTALLAS.filter(({ ancho }) => ancho >= ANCHO_MOVIL)) {
+    for (const [w, h] of TAMANOS) {
+      const v = ubicar({ w, h }, 0, p);
+      for (const [x, y] of [[-9999, -9999], [9999, 9999], [-9999, 9999], [9999, -9999]]) {
+        const queda = alAlcance(v, x, y, p);
+        const visible = Math.min(p.ancho, queda.x + v.w) - Math.max(ANCHO_DOCK, queda.x);
+        assert.ok(visible >= 80, `${p.ancho} × ${p.alto}, ${w}: asoma ${visible} px`);
+        // A la izquierda asoma la punta de los botones: miden unos 110 px y hay que poder tomarla al lado.
+        if (x < 0) assert.ok(visible >= 140, `${p.ancho}, ${w}: a la izquierda asoma ${visible} px`);
+        assert.ok(queda.y >= ALTO_BARRA && queda.y + 46 <= p.alto, `${p.alto}: la cabecera queda en ${queda.y}`);
+      }
+    }
+  }
 });

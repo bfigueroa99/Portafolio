@@ -116,9 +116,11 @@ export function estirar(v, lado, dx, dy, pantalla) {
   return { ...v, x, y, w, h, wIdeal: w, hIdeal: h, suya: null };
 }
 
-// Hasta dónde se puede llevar una ventana: su cabecera nunca queda fuera de alcance.
-export function alAlcance(v, x, y, { ancho, alto }) {
-  return { x: entre(x, 80 - v.w, ancho - 80), y: entre(y, ALTO_BARRA + 4, alto - 60) };
+// Hasta dónde se puede llevar una ventana: su cabecera nunca queda fuera de alcance. A la izquierda se cuenta desde el
+// dock, que la tapa, y asoma un poco más: ahí lo que queda a la vista son sus botones, y falta de dónde tomarla.
+export function alAlcance(v, x, y, pantalla) {
+  const { ancho, alto } = pantalla;
+  return { x: entre(x, libre(pantalla).izq + 150 - v.w, ancho - 80), y: entre(y, ALTO_BARRA + 4, alto - 60) };
 }
 
 // Una ventana movida o estirada `paso` píxeles con una flecha. Al cambiar el tamaño, derecha y abajo la agrandan.
