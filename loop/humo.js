@@ -1,7 +1,7 @@
 // La prueba de humo de la puerta (#34): abre la build de dist/ en un navegador de verdad y pasa por cada ventana en
 // tres teléfonos (uno angosto y uno acostado), una tableta de pie y un escritorio. Falla si hay un error en la consola, si una fila se
 // corta de lado sin avisar que sigue (L-2), si un control no tiene nombre o no se alcanza (L-7), si algo tapa el borde de un
-// menú (L-9), si un id se repite o si
+// menú (L-9), si el foco llega con Tab a un control que no se ve, si un id se repite o si
 // un menú de la barra, abierto y cerrado con el teclado, pierde el foco (L-6). También entra por la dirección de un proyecto (`/#supermcp`) y sin
 // JavaScript, que son otras dos formas de llegar. Sale 0 en verde, 1 con fallas y 3 si no hay con qué abrir el sitio,
 // que es «no evaluado» y no verde.
@@ -140,6 +140,22 @@ function menusTapados() {
   });
 }
 
+// Corre en la página. El control que tiene el foco se ve si al menos uno de nueve puntos suyos es de él (WCAG 2.4.11).
+// Un aviso encima no cuenta: se va solo a los segundos, y contarlo haría que el resultado dependa de cuándo sale.
+function focoTapado() {
+  const el = document.activeElement;
+  if (el === document.body) return [];
+  const { left, top, width, height } = el.getBoundingClientRect();
+  const partes = [0.15, 0.5, 0.85];
+  const seVe = partes.some((a) =>
+    partes.some((b) => {
+      const encima = document.elementFromPoint(left + width * a, top + height * b);
+      return encima && (el.contains(encima) || encima.contains(el) || encima.closest('.avisos'));
+    }),
+  );
+  return seVe ? [] : [`el foco queda tapado en «${(el.getAttribute('aria-label') || el.textContent).trim().slice(0, 40)}»`];
+}
+
 // Anota las fallas de una página: cada una, una vez, con el lugar donde apareció primero.
 function vigilar(pagina, pantalla) {
   const vistas = new Map();
@@ -155,8 +171,8 @@ function vigilar(pagina, pantalla) {
 }
 
 // ---------------------------------------------------------------------------------------
-// Antes del sitio, la prueba se prueba (L-3): en una página con los siete defectos puestos a propósito tiene que ver
-// esos siete, y ninguno en las filas que avisan o caben ni en el botón que se alcanza desplazando.
+// Antes del sitio, la prueba se prueba (L-3): en una página con los ocho defectos puestos a propósito tiene que ver
+// esos ocho, y ninguno en las filas que avisan o caben ni en el botón que se alcanza desplazando.
 async function control(navegador) {
   const pagina = await navegador.newPage({ viewport: { width: 390, height: 844 } });
   const v = vigilar(pagina, 'control');
@@ -174,6 +190,10 @@ async function control(navegador) {
     <label for="dos">con etiqueta</label><input id="dos"><b id="dos"></b>
     <script>console.error('a propósito')</script>`);
   await v.mirar('la página de control');
+  for (const boton of ['desplazado', 'tapado']) {
+    await pagina.locator('button', { hasText: boton }).focus();
+    (await pagina.evaluate(focoTapado)).forEach(v.anotar);
+  }
   // Aparte: con un menú abierto, lo de atrás no se mira. Uno cabe y el otro tiene el dock encima de su orilla izquierda.
   await pagina.setContent(`
     <style>* { position: fixed } .popover { left: 80px; width: 200px; height: 90px }</style>
@@ -183,7 +203,7 @@ async function control(navegador) {
   await pagina.close();
   const fallas = v.fallas();
   const ve = (texto) => fallas.filter((f) => f.includes(texto)).length === 1;
-  if (fallas.length !== 7 || !['div.cortada', 'button.mudo', 'repetido: dos', 'a propósito', '«tapado»: encima', '«recortado»: lo recorta', 'div.popover.bajo está nav.lado'].every(ve)) {
+  if (fallas.length !== 8 || !['div.cortada', 'button.mudo', 'repetido: dos', 'a propósito', '«tapado»: encima', 'foco queda tapado en «tapado»', '«recortado»: lo recorta', 'div.popover.bajo está nav.lado'].every(ve)) {
     salir(1, `la prueba de humo no ve lo que tiene que ver; en la página de control vio:\n${fallas.join('\n') || 'nada'}`);
   }
 }
@@ -278,6 +298,20 @@ async function recorrer(navegador, url, pantalla) {
     if (!(await enfocado(boton))) v.anotar('al cerrarlo con Esc, el foco no vuelve a su botón');
     menus.add(panel);
   };
+  // Con varias ventanas abiertas, Mayús+Tab da la vuelta por todo: el foco no puede quedar detrás de ninguna. La última es
+  // la Terminal, donde Tab completa la orden y no avanza.
+  const conTab = async (ids) => {
+    v.lugar = `${ids.length} ventanas a la vez`;
+    for (const id of ids) await pagina.locator(`.dock [data-grupo="${id}"]`).click();
+    const controles = await pagina.locator('button, a, input, textarea').count();
+    for (let i = 0; i < controles + 10; i += 1) {
+      await pagina.keyboard.press('Shift+Tab');
+      const [falla] = await pagina.evaluate(focoTapado);
+      // Con una basta: detrás de una ventana están todos los suyos.
+      if (falla) return v.anotar(falla);
+    }
+    return undefined;
+  };
   const fichas = async (slugs) => {
     const tarjetas = pagina.locator('.tarjeta');
     for (const [i, slug] of slugs.entries()) await ventana(`proyecto:${slug}`, () => tarjetas.nth(i).click());
@@ -302,6 +336,7 @@ async function recorrer(navegador, url, pantalla) {
       };
       await ventana(id, () => pagina.locator(`.dock [data-grupo="${id}"]`).click(), id === 'proyectos' ? enArchivos : undefined);
     }
+    await conTab(['proyectos', 'notas', 'acerca', 'terminal']);
   } catch (e) {
     v.anotar(`no se pudo seguir: ${e.message.split('\n')[0]}`);
   }
