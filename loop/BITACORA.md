@@ -1054,3 +1054,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #118
 - Siguiente: del arranque queda sin prueba la espera de 300 ms antes de escuchar el teclado.
+
+## Loop 96 · PULIDO · 2026-12-24
+
+- Qué: Acerca de mí, Notas y las fichas quedan al centro, con un ancho parejo, cuando la ventana es muy ancha.
+- Por qué: maximizadas a 1920 px, los renglones iban de lado a lado; nadie había mirado las ventanas maximizadas en una pantalla grande.
+- Verificación: puerta VERDE; capturas de las seis ventanas maximizadas a 1920 × 1000, antes y después; márgenes iguales a los de antes en 390 y 1440 px con el tamaño normal.
+- Rinde: producto
+- Skills: design-critique (reserva: jerarquía y espacio en blanco); technical-seo, saltada
+- Revisión: propia.
+- Issues: ninguno
+- PR: #119
+- Siguiente: mirar el sitio en un iPad y en un Mac de verdad.
