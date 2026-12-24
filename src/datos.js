@@ -199,7 +199,11 @@ export const proyectos = [
       'Un juego para aprender lenguajes de programación, herramientas como Vim, Git y Docker, y ciencias de la computación. Cada nivel es una lección corta con sus ejercicios, y cada mundo termina con un jefe que mezcla todo lo anterior.',
       'Los retos de Vim se juegan en un editor de verdad dentro de la app. Lo que costó vuelve al día siguiente, y la dificultad se ajusta con cada respuesta.',
     ],
-    cifras: [],
+    // Del README de Políglota. Crece con cada versión: «más de» sigue siendo cierto.
+    cifras: [
+      ['6.500+', 'ejercicios, en más de 570 niveles'],
+      ['30+', 'pistas: herramientas, lenguajes y ciencias de la computación'],
+    ],
     hechoCon: ['TypeScript', 'React', 'Django'],
     codigo: 'https://github.com/bfigueroa99/Poliglota',
   },

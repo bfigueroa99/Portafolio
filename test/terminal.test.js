@@ -23,7 +23,7 @@ function contexto(extra = {}) {
 }
 
 // Proyectos inventados: las pruebas de formato no dependen de lo que diga datos.js hoy.
-const PRIVADO = { slug: 'secreto', nombre: 'Secreto', etiqueta: 'IA', anio: '2024', linea: 'Uno privado.', descripcion: ['Qué hace.'], hechoCon: [], codigo: '', nota: 'Repositorio privado' };
+const PRIVADO = { slug: 'secreto', nombre: 'Secreto', etiqueta: 'IA', anio: '2024', linea: 'Uno privado.', descripcion: ['Qué hace.'], cifras: [], hechoCon: [], codigo: '', nota: 'Repositorio privado' };
 const PUBLICO = { slug: 'abierto', nombre: 'Abierto', etiqueta: 'Web', anio: '2023', linea: 'Uno público.', descripcion: ['Qué hace.'], hechoCon: ['React'], codigo: 'https://github.com/x/abierto' };
 const REPO = { slug: 'gh-x', nombre: 'x', repo: true, codigo: 'https://github.com/x/x', anio: '2025' };
 
@@ -80,6 +80,14 @@ test('cat muestra la ficha sin abrir nada, con el candado si el código no es p�
   assert.equal(texto(salida.slice(0, 1)), '# supermcp');
   assert.ok(texto(salida).includes('🔒 Repositorio privado'));
   assert.ok(texto(ejecutar('cat portafolio', ctx)).includes('Código: https://github.com/bfigueroa99/Portafolio'));
+});
+
+test('cat dice también las cifras de la ficha', () => {
+  const { ctx } = contexto();
+  const { cifras } = proyectos.find((p) => p.slug === 'supermcp');
+  const salida = ejecutar('cat supermcp', ctx).map((l) => texto([l]));
+  assert.ok(cifras.length > 1);
+  assert.deepEqual(salida.slice(salida.findIndex((l) => l.startsWith(`${cifras[0][0]} `)), -3), cifras.map(([n, que]) => `${n} ${que}`));
 });
 
 test('cat no deja dos líneas en blanco seguidas cuando falta «Hecho con»', () => {
