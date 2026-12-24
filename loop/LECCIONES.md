@@ -47,3 +47,8 @@ guion de mutaciones imprime solo las que sobreviven o no se aplican, para que na
 corregido en el PR y en el loop 64, #85; otra vez en el 77 (#98): las mutaciones corren
 en un comando y el PR se escribe en el siguiente · promovida (loop 81): `loop.py mutar` las corre y las cuenta, y
 `cierre` no pasa si la bitácora dice otra cifra (pruebas `Mutaciones`)
+
+L-9 · visto 1 · entre 760 y 828 px de ancho el dock tapaba el borde del calendario, y la puerta verde no lo vio: ninguna
+pantalla suya caía ahí y todos los botones del menú se alcanzaban igual → se mira también el menor ancho de cada
+disposición (768, la primera con el dock al costado) y se pregunta qué hay en las orillas de un menú, no solo en sus
+controles · loop 85, #108 · promovida (loop 92): `loop/humo.js` abre 768 × 1024 y mira las orillas de cada menú
