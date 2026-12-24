@@ -175,3 +175,17 @@ test('por mucho que se lleve una ventana, un tramo de su cabecera queda a la vis
     }
   }
 });
+
+test('los límites para partir la pantalla en dos: desde 900 px y a 4 px del borde derecho', () => {
+  assert.equal(cabenDos({ ancho: 900 }), true);
+  assert.equal(cabenDos({ ancho: 899 }), false);
+  const p = { ancho: 1440, alto: 900 };
+  assert.equal(alBorde(1436, 400, p), 'derecha');
+  assert.equal(alBorde(1435, 400, p), null);
+});
+
+test('una ventana maximizada deja de estarlo al llevarla a un lado o al centro', () => {
+  const p = { ancho: 1440, alto: 900 };
+  const maxima = { ...ubicar({ w: 680, h: 440 }, 1, p), max: true };
+  for (const lado of ['izquierda', 'derecha', 'centro']) assert.equal(colocar(maxima, lado, p).max, false, lado);
+});
