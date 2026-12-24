@@ -140,14 +140,28 @@ def motivo_git(args: list[str], ramas: list[str]) -> str | None:
     return None
 
 
-CONTROL = {";", "&&", "||", "|", "&", "|&", ";;", "(", ")"}
+REDIRECCIONES = {">", ">>", "<", "<<", "<<<", ">&", "&>", "&>>", ">|", "<&", "<>"}
+SUSTITUCION = re.compile(r"\$\(([^()]*)\)|`([^`]*)`")
+HEREDOC = re.compile(r"(?<!<)<<(?!<)-?\s*(['\"]?)(\w+)\1")
+
+
+def sin_heredocs(linea: str) -> str:
+    """Saca el cuerpo de cada heredoc: es texto (una bitácora, el cuerpo de un PR), no órdenes."""
+    salida, esperando = [], []
+    for fila in linea.split("\n"):
+        if esperando:
+            if fila.strip() == esperando[0]:
+                esperando.pop(0)
+            continue
+        salida.append(fila)
+        esperando = [m.group(2) for m in HEREDOC.finditer(fila)]
+    return "\n".join(salida)
 
 
 def segmentos(linea: str) -> list[list[str]]:
     """Las órdenes de la línea separadas solo por operadores de control: una redirección (`> x 2>&1`) no separa."""
-    linea = re.sub(r"`([^`]*)`", r" ; \1 ; ", linea.replace("\n", " ; "))
     try:
-        lex = shlex.shlex(linea, posix=True, punctuation_chars=";&|()<>")
+        lex = shlex.shlex(linea.replace("\\\n", " ").replace("\n", " ; "), posix=True, punctuation_chars=";&|()<>")
         lex.whitespace_split = True
         lex.commenters = ""
         palabras = list(lex)
@@ -157,11 +171,12 @@ def segmentos(linea: str) -> list[list[str]]:
     for p in palabras:
         if saltar:
             saltar = False
-        elif p in CONTROL:
-            res += [actual, ["&"]] if p == "&" else [actual]  # en segundo plano su código se pierde: cuenta como otra orden
-            actual = []
+        elif p in REDIRECCIONES:
+            saltar = True  # la palabra que sigue es su destino
         elif p and set(p) <= set(";&|()<>"):
-            saltar = True  # redirección: la palabra que sigue es su destino
+            # operador de control, también pegado a un paréntesis (`);`, `)|`); en segundo plano su código se pierde
+            res += [actual, ["&"]] if p.endswith("&") and not p.endswith("&&") else [actual]
+            actual = []
         else:
             actual.append(p)
     res.append(actual)
@@ -178,15 +193,29 @@ def es_puerta(orden: list[str]) -> bool:
     return bool(resto) and resto[0] == "puerta"
 
 
+def lleva_puerta(orden: list[str]) -> bool:
+    """La orden es la puerta, o un `bash -c` cuyo guion la corre."""
+    if es_puerta(orden):
+        return True
+    if Path(orden[0]).name in ("bash", "sh", "zsh", "dash") and any(re.fullmatch(r"-[a-zA-Z]*c[a-zA-Z]*", x) for x in orden[1:]):
+        idx = next((i for i, x in enumerate(orden[1:], 1) if not x.startswith("-")), None)
+        return idx is not None and any(lleva_puerta(o) for o in segmentos(sin_heredocs(orden[idx])))
+    return False
+
+
 def puerta_encadenada(comando: str) -> bool:
     """LOOP.md §4: la puerta va sola, para que el código de la línea sea el suyo. Solo un `cd` puede ir antes."""
-    ordenes = [o for o in segmentos(comando) if o]
+    comando = sin_heredocs(comando)
+    for m in SUSTITUCION.finditer(comando):  # `$(puerta)`: el código queda adentro, aun entre comillas
+        if any(lleva_puerta(o) for o in segmentos(m.group(1) or m.group(2) or "")):
+            return True
+    ordenes = segmentos(SUSTITUCION.sub(" x ", comando))
     for o in ordenes:
         if Path(o[0]).name in ("bash", "sh", "zsh", "dash") and any(re.fullmatch(r"-[a-zA-Z]*c[a-zA-Z]*", x) for x in o[1:]):
             idx = next((i for i, x in enumerate(o[1:], 1) if not x.startswith("-")), None)
             if idx is not None and puerta_encadenada(o[idx]):
                 return True
-    pos = [i for i, o in enumerate(ordenes) if es_puerta(o)]
+    pos = [i for i, o in enumerate(ordenes) if lleva_puerta(o)]
     if not pos:
         return False
     return len(pos) > 1 or pos[0] != len(ordenes) - 1 or any(o[0] != "cd" for o in ordenes[:pos[0]])

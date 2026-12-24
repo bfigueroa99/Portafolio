@@ -513,6 +513,13 @@ class Guardia(unittest.TestCase):
         "timeout 900 python3 loop/loop.py puerta || true",
         "python3 loop/loop.py puerta &",
         "python3 loop/loop.py puerta\necho $?",
+        "(python3 loop/loop.py puerta); echo $?",
+        "(python3 loop/loop.py puerta)|tail",
+        "(python3 loop/loop.py puerta)&",
+        "x=$(python3 loop/loop.py puerta)&&echo",
+        'echo "$(python3 loop/loop.py puerta)"',
+        "sh -c 'python3 loop/loop.py puerta' | tail",
+        "python3 loop/loop.py puerta \\\n | tail",
     ]
     PUERTA_PASA = [
         "python3 loop/loop.py puerta",
@@ -523,6 +530,9 @@ class Guardia(unittest.TestCase):
         "python3 loop/loop.py cierre 3 | tail -5",
         "python3 loop/loop.py check && python3 loop/loop.py turno",
         "grep -n puerta LOOP.md | head",
+        "cat >> loop/BITACORA.md <<'EOF'\n- Verificación: `python3 loop/loop.py puerta` → VERDE\nEOF",
+        "git commit -F - <<E\nVerificación: python3 loop/loop.py puerta; luego cierre\nE\ngit push -u origin HEAD:loop/3",
+        "python3 loop/loop.py puerta 2>&1 >| salida.txt",
     ]
 
     def test_la_puerta_va_sola(self):
