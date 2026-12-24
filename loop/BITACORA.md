@@ -898,3 +898,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #103
 - Siguiente: el contraste de esa pastilla toca el acento, así que lo decide el dueño; la prueba de resultados enriquecidos de Google espera a `master`.
+
+## Loop 83 · ACCESIBILIDAD · 2026-12-24
+
+- Qué: los botones del dock dicen si la app está abierta o minimizada, y cuántas ventanas tiene.
+- Por qué: los puntos son `aria-hidden` y nada los reemplazaba; tras minimizar, el foco llega al botón del dock y se oía solo el nombre.
+- Verificación: puerta VERDE; prueba nueva, 3 de 3 mutaciones detectadas; recorridos de foco sin fallas; axe sin hallazgos nuevos en el escritorio ni en `/pantheria-videos/` (claro y oscuro, 320 y 1280 px).
+- Rinde: producto
+- Skills: accessibility (de turno: nombre, rol y valor de cada control)
+- Revisión: propia, con el árbol de accesibilidad antes y después de minimizar.
+- Issues: ninguno
+- PR: #106
+- Siguiente: falta oírlo con un lector de pantalla de verdad y probar Mayús+F10 en un Mac.
