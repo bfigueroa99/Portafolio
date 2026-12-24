@@ -1799,6 +1799,18 @@ kbd {
   line-height: 1.55;
 }
 
+/* En un teléfono acostado, el mensaje se llevaba el alto y «Escribir el correo» quedaba bajo el borde de la ventana. */
+@media (max-height: 460px) {
+  .correo-campo {
+    padding-block: 5px;
+  }
+
+  .correo-mensaje textarea {
+    min-height: 68px;
+    padding-block: 10px;
+  }
+}
+
 .correo-pie {
   display: flex;
   align-items: center;
