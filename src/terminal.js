@@ -185,7 +185,7 @@ export function ejecutar(texto, ctx) {
           ],
         })),
         '',
-        { tenue: 'Tab completa, ↑ y ↓ recorren el historial, Ctrl+C corta la línea.' },
+        { tenue: 'Tab completa y Mayús+Tab sale de la Terminal. ↑ y ↓ recorren el historial; Ctrl+C corta la línea.' },
       ];
     case 'fastfetch':
       return fastfetch(ctx);

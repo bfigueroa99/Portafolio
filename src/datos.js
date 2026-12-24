@@ -318,7 +318,7 @@ export const notas = [
       ['Cambiar el tamaño.', 'Con el mouse, tira de un borde o de una esquina de la ventana. Con el teclado, Mayús y F10 en sus botones abre un menú para moverla o estirarla con las flechas.'],
       ['Mandar un proyecto.', 'La dirección sigue a la ventana de adelante: con una ficha abierta, copia el enlace y quien entre verá esa ficha.'],
       ['Cambiar la luz.', 'Sigue la hora de Santiago. En los ajustes rápidos, arriba a la derecha, se puede dejar fija en el amanecer o en la noche.'],
-      ['Usar la Terminal.', 'help lista las órdenes, y tocarlas las corre. Con teclado, Tab completa; man explica cada una.'],
+      ['Usar la Terminal.', 'help lista las órdenes, y tocarlas las corre. Con teclado, Tab completa y Mayús con Tab sale. man explica cada una.'],
       ['Prenderla de nuevo.', 'reboot, en la Terminal, repite el arranque.'],
     ],
   },
