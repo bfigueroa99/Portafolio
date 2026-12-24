@@ -1066,3 +1066,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #119
 - Siguiente: mirar el sitio en un iPad y en un Mac de verdad.
+
+## Loop 97 · RENDIMIENTO · 2026-12-24
+
+- Qué: Vite 5.4 → 6.4.6, que cierra un aviso crítico del servidor de desarrollo. En rendimiento, solo mediciones.
+- Por qué: `npm audit` marcaba dos dependencias y nadie lo corría; el sitio publicado no estaba expuesto.
+- Verificación: puerta VERDE; `npm audit`, de 2 avisos a 0; seis ventanas iguales píxel a píxel; JS 87,0 → 87,7 kB comprimido, CSS igual; `npm run dev` abre sin errores. Procesador ×6, tres vueltas contra la build de esta mañana: arrastrar y mover el mouse, sin diferencia.
+- Rinde: borde
+- Skills: tech-debt (reserva: dependencias); plain-language, saltada
+- Revisión: propia. Vite 8 bajaría 2 kB más, pero exige un Node más nuevo y sube el navegador mínimo.
+- Issues: ninguno
+- PR: #120
+- Siguiente: React 19 y Vite 8 son decisión del dueño.
