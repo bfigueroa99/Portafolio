@@ -63,3 +63,19 @@ test('ls --help no se confunde con ls -l', () => {
   assert.equal(primera('ls --help'), 'secreto  dos-palabras  ');
   assert.equal(primera('ls -la'), 'total 8');
 });
+
+test('las comillas juntan un nombre de varias palabras, como en bash', () => {
+  for (const nombre of ['"Dos Palabras"', "'dos palabras'", 'Dos" "Palabras', '"~/proyectos/dos-palabras/"']) {
+    const c = ctx();
+    assert.deepEqual(ejecutar(`open ${nombre}`, c), [], nombre);
+    assert.deepEqual(c.hecho, [['proyecto', 'dos-palabras']], nombre);
+  }
+  assert.equal(primera('echo "a   b"   c \'d "e"\''), 'a   b c d "e"');
+  // Sin cerrar, la comilla queda como se escribió.
+  assert.equal(primera('echo l\'agua "fría'), 'l\'agua "fría');
+});
+
+test('cd .. no dice que falta una carpeta: dice que no hay nada más arriba', () => {
+  for (const orden of ['cd ..', 'cd ../..', 'cd ../']) assert.match(primera(orden), /más arriba/, orden);
+  assert.match(primera('cd ..x'), /No existe/);
+});
