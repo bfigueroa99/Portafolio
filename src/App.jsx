@@ -419,6 +419,7 @@ export default function App() {
     faseManual,
     abrir,
     abrirProyecto,
+    abrirEnlace: (href) => window.open(href, '_blank', 'noopener'),
     setFase: setFaseManual,
     reiniciar,
     cerrar: () => acciones.cerrar('terminal'),
