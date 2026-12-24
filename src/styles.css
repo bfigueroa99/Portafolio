@@ -2004,9 +2004,9 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
+/* Al centro, sin meterse bajo el dock en una tableta de pie. */
 .calendario {
-  left: 50%;
-  margin-left: -340px;
+  left: max(50% - 340px, var(--ancho-dock) + 6px);
   width: 680px;
   display: grid;
   grid-template-columns: 1fr 300px;

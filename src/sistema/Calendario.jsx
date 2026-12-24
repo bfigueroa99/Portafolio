@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { diaSantiago, fechaLargaSantiago, FRASE_FASE, horaSantiago, NOMBRE_FASE } from '../hora.js';
+import { diaSantiago, fechaLargaSantiago, FRASE_FASE, horaSantiago } from '../hora.js';
 import { Campana, IconoFase } from '../Iconos.jsx';
 import { useFocoDentro } from './foco.js';
 
@@ -94,7 +94,7 @@ export default function Calendario({ ahora, fase, notis, limpiar }) {
             <span>{horaSantiago(ahora)}</span>
           </p>
           <p>
-            <IconoFase fase={fase} /> {NOMBRE_FASE[fase]}. {FRASE_FASE[fase]}
+            <IconoFase fase={fase} /> {FRASE_FASE[fase]}
           </p>
         </div>
       </section>
