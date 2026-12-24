@@ -468,6 +468,16 @@ a {
   z-index: 1;
 }
 
+/* Con Tab se llega también a una carpeta que está detrás de una ventana: mientras tiene el foco, sale por encima. */
+.escritorio-iconos:has(:focus-visible) {
+  z-index: auto;
+}
+
+.escritorio-iconos li:has(:focus-visible) {
+  position: relative;
+  z-index: 4700;
+}
+
 .icono-escritorio {
   width: 100px;
   display: flex;
@@ -485,9 +495,11 @@ a {
   background: rgba(255, 255, 255, 0.14);
 }
 
+/* Oscuro y con borde: puede estar encima de una ventana clara, donde el nombre blanco no se veía. */
 .icono-escritorio:focus-visible {
-  background: rgba(255, 255, 255, 0.22);
   outline: none;
+  background: rgba(24, 24, 28, 0.72);
+  box-shadow: 0 0 0 2px var(--acento-claro);
 }
 
 .icono-escritorio-carpeta {

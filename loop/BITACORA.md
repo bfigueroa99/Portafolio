@@ -1018,3 +1018,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #115
 - Siguiente: el contraste sigue fuera de la puerta; medirlo bien pide una dependencia nueva.
+
+## Loop 93 · ACCESIBILIDAD · 2026-12-24
+
+- Qué: la ventana que recibe el foco con Tab pasa adelante, y una carpeta tapada sale por encima mientras lo tiene.
+- Por qué: el foco entraba a controles tapados por otra ventana (WCAG 2.4.11, nivel AA); ningún recorrido lo miraba.
+- Verificación: puerta VERDE; controles con foco y sin verse, antes y después: 16 → 0 con cuatro ventanas, 15 → 0 con una maximizada, 28 → 0 en el teléfono con tres; los otros recorridos de foco, sin fallas; captura de una carpeta sobre una ventana clara.
+- Rinde: producto
+- Skills: broken-links (reserva: enlaces a GitHub al día, sin cambios); on-page-seo, saltada
+- Revisión: propia. Un aviso puede tapar por 7 segundos la carpeta de abajo a la derecha.
+- Issues: ninguno
+- PR: #116
+- Siguiente: la puerta no mira si el foco se ve; se puede sumar a `loop/humo.js`.
