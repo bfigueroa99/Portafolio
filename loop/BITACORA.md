@@ -1138,3 +1138,16 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #125
 - Siguiente: que el aviso no tape un ícono del escritorio con el foco.
+
+## Loop 103 · META · 2026-12-24
+
+- Qué: la guardia frena la puerta encadenada con otra orden (`&&`, `;`, `|`, `&`, `$(…)`, `sh -c '…' | tail`); solo un `cd` puede ir antes, y una redirección o el cuerpo de un heredoc no cuentan. Lección L-10.
+- Por qué: LOOP.md §4 lo pedía y era solo una nota; con `puerta | tail` el código de la línea es el de `tail`.
+- Verificación: `python3 -m unittest loop.test_loop.Guardia`, antes del cambio: 8 fallas (las 8 órdenes por frenar); después, OK. Con el caso `)&` sin su arreglo, 1 falla; sin sacar los heredocs, 2. `python3 loop/loop.py puerta` → VERDE (loop 43, check, pruebas 165/base 165, build, navegador, secretos, frontera declarada).
+- Rinde: loop
+- Skills: schema-markup, frontend-a11y y react-performance (de turno y reservas), saltadas: el cambio no toca la página
+- Revisión: subagente. Encontró cinco escapes y el falso positivo del heredoc; los seis quedaron como casos de la prueba.
+- Issues: sin pedidos
+- PR: #126
+- Siguiente: quedan sin frenar `eval '…'` y la puerta dentro de `{ …; }` o de un `if` frena aunque no pierde el código: si molesta, se afina.
+

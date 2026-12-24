@@ -52,3 +52,9 @@ L-9 · visto 1 · entre 760 y 828 px de ancho el dock tapaba el borde del calend
 pantalla suya caía ahí y todos los botones del menú se alcanzaban igual → se mira también el menor ancho de cada
 disposición (768, la primera con el dock al costado) y se pregunta qué hay en las orillas de un menú, no solo en sus
 controles · loop 85, #108 · promovida (loop 92): `loop/humo.js` abre 768 × 1024 y mira las orillas de cada menú
+
+L-10 · visto 1 · la guarda nueva de la puerta frenaba el cuerpo de un heredoc que solo la nombraba (la línea de
+Verificación de la bitácora) y dejaba pasar `(puerta); echo` → una guarda que lee órdenes saca antes el texto
+(heredocs) y se revisa con ojos frescos buscando escapes y falsos positivos, no solo los casos que la motivaron ·
+loop 103, #126
+
