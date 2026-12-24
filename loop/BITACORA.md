@@ -958,3 +958,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #110
 - Siguiente: en reposo y al abrir ventanas no aparece nada nuevo que medir; lo que pesa es react-dom.
+
+## Loop 88 · ACCESIBILIDAD · 2026-12-24
+
+- Qué: la Terminal dice que se sale con Mayús+Tab: en la descripción del campo, en `help` y en la nota de trucos.
+- Por qué: Tab completa y no avanza; la salida existía y no se decía (WCAG 2.1.2).
+- Verificación: puerta VERDE; el árbol de accesibilidad da la descripción del campo; 30 Mayús+Tab desde la Terminal recorren ventana, íconos, barra y dock; captura de `help` a 390 y 1100 px.
+- Rinde: producto
+- Skills: ux-copy (de turno: texto corto y la misma palabra en los tres lugares)
+- Revisión: propia.
+- Issues: ninguno
+- PR: #111
+- Siguiente: falta oírlo con un lector de pantalla de verdad.

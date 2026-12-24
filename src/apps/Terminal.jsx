@@ -161,9 +161,14 @@ export default function Terminal({ ctx }) {
             autoCorrect="off"
             spellCheck="false"
             aria-label="Orden"
+            aria-describedby="terminal-teclas"
           />
         </div>
       </div>
+      {/* Tab no avanza aquí: quien llega con teclado tiene que saber cómo se sale (WCAG 2.1.2). A la vista lo dice help. */}
+      <p id="terminal-teclas" hidden>
+        Tab completa la orden. Con Mayús y Tab se sale de la Terminal.
+      </p>
     </div>
   );
 }
