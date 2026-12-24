@@ -168,10 +168,14 @@ function manual(orden) {
   ];
 }
 
+// Las palabras de una línea, como las parte bash: lo que va entre comillas es una sola, y las comillas no se ven.
+const palabras = (texto) =>
+  [...texto.matchAll(/(?:"[^"]*"|'[^']*'|\S)+/g)].map(([p]) => p.replace(/"([^"]*)"|'([^']*)'/g, (_, doble, simple) => doble ?? simple));
+
 const NO_EXISTE = 'No existe el archivo o el directorio';
 
 export function ejecutar(texto, ctx) {
-  const [crudo, ...args] = texto.trim().split(/\s+/);
+  const [crudo, ...args] = palabras(texto);
   const cmd = ALIAS[crudo?.toLowerCase()] || crudo?.toLowerCase();
   const banderas = args.filter((a) => a.startsWith('-'));
   const resto = args.filter((a) => !a.startsWith('-'));
@@ -204,8 +208,9 @@ export function ejecutar(texto, ctx) {
     case 'ls': {
       const github = ['github', 'github.com'].includes(ruta(arg));
       if (ruta(arg) && !github) {
-        return buscar(arg)
-          ? [{ tenue: `Lo de adentro está en su ficha: cat ${buscar(arg).slug} la muestra aquí y open ${buscar(arg).slug} la abre.` }]
+        const p = buscar(arg);
+        return p
+          ? [{ tenue: `Lo de adentro está en su ficha: cat ${p.slug} la muestra aquí y open ${p.slug} la abre.` }]
           : [{ error: `ls: no se puede acceder a '${resto.join(' ')}': ${NO_EXISTE}` }];
       }
       const largo = banderas.some((b) => /^-[^-]*l/.test(b)) || crudo === 'll';
@@ -236,11 +241,14 @@ export function ejecutar(texto, ctx) {
         },
       ];
     }
-    case 'cd':
+    case 'cd': {
       if (!ruta(arg)) return [];
-      return buscar(arg)
-        ? [{ tenue: `Aquí las carpetas se abren: open ${buscar(arg).slug}` }]
+      if (/^\.\.(\/|$)/.test(arg)) return [{ tenue: 'Todo lo que hay está en ~: más arriba no hay nada que ver.' }];
+      const p = buscar(arg);
+      return p
+        ? [{ tenue: `Aquí las carpetas se abren: open ${p.slug}` }]
         : [{ error: `bash: cd: ${resto.join(' ')}: ${NO_EXISTE}` }];
+    }
     case 'pwd':
       return ['/home/benjamin'];
     case 'open':

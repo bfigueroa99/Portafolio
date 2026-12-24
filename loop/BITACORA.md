@@ -994,3 +994,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #113
 - Siguiente: la Terminal no entiende las comillas (`open "Media Master"`) ni `cd ..`.
+
+## Loop 91 · PULIDO · 2026-12-24
+
+- Qué: la Terminal junta lo que va entre comillas y responde bien a `cd ..`.
+- Por qué: `open "Media Master"` decía «No existe», y así escribe un nombre con espacio quien usa bash.
+- Verificación: puerta VERDE con 160 pruebas; 4 de 4 mutaciones detectadas; 60.000 órdenes al azar sin errores.
+- Rinde: producto
+- Skills: code-simplification (de turno: una sola búsqueda por orden en `ls` y `cd`)
+- Revisión: propia.
+- Issues: ninguno
+- PR: #114
+- Siguiente: la puerta no mira ningún ancho entre 390 y 1440 px.
