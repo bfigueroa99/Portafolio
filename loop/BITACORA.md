@@ -970,3 +970,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #111
 - Siguiente: falta oírlo con un lector de pantalla de verdad.
+
+## Loop 89 · PRUEBAS · 2026-12-24
+
+- Qué: una ventana llevada a la izquierda conserva 150 px de cabecera fuera del dock; una prueba lo exige en todas las pantallas anchas.
+- Por qué: `alAlcance` contaba desde la orilla y no desde el dock; quedaban 12 px y ningún botón, con las flechas o arrastrando en menos de 900 px.
+- Verificación: puerta VERDE con 156 pruebas; 3 de 3 mutaciones detectadas; en el navegador a 800 px, de 12 px y ningún botón a 150 px y los tres. Además, 60.000 órdenes al azar en la Terminal sin errores ni textos rotos.
+- Rinde: producto
+- Skills: frontend-a11y (reserva: no aportó cambios); performance-optimization, saltada
+- Revisión: propia, con entradas al azar sobre la geometría y la Terminal.
+- Issues: ninguno
+- PR: #112
+- Siguiente: la Terminal no entiende las comillas (`open "Media Master"`), `cd ..` ni `open github`.
