@@ -1114,3 +1114,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #123
 - Siguiente: `useReloj` sigue sin prueba en la puerta; se vio a mano que funciona.
+
+## Loop 101 · PULIDO · 2026-12-24
+
+- Qué: con un teléfono acostado, «Escribir el correo» se ve sin desplazar.
+- Por qué: el mensaje tenía 170 px de mínimo y con 360 a 390 px de alto el botón quedaba bajo el borde de la ventana.
+- Verificación: puerta VERDE; medido antes y después en 8 tamaños (en 4 no se veía entero; ahora en todos sí) y capturas a 844×390, 667×375 y 740×360.
+- Rinde: producto
+- Skills: controles-tapados (de turno: su sonda encontró el botón cortado)
+- Revisión: propia; quedan dos renglones de mensaje a la vista, que se desplaza por dentro. Ya estaba de antes: a 1440×900 el aviso de abajo a la derecha tapa unos segundos el ícono Portafolio, también si tiene el foco.
+- Issues: ninguno
+- PR: #124
+- Siguiente: que el aviso no tape un ícono con el foco.
