@@ -33,3 +33,12 @@ export function reemplazarVentana(vs, id, nueva, pantalla) {
 
 export const cerrarVentana = (vs, id) => vs.filter((v) => v.id !== id);
 export const cambiarVentana = con;
+
+// Lo que dicen los puntos del dock, para quien no los ve: `suyas` son las ventanas de una app. Las minimizadas se nombran
+// aparte, porque desde el dock se vuelve a ellas.
+export function estadoEnDock(suyas) {
+  const minimizadas = suyas.filter((v) => v.min).length;
+  const cuantas = (n, una) => (suyas.length === 1 ? una : `${n} ${una}${n === 1 ? '' : 's'}`);
+  const abiertas = suyas.length - minimizadas;
+  return [abiertas && cuantas(abiertas, 'abierta'), minimizadas && cuantas(minimizadas, 'minimizada')].filter(Boolean).join(' y ');
+}

@@ -15,7 +15,7 @@ import { direccionDe, loQuePide } from './direccion.js';
 import { escenaCubierta } from './escena.js';
 import { sumarAviso } from './avisos.js';
 import { acomodar, ANCHO_MOVIL, colocar, despegar } from './lugar.js';
-import { abrirVentana, cambiarVentana, cerrarVentana, laActiva, reemplazarVentana, traerAdelante } from './ventanas.js';
+import { abrirVentana, cambiarVentana, cerrarVentana, estadoEnDock, laActiva, reemplazarVentana, traerAdelante } from './ventanas.js';
 import { CLAVE_GITHUB, datosGithub, leerCacheGithub, reposPublicos, resumirEvento } from './github.js';
 import { faseSolar, fechaSantiago, FRASE_FASE, haceCuanto, horaSantiago, NOMBRE_FASE, useReloj } from './hora.js';
 import {
@@ -578,7 +578,7 @@ export default function App() {
               type="button"
               className={`dock-app ${alFrente ? 'al-frente' : ''}`}
               onClick={() => abrirDesdeDock(id)}
-              aria-label={APPS[id].nombre}
+              aria-label={[APPS[id].nombre, estadoEnDock(suyas)].filter(Boolean).join(', ')}
               data-grupo={id}
             >
               <Icono />

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { abrirVentana, cambiarVentana, cerrarVentana, laActiva, reemplazarVentana, traerAdelante } from '../src/ventanas.js';
+import { abrirVentana, cambiarVentana, cerrarVentana, estadoEnDock, laActiva, reemplazarVentana, traerAdelante } from '../src/ventanas.js';
 
 const P = { ancho: 1440, alto: 900 };
 const nueva = (id, mas) => ({ id, app: id, titulo: id, w: 600, h: 400, ...mas });
@@ -55,4 +55,16 @@ test('una ficha que reemplaza a otra toma su lugar; si ya estaba abierta, conser
   assert.deepEqual(ids(estaba), ['a']);
   assert.equal(estaba[0].x, vs[0].x);
   assert.deepEqual(ids(reemplazarVentana(vs, 'no-esta', nueva('c'), P)), ['a', 'b', 'c']);
+});
+
+test('el dock dice cuántas ventanas tiene una app y cuáles están minimizadas', () => {
+  const vs = con('a', 'b', 'c');
+  const con1 = cambiarVentana(vs, 'a', { min: true });
+  const con2 = cambiarVentana(con1, 'b', { min: true });
+  assert.equal(estadoEnDock([]), '');
+  assert.equal(estadoEnDock(vs.slice(0, 1)), 'abierta');
+  assert.equal(estadoEnDock(con1.slice(0, 1)), 'minimizada');
+  assert.equal(estadoEnDock(vs), '3 abiertas');
+  assert.equal(estadoEnDock(con1), '2 abiertas y 1 minimizada');
+  assert.equal(estadoEnDock(con2), '1 abierta y 2 minimizadas');
 });
