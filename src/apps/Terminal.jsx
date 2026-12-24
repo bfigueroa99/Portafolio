@@ -105,7 +105,9 @@ export default function Terminal({ ctx }) {
   // Lo que ya salió no cambia al escribir: se arma solo cuando llega algo nuevo. Después de varias órdenes largas, volver a
   // armarlo en cada letra atrasaba la escritura en un teléfono. `alTocar` lleva a la función de ahora, no a la de entonces.
   const alTocar = useRef(tocar);
-  alTocar.current = tocar;
+  useEffect(() => {
+    alTocar.current = tocar;
+  });
   const yaDichas = useMemo(() => lineas.map((l, i) => <Linea key={i} l={l} tocar={(e, orden) => alTocar.current(e, orden)} />), [lineas]);
 
   const completar = () => {
