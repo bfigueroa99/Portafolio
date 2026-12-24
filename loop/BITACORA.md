@@ -915,7 +915,7 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 
 - Qué: cuatro pruebas para las páginas sueltas de `public/` (enlaces, anclas, título, descripción, H1) y para cómo se comparte la portada.
 - Por qué: Vite copia `public/` sin mirarlo; un enlace roto a la política de privacidad que revisa Google salía con la puerta en verde.
-- Verificación: 6 de 6 mutaciones detectadas; puerta VERDE con 154 pruebas.
+- Verificación: rotas a mano de seis formas (enlace, ancla, hoja, título repetido, dirección e imagen), las pruebas fallan en las seis; `loop.py mutar` solo acepta `src/`. Puerta VERDE con 154 pruebas.
 - Rinde: evidencia
 - Skills: on-page-seo (de turno: su lista de títulos, descripciones y enlaces internos es lo que se comprueba)
 - Revisión: propia; las páginas nuevas pasan sin cambiarles nada.
