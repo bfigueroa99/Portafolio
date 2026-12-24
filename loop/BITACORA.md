@@ -1126,3 +1126,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #124
 - Siguiente: que el aviso no tape un ícono con el foco.
+
+## Loop 102 · CONTENIDO · 2026-12-24
+
+- Qué: la ficha de GraphBranch suma un párrafo sobre su panel de salud.
+- Por qué: es una de sus partes más grandes y la ficha no la nombraba.
+- Verificación: puerta VERDE; las cuatro cosas que nombra están en el README de GraphBranch. Las cifras de supermcp (306 y 16, 287 KB, 91 y 94 %), Políglota (6507 ejercicios, 577 niveles, 33 pistas) y skillsf99 (726) siguen al día.
+- Rinde: producto
+- Skills: ux-copy (reserva: la frase dice qué responde el panel, no cómo se llama el botón); saltada code-simplification, porque era una iteración de textos
+- Revisión: propia.
+- Issues: ninguno
+- PR: #125
+- Siguiente: que el aviso no tape un ícono del escritorio con el foco.
