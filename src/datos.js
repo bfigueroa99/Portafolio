@@ -218,6 +218,7 @@ export const proyectos = [
     descripcion: [
       'Lee las repeticiones que el juego guarda en tu PC con Windows y te dice con números en qué estás fallando: duelos de apertura, muertes que nadie vengó, mapas y operadores.',
       'El lector de las repeticiones es propio, en Python puro. Cada consejo trae su cifra, con qué se compara y cuántas rondas lo respaldan; si no hay datos suficientes, lo dice en vez de inventar.',
+      'Se instala con un solo .exe y corre entero en tu PC. Con la app abierta, cada partida entra sola cuando termina.',
     ],
     cifras: [],
     hechoCon: ['Python', 'Django', 'React', 'SQLite'],
