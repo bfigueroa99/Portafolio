@@ -946,3 +946,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #109
 - Siguiente: la Terminal no entiende las comillas (`open "Media Master"`) ni `cd ..`.
+
+## Loop 87 · RENDIMIENTO · 2026-12-24
+
+- Qué: escribir en la Terminal ya no vuelve a armar las líneas impresas.
+- Por qué: el costo de cada letra crecía con la sesión; las mediciones anteriores eran con la Terminal recién abierta.
+- Verificación: puerta VERDE; procesador ×6, builds alternadas, tres vueltas: 53 a 62 → 38 a 41 ms por letra con 1.082 líneas, 33 a 34 → 23 a 28 con 362, sin diferencia que importe con 2; tocar órdenes, igual en 390 y 1280 px.
+- Rinde: producto
+- Skills: schema-markup (de turno: el JSON-LD cumple su lista; no aportó cambios)
+- Revisión: propia; lo tocado en una línea vieja usa los datos de ahora (repos, luz), por la referencia `alTocar`.
+- Issues: ninguno
+- PR: #110
+- Siguiente: en reposo y al abrir ventanas no aparece nada nuevo que medir; lo que pesa es react-dom.

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { fechaSantiago, horaSantiago } from '../hora.js';
 import { recordar, recorrer, SIN_ORDENES } from '../historial.js';
 import { enComposicion } from '../teclas.js';
@@ -83,6 +83,12 @@ export default function Terminal({ ctx }) {
     if (falta || !window.matchMedia('(pointer: coarse)').matches) campo.current?.focus();
   };
 
+  // Lo que ya salió no cambia al escribir: se arma solo cuando llega algo nuevo. Después de varias órdenes largas, volver a
+  // armarlo en cada letra atrasaba la escritura en un teléfono. `alTocar` lleva a la función de ahora, no a la de entonces.
+  const alTocar = useRef(tocar);
+  alTocar.current = tocar;
+  const yaDichas = useMemo(() => lineas.map((l, i) => <Linea key={i} l={l} tocar={(e, orden) => alTocar.current(e, orden)} />), [lineas]);
+
   const completar = () => {
     const { entrada: nueva, opciones } = completarLinea(entrada, ctx.proyectos);
     setEntrada(nueva);
@@ -138,9 +144,7 @@ export default function Terminal({ ctx }) {
     // Un clic en cualquier parte devuelve el foco al campo, salvo que uno esté seleccionando texto.
     <div className="terminal" onClick={() => window.getSelection()?.isCollapsed && campo.current?.focus()}>
       <div className="terminal-salida" role="log" aria-live="polite">
-        {lineas.map((l, i) => (
-          <Linea key={i} l={l} tocar={tocar} />
-        ))}
+        {yaDichas}
         <div className="terminal-linea" ref={fin}>
           <label htmlFor="terminal-entrada">
             <Prompt />
