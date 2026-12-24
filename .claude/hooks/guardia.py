@@ -4,8 +4,8 @@
 Un `deny` de settings.json calza con la forma escrita del comando; esta guardia desarma la línea
 (separadores, subshells, `bash -c`, envoltorios como `timeout` o `xargs`) y mira cada orden.
 Frena: push forzado (también `+refspec`), push o borrado de una rama protegida (loop/protegidas.json),
-`--all` y `--mirror`, saltarse los hooks de git, `reset --hard`, `rm -r` de `/`, `~` o `.git`, y las tareas
-programadas. Si la guardia misma revienta, deja pasar y lo dice: un hook que sale 2 trabaría todo Bash.
+`--all` y `--mirror`, saltarse los hooks de git, `reset --hard`, `rm -r` de `/`, `~` o `.git`, las tareas
+programadas y la puerta encadenada con otra orden (LOOP.md §4). Si la guardia misma revienta, deja pasar y lo dice: un hook que sale 2 trabaría todo Bash.
 """
 from __future__ import annotations
 
@@ -140,9 +140,92 @@ def motivo_git(args: list[str], ramas: list[str]) -> str | None:
     return None
 
 
+REDIRECCIONES = {">", ">>", "<", "<<", "<<<", ">&", "&>", "&>>", ">|", "<&", "<>"}
+SUSTITUCION = re.compile(r"\$\(([^()]*)\)|`([^`]*)`")
+HEREDOC = re.compile(r"(?<!<)<<(?!<)-?\s*(['\"]?)(\w+)\1")
+
+
+def sin_heredocs(linea: str) -> str:
+    """Saca el cuerpo de cada heredoc: es texto (una bitácora, el cuerpo de un PR), no órdenes."""
+    salida, esperando = [], []
+    for fila in linea.split("\n"):
+        if esperando:
+            if fila.strip() == esperando[0]:
+                esperando.pop(0)
+            continue
+        salida.append(fila)
+        esperando = [m.group(2) for m in HEREDOC.finditer(fila)]
+    return "\n".join(salida)
+
+
+def segmentos(linea: str) -> list[list[str]]:
+    """Las órdenes de la línea separadas solo por operadores de control: una redirección (`> x 2>&1`) no separa."""
+    try:
+        lex = shlex.shlex(linea.replace("\\\n", " ").replace("\n", " ; "), posix=True, punctuation_chars=";&|()<>")
+        lex.whitespace_split = True
+        lex.commenters = ""
+        palabras = list(lex)
+    except ValueError:
+        palabras = linea.split()
+    res, actual, saltar = [], [], False
+    for p in palabras:
+        if saltar:
+            saltar = False
+        elif p in REDIRECCIONES:
+            saltar = True  # la palabra que sigue es su destino
+        elif p and set(p) <= set(";&|()<>"):
+            # operador de control, también pegado a un paréntesis (`);`, `)|`); en segundo plano su código se pierde
+            res += [actual, ["&"]] if p.endswith("&") and not p.endswith("&&") else [actual]
+            actual = []
+        else:
+            actual.append(p)
+    res.append(actual)
+    return [quitar_envoltorios(o) for o in res if o]
+
+
+def es_puerta(orden: list[str]) -> bool:
+    i = next((k for k, o in enumerate(orden) if Path(o).name == "loop.py"), None)
+    if i is None:
+        return False
+    resto = orden[i + 1:]
+    while resto and resto[0].startswith("-"):
+        resto = resto[2:] if resto[0] == "--ahora" else resto[1:]
+    return bool(resto) and resto[0] == "puerta"
+
+
+def lleva_puerta(orden: list[str]) -> bool:
+    """La orden es la puerta, o un `bash -c` cuyo guion la corre."""
+    if es_puerta(orden):
+        return True
+    if Path(orden[0]).name in ("bash", "sh", "zsh", "dash") and any(re.fullmatch(r"-[a-zA-Z]*c[a-zA-Z]*", x) for x in orden[1:]):
+        idx = next((i for i, x in enumerate(orden[1:], 1) if not x.startswith("-")), None)
+        return idx is not None and any(lleva_puerta(o) for o in segmentos(sin_heredocs(orden[idx])))
+    return False
+
+
+def puerta_encadenada(comando: str) -> bool:
+    """LOOP.md §4: la puerta va sola, para que el código de la línea sea el suyo. Solo un `cd` puede ir antes."""
+    comando = sin_heredocs(comando)
+    for m in SUSTITUCION.finditer(comando):  # `$(puerta)`: el código queda adentro, aun entre comillas
+        if any(lleva_puerta(o) for o in segmentos(m.group(1) or m.group(2) or "")):
+            return True
+    ordenes = segmentos(SUSTITUCION.sub(" x ", comando))
+    for o in ordenes:
+        if Path(o[0]).name in ("bash", "sh", "zsh", "dash") and any(re.fullmatch(r"-[a-zA-Z]*c[a-zA-Z]*", x) for x in o[1:]):
+            idx = next((i for i, x in enumerate(o[1:], 1) if not x.startswith("-")), None)
+            if idx is not None and puerta_encadenada(o[idx]):
+                return True
+    pos = [i for i, o in enumerate(ordenes) if lleva_puerta(o)]
+    if not pos:
+        return False
+    return len(pos) > 1 or pos[0] != len(ordenes) - 1 or any(o[0] != "cd" for o in ordenes[:pos[0]])
+
+
 def motivo(comando: str, ramas: list[str]) -> str | None:
     if TAREAS.search(comando):
         return "las tareas programadas no se tocan desde el loop"
+    if puerta_encadenada(comando):
+        return "la puerta va sola en su comando, sin otra orden antes (salvo cd) ni después: su código es el de la línea"
     for orden in trozos(comando):
         cab = Path(orden[0]).name
         if cab == "git":

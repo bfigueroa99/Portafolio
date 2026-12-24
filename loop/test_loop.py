@@ -502,6 +502,48 @@ class Guardia(unittest.TestCase):
             with self.subTest(c=c):
                 self.assertIsNone(guardia.motivo(c, self.RAMAS), c)
 
+    PUERTA_FRENA = [
+        "python3 loop/loop.py puerta | tail -5",
+        "python3 loop/loop.py puerta && git push -u origin HEAD:loop/3",
+        "python3 loop/loop.py puerta; echo $?",
+        "python3 loop/loop.py puerta 2>&1 | tee salida.txt",
+        "npm run build && python3 loop/loop.py puerta",
+        "echo $(python3 loop/loop.py puerta)",
+        "bash -c 'python3 loop/loop.py puerta | tail'",
+        "timeout 900 python3 loop/loop.py puerta || true",
+        "python3 loop/loop.py puerta &",
+        "python3 loop/loop.py puerta\necho $?",
+        "(python3 loop/loop.py puerta); echo $?",
+        "(python3 loop/loop.py puerta)|tail",
+        "(python3 loop/loop.py puerta)&",
+        "x=$(python3 loop/loop.py puerta)&&echo",
+        'echo "$(python3 loop/loop.py puerta)"',
+        "sh -c 'python3 loop/loop.py puerta' | tail",
+        "python3 loop/loop.py puerta \\\n | tail",
+    ]
+    PUERTA_PASA = [
+        "python3 loop/loop.py puerta",
+        "timeout 900 python3 loop/loop.py puerta",
+        "cd /home/user/portafolio && python3 loop/loop.py puerta",
+        "python3 loop/loop.py puerta > salida.txt 2>&1",
+        "python3 loop/loop.py --ahora 2026-12-24T00:00:00Z puerta",
+        "python3 loop/loop.py cierre 3 | tail -5",
+        "python3 loop/loop.py check && python3 loop/loop.py turno",
+        "grep -n puerta LOOP.md | head",
+        "cat >> loop/BITACORA.md <<'EOF'\n- Verificación: `python3 loop/loop.py puerta` → VERDE\nEOF",
+        "git commit -F - <<E\nVerificación: python3 loop/loop.py puerta; luego cierre\nE\ngit push -u origin HEAD:loop/3",
+        "python3 loop/loop.py puerta 2>&1 >| salida.txt",
+    ]
+
+    def test_la_puerta_va_sola(self):
+        # LOOP.md §4: la puerta no se encadena con otra orden; su código es el de la línea entera
+        for c in self.PUERTA_FRENA:
+            with self.subTest(c=c):
+                self.assertIsNotNone(guardia.motivo(c, self.RAMAS), c)
+        for c in self.PUERTA_PASA:
+            with self.subTest(c=c):
+                self.assertIsNone(guardia.motivo(c, self.RAMAS), c)
+
     def test_tareas_programadas_y_mcp(self):
         self.assertIsNotNone(guardia.revisar({"tool_name": "mcp__claude-code-remote__create_trigger", "tool_input": {}}))
         self.assertIsNotNone(guardia.revisar({"tool_name": "mcp__github__push_files", "tool_input": {"branch": "master"}}))
