@@ -66,7 +66,8 @@ Un modo sin trabajo de verdad no se fuerza: se anota con `Rinde: nada` y su moti
 ## 4. La puerta
 
 `python3 loop/loop.py puerta`: un comando, un código (0 verde, 1 rojo, 3 entorno incompleto, que tampoco aprueba).
-Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después de otra cosa.
+Nunca se encadena con otra orden (`&&`, `;`, `| tail`, `&`) ni se lee `$?` después de otra cosa: solo un `cd` puede ir
+antes, y una redirección (`> salida.txt 2>&1`) no es otra orden. La guardia lo frena.
 
 | Paso | Qué mira |
 |---|---|
