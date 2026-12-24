@@ -982,3 +982,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #112
 - Siguiente: la Terminal no entiende las comillas (`open "Media Master"`), `cd ..` ni `open github`.
+
+## Loop 90 · CONTENIDO · 2026-12-24
+
+- Qué: las direcciones que imprime la Terminal se abren al tocarlas, y `open github` y `open linkedin` funcionan.
+- Por qué: `contacto` daba el correo y los perfiles como texto que había que copiar a mano.
+- Verificación: puerta VERDE con 158 pruebas; 5 de 5 mutaciones detectadas; en el navegador, tocar LinkedIn y escribir `open github` abren su pestaña en 390 y 1440 px.
+- Rinde: producto
+- Skills: make-interfaces-feel-better (de turno: área para el dedo y subrayado tenue)
+- Revisión: propia; `javascript:` y `http:` no se enlazan.
+- Issues: ninguno
+- PR: #113
+- Siguiente: la Terminal no entiende las comillas (`open "Media Master"`) ni `cd ..`.
