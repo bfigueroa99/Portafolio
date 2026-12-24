@@ -255,6 +255,8 @@ export function ejecutar(texto, ctx) {
         '',
         ...p.descripcion,
         '',
+        ...p.cifras.map(([n, que]) => ({ partes: [[n, 't-clave'], [` ${que}`, '']] })),
+        '',
         p.hechoCon.length ? `Hecho con: ${p.hechoCon.join(', ')}` : '',
         p.codigo ? `Código: ${p.codigo}` : `🔒 ${p.nota}`,
       ].filter((l, i, a) => l !== '' || a[i - 1] !== '');

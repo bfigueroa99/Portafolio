@@ -9,7 +9,7 @@ function ctx() {
   return {
     hecho,
     proyectos: [
-      { slug: 'secreto', nombre: 'Secreto', anio: '2024', codigo: '', etiqueta: 'x', linea: 'Una línea.', descripcion: [], hechoCon: [], nota: 'Privado' },
+      { slug: 'secreto', nombre: 'Secreto', anio: '2024', codigo: '', etiqueta: 'x', linea: 'Una línea.', descripcion: [], cifras: [], hechoCon: [], nota: 'Privado' },
       { slug: 'dos-palabras', nombre: 'Dos Palabras', anio: '2025', codigo: '' },
       { slug: 'gh-x', nombre: 'x', repo: true, codigo: 'https://github.com/x/x', anio: '2025' },
     ],
