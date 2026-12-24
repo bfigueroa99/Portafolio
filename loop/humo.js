@@ -1,6 +1,7 @@
 // La prueba de humo de la puerta (#34): abre la build de dist/ en un navegador de verdad y pasa por cada ventana en
-// tres teléfonos (uno angosto y uno acostado) y en un escritorio. Falla si hay un error en la consola, si una fila se
-// corta de lado sin avisar que sigue (L-2), si un control no tiene nombre o no se alcanza (L-7), si un id se repite o si
+// tres teléfonos (uno angosto y uno acostado), una tableta de pie y un escritorio. Falla si hay un error en la consola, si una fila se
+// corta de lado sin avisar que sigue (L-2), si un control no tiene nombre o no se alcanza (L-7), si algo tapa el borde de un
+// menú (L-9), si un id se repite o si
 // un menú de la barra, abierto y cerrado con el teclado, pierde el foco (L-6). También entra por la dirección de un proyecto (`/#supermcp`) y sin
 // JavaScript, que son otras dos formas de llegar. Sale 0 en verde, 1 con fallas y 3 si no hay con qué abrir el sitio,
 // que es «no evaluado» y no verde.
@@ -19,6 +20,8 @@ const PANTALLAS = [
   { nombre: '390 × 844', viewport: { width: 390, height: 844 }, ...telefono },
   // Con el movimiento reducido, el arranque y los menús siguen otro camino: así también se recorre.
   { nombre: '844 × 390', viewport: { width: 844, height: 390 }, ...telefono, reducedMotion: 'reduce' },
+  // El menor ancho con el dock al costado: lo que va al centro de la pantalla se mete debajo de él (L-9).
+  { nombre: '768 × 1024', viewport: { width: 768, height: 1024 } },
   { nombre: '1440 × 900', viewport: { width: 1440, height: 900 } },
 ];
 
@@ -119,6 +122,24 @@ function sinNombre() {
   ];
 }
 
+// Corre en la página. Un menú tapado en una orilla conserva sus controles al alcance y pierde lo que dice: se pregunta qué
+// hay en tres puntos de cada lado, un poco hacia adentro.
+function menusTapados() {
+  return [...document.querySelectorAll('.popover')].flatMap((el) => {
+    const { left, right, top, bottom } = el.getBoundingClientRect();
+    const [ancho, alto] = [right - left, bottom - top];
+    const puntos = [0.25, 0.5, 0.75].flatMap((t) => [
+      [left + 3, top + alto * t],
+      [right - 3, top + alto * t],
+      [left + ancho * t, top + 3],
+      [left + ancho * t, bottom - 3],
+    ]);
+    const tapa = puntos.map(([x, y]) => document.elementFromPoint(x, y)).find((n) => !el.contains(n));
+    if (tapa === undefined) return [];
+    return [`un menú tapado: sobre ${[el.localName, ...el.classList].join('.')} está ${tapa ? [tapa.localName, ...tapa.classList].join('.') : 'el borde de la pantalla'}`];
+  });
+}
+
 // Anota las fallas de una página: cada una, una vez, con el lugar donde apareció primero.
 function vigilar(pagina, pantalla) {
   const vistas = new Map();
@@ -126,7 +147,7 @@ function vigilar(pagina, pantalla) {
   v.anotar = (falla) => vistas.has(falla) || vistas.set(falla, v.lugar);
   v.mirar = async (lugar) => {
     v.lugar = lugar;
-    for (const mira of [filasCortadas, sinAlcance, sinNombre]) (await pagina.evaluate(mira)).forEach(v.anotar);
+    for (const mira of [filasCortadas, sinAlcance, sinNombre, menusTapados]) (await pagina.evaluate(mira)).forEach(v.anotar);
   };
   pagina.on('console', (m) => m.type() === 'error' && v.anotar(`error en la consola: ${m.text().split('\n')[0]}`));
   pagina.on('pageerror', (e) => v.anotar(`error en la página: ${e.message}`));
@@ -134,8 +155,8 @@ function vigilar(pagina, pantalla) {
 }
 
 // ---------------------------------------------------------------------------------------
-// Antes del sitio, la prueba se prueba (L-3): en una página con los seis defectos puestos a propósito tiene que ver
-// esos seis, y ninguno en las filas que avisan o caben ni en el botón que se alcanza desplazando.
+// Antes del sitio, la prueba se prueba (L-3): en una página con los siete defectos puestos a propósito tiene que ver
+// esos siete, y ninguno en las filas que avisan o caben ni en el botón que se alcanza desplazando.
 async function control(navegador) {
   const pagina = await navegador.newPage({ viewport: { width: 390, height: 844 } });
   const v = vigilar(pagina, 'control');
@@ -153,10 +174,16 @@ async function control(navegador) {
     <label for="dos">con etiqueta</label><input id="dos"><b id="dos"></b>
     <script>console.error('a propósito')</script>`);
   await v.mirar('la página de control');
+  // Aparte: con un menú abierto, lo de atrás no se mira. Uno cabe y el otro tiene el dock encima de su orilla izquierda.
+  await pagina.setContent(`
+    <style>* { position: fixed } .popover { left: 80px; width: 200px; height: 90px }</style>
+    <div class="popover" style="top: 0"></div><div class="popover bajo" style="top: 100px; left: 40px"></div>
+    <nav class="lado" style="inset: 0 auto 0 0; width: 68px"></nav>`);
+  await v.mirar('la página de control, con menús');
   await pagina.close();
   const fallas = v.fallas();
   const ve = (texto) => fallas.filter((f) => f.includes(texto)).length === 1;
-  if (fallas.length !== 6 || !['div.cortada', 'button.mudo', 'repetido: dos', 'a propósito', '«tapado»: encima', '«recortado»: lo recorta'].every(ve)) {
+  if (fallas.length !== 7 || !['div.cortada', 'button.mudo', 'repetido: dos', 'a propósito', '«tapado»: encima', '«recortado»: lo recorta', 'div.popover.bajo está nav.lado'].every(ve)) {
     salir(1, `la prueba de humo no ve lo que tiene que ver; en la página de control vio:\n${fallas.join('\n') || 'nada'}`);
   }
 }
