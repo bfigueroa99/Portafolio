@@ -1006,3 +1006,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #114
 - Siguiente: la puerta no mira ningún ancho entre 390 y 1440 px.
+
+## Loop 92 · META · 2026-12-24
+
+- Qué: `loop/humo.js` abre también 768 × 1024 y mira si algo tapa las orillas de un menú; lección L-9.
+- Por qué: el calendario bajo el dock (loop 85) pasó la puerta en verde.
+- Verificación: puerta VERDE; con el defecto del loop 85 puesto de vuelta, `node loop/humo.js` sale 1 y dice «768 × 1024, el menú .calendario: un menú tapado»; la página de control ve los siete defectos y ninguno de más.
+- Rinde: loop
+- Skills: accessibility (de turno: no aportó cambios)
+- Revisión: propia, devolviendo el defecto que la guarda tiene que ver.
+- Issues: ninguno
+- PR: #115
+- Siguiente: el contraste sigue fuera de la puerta; medirlo bien pide una dependencia nueva.
