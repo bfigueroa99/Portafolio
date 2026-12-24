@@ -220,6 +220,8 @@ export default function Ventana({ v, activa, movil, acciones, tono = 'claro', ch
       aria-hidden={v.min || undefined}
       tabIndex={-1}
       onPointerDownCapture={() => acciones.enfocar(v.id)}
+      // Con Tab se llega también a las ventanas de atrás: la que recibe el foco pasa adelante, o el foco no se ve (WCAG 2.4.11).
+      onFocus={() => acciones.enfocar(v.id)}
     >
       <header
         className="ventana-barra"
