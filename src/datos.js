@@ -182,6 +182,7 @@ export const proyectos = [
     descripcion: [
       'Pega un repositorio de GitHub, GitLab, Codeberg o Bitbucket y ve sus ramas en 3D o en un plano como el del metro. Cada commit nuevo llega a su rama, y un aviso cuenta los pull requests, las revisiones y los releases.',
       'También reproduce la historia del repo en menos de un minuto y muestra quién trabaja con quién, entre personas y agentes de IA. Corre en el navegador o como app de escritorio, que además lee una carpeta de tu computador.',
+      'Un panel de salud responde lo que cuesta ver en GitHub: cuánto tarda el CI, qué pull requests son muy grandes, quién los revisa y qué ramas ya se fusionaron y siguen ahí.',
     ],
     cifras: [],
     hechoCon: ['JavaScript', 'Three.js', 'D3', 'Electron'],
