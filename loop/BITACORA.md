@@ -1102,3 +1102,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #122
 - Siguiente: probar con un lector de pantalla de verdad, que solo puede hacer una persona.
+
+## Loop 100 · PRUEBAS · 2026-12-24
+
+- Qué: 5 pruebas para lo que se guarda de GitHub y para los límites al partir la pantalla y salir de maximizada.
+- Por qué: de 266 cambios chicos hechos de a uno en `src/`, 30 pasaban sin que una prueba los notara.
+- Verificación: puerta VERDE, 165 pruebas; 12 de 12 mutaciones detectadas. Aparte, con el reloj del navegador adelantado, la hora de la barra y la luz avanzan solas.
+- Rinde: evidencia
+- Skills: performance-optimization (de turno: no aportó a las pruebas)
+- Revisión: propia; el resto de los 30 son casi todos equivalentes o de un instante exacto, y no se volvió a correr el barrido entero.
+- Issues: ninguno
+- PR: #123
+- Siguiente: `useReloj` sigue sin prueba en la puerta; se vio a mano que funciona.

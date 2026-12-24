@@ -39,3 +39,22 @@ test('listas legítimamente vacías sí son cacheables; una respuesta no lista n
 test('una caché que no es JSON se descarta sin lanzar', () => {
   assert.equal(leerCacheGithub('{roto', ahora), null);
 });
+
+test('descarta cachés que no tienen la forma esperada, sin lanzar', () => {
+  for (const texto of ['', 'null', '7', '[]', '{}', `{"cuando":${ahora}}`, `{"cuando":${ahora},"datos":null}`]) {
+    assert.equal(leerCacheGithub(texto, ahora), null, texto);
+  }
+  for (const evento of [{}, 'x', { texto: 'hizo push' }, { cuando: '2026-12-12' }, { texto: 1, cuando: 2 }]) {
+    assert.equal(leerCacheGithub(cache(ahora, { ...datos, evento }), ahora), null, JSON.stringify(evento));
+  }
+  assert.equal(leerCacheGithub(cache(ahora, { repos: [{ name: '  ' }], evento: null }), ahora), null);
+});
+
+test('una caché recién guardada sirve, con su último evento', () => {
+  const conEvento = { ...datos, evento: { texto: 'hizo push a demo', cuando: '2026-12-12T15:00:00Z' } };
+  assert.deepEqual(leerCacheGithub(cache(ahora, conEvento), ahora), conEvento);
+});
+
+test('si los eventos no son una lista, quedan vacíos y no se guardan', () => {
+  assert.deepEqual(datosGithub(ok(datos.repos), ok({ message: 'error' })), { repos: datos.repos, eventos: [], guardar: false });
+});
