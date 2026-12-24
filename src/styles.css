@@ -1216,8 +1216,10 @@ kbd {
 
 /* ------------------------------------------------------------------ ficha de proyecto */
 
+/* En una ventana maximizada lo que se lee se queda al centro con un ancho parejo, como el AdwClamp de libadwaita: de lado a
+   lado, un renglón pasaba de 200 letras. */
 .ficha {
-  padding: 22px 26px 32px;
+  padding: 22px max(26px, 50% - 460px) 32px;
 }
 
 .ficha-vista {
@@ -1482,7 +1484,7 @@ kbd {
 
 .notas-hoja {
   overflow: auto;
-  padding: 26px 34px 34px;
+  padding: 26px max(34px, 50% - 340px) 34px;
   background: var(--papel);
   scrollbar-width: thin;
 }
@@ -1522,7 +1524,7 @@ kbd {
 /* ------------------------------------------------------------------ acerca de */
 
 .acerca {
-  padding: 24px 28px 32px;
+  padding: 24px max(28px, 50% - 380px) 32px;
 }
 
 .acerca-cabeza {
