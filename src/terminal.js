@@ -20,11 +20,14 @@ export const APPS_ABRIBLES = {
   inicio: 'inicio',
 };
 
+// Lo que `open` abre en otra pestaña.
+const ENLACES_ABRIBLES = { __proto__: null, github: enlaces.github, linkedin: enlaces.linkedin };
+
 const COMANDOS = [
   ['help', 'esta ayuda'],
   ['fastfetch', 'el resumen, como en todo escritorio Linux que se respete'],
   ['ls [-l] [github]', 'mis proyectos (o mis repos públicos)'],
-  ['open <nombre>', 'abre un proyecto o una app (notas, correo, acerca…)'],
+  ['open <nombre>', 'abre un proyecto, una app (notas, correo…) o github y linkedin'],
   ['cat <proyecto>', 'la ficha de un proyecto, aquí mismo'],
   ['whoami', 'quién soy'],
   ['stack', 'con qué trabajo'],
@@ -82,6 +85,13 @@ export const SALUDO = {
 };
 
 const ordenDe = (sinopsis) => sinopsis.split(' ')[0] + (sinopsis.includes('<') ? ' ' : '');
+
+// Las direcciones de una respuesta se pueden tocar, como en una terminal de verdad: la parte en trozos [texto, destino].
+export const conEnlaces = (texto) =>
+  texto
+    .split(/(https:\/\/\S+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/)
+    .map((t, i) => (i % 2 ? [t, t.startsWith('https:') ? t : `mailto:${t}`] : [t]))
+    .filter(([t]) => t);
 
 const pad = (s, n) => s + ' '.repeat(Math.max(1, n - [...s].length));
 
@@ -241,6 +251,10 @@ export function ejecutar(texto, ctx) {
         ctx.abrir(app);
         return [];
       }
+      if (cmd === 'open' && ENLACES_ABRIBLES[arg]) {
+        ctx.abrirEnlace(ENLACES_ABRIBLES[arg]);
+        return [];
+      }
       const p = buscar(arg);
       if (!p) return [{ error: `${crudo}: ${resto.join(' ')}: ${NO_EXISTE}` }];
       if (cmd === 'open') {
@@ -271,7 +285,7 @@ export function ejecutar(texto, ctx) {
         `github    ${enlaces.github}`,
         `linkedin  ${enlaces.linkedin}`,
         '',
-        { tenue: 'open correo te deja escribirme desde aquí.' },
+        { tenue: 'open correo te deja escribirme desde aquí; open github y open linkedin los abren en otra pestaña.' },
       ];
     case 'date':
       return [`${fechaSantiago()} ${horaSantiago()} (hora de Santiago)`];
@@ -340,7 +354,7 @@ export function opcionesCompletar(entrada, proyectos) {
   const cmd = ALIAS[orden] || orden;
   const ayuda = COMANDOS.map(([c]) => c.split(' ')[0]);
   const slugs = proyectos.map((p) => p.slug);
-  const segun = { __proto__: null, man: ayuda, escena: Object.keys(FASE_DE), open: [...slugs, ...Object.keys(APPS_ABRIBLES)], ls: ['github', ...slugs] };
+  const segun = { __proto__: null, man: ayuda, escena: Object.keys(FASE_DE), open: [...slugs, ...Object.keys(APPS_ABRIBLES), ...Object.keys(ENLACES_ABRIBLES)], ls: ['github', ...slugs] };
   const opciones = partes.length === 1 ? [...ayuda, 'uname', 'history', 'cd', 'echo', 'sudo'] : segun[cmd] || slugs;
   return [...new Set(opciones)].filter((o) => o.startsWith(ultima));
 }

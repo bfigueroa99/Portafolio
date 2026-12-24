@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { proyectos } from '../src/datos.js';
-import { ejecutar, opcionesCompletar } from '../src/terminal.js';
+import { enlaces, perfil, proyectos } from '../src/datos.js';
+import { conEnlaces, ejecutar, opcionesCompletar } from '../src/terminal.js';
 
 // Un contexto como el que arma Terminal.jsx, que anota lo que la orden pidió hacer.
 function contexto(extra = {}) {
@@ -14,6 +14,7 @@ function contexto(extra = {}) {
     angosta: true,
     abrir: (app) => pedido.push(['abrir', app]),
     abrirProyecto: (slug) => pedido.push(['abrirProyecto', slug]),
+    abrirEnlace: (href) => pedido.push(['abrirEnlace', href]),
     setFase: (f) => pedido.push(['setFase', f]),
     cerrar: () => pedido.push(['cerrar']),
     reiniciar: () => pedido.push(['reiniciar']),
@@ -71,6 +72,22 @@ test('open abre apps por su nombre o alias y proyectos por su slug o nombre', ()
   ]);
   assert.deepEqual(ejecutar('open nada', ctx), [{ error: 'open: nada: No existe el archivo o el directorio' }]);
   assert.deepEqual(ejecutar('open', ctx), [{ error: 'open: falta un operando. Prueba ls.' }]);
+});
+
+test('open lleva a GitHub y a LinkedIn, y Tab los completa', () => {
+  const { ctx, pedido } = contexto();
+  assert.deepEqual([...ejecutar('open GitHub', ctx), ...ejecutar('abrir linkedin', ctx)], []);
+  assert.deepEqual(pedido, [['abrirEnlace', enlaces.github], ['abrirEnlace', enlaces.linkedin]]);
+  assert.deepEqual(opcionesCompletar('open lin', proyectos), ['linkedin']);
+  assert.match(ejecutar('cat github', ctx)[0].error, /No existe/);
+});
+
+test('las direcciones de una respuesta se pueden abrir, y lo demás queda como texto', () => {
+  const [correo, github] = ejecutar('contacto', contexto().ctx);
+  assert.deepEqual(conEnlaces(correo), [['correo    '], [perfil.correo, `mailto:${perfil.correo}`]]);
+  assert.deepEqual(conEnlaces(github).at(-1), [enlaces.github, enlaces.github]);
+  assert.deepEqual(conEnlaces('de https://a.cl/b a x@y.cl fin').map(([, destino]) => destino), [undefined, 'https://a.cl/b', undefined, 'mailto:x@y.cl', undefined]);
+  for (const t of ['benjamin@santiago', 'javascript:alert(1)', 'http://sin-s.cl', 'uv 0.9']) assert.deepEqual(conEnlaces(t), [[t]]);
 });
 
 test('cat muestra la ficha sin abrir nada, con el candado si el código no es público', () => {

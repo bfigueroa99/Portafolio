@@ -1368,6 +1368,18 @@ kbd {
   text-underline-offset: 3px;
 }
 
+/* Una dirección, que se abre tocándola. */
+.t-enlace {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
+  text-underline-offset: 3px;
+}
+
+.t-enlace:hover {
+  text-decoration-color: currentcolor;
+}
+
 .t-arte {
   color: #d3d7cf;
   white-space: pre;
@@ -3050,7 +3062,8 @@ button.pastilla.activa:hover {
 /* En pantallas táctiles, los campos van a 16 px: con menos, Safari de iOS acerca la página al tocarlos y no la
    vuelve a alejar. En la Terminal sube solo el campo: el prompt sigue al tamaño del historial. */
 @media (pointer: coarse) {
-  .t-orden {
+  .t-orden,
+  .t-enlace {
     padding: 4px 0;
   }
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { fechaSantiago, horaSantiago } from '../hora.js';
 import { recordar, recorrer, SIN_ORDENES } from '../historial.js';
 import { enComposicion } from '../teclas.js';
-import { COLORES, completarLinea, ejecutar, SALUDO } from '../terminal.js';
+import { COLORES, completarLinea, conEnlaces, ejecutar, SALUDO } from '../terminal.js';
 
 // Una terminal de Linux con bash: la ventana, el historial y el teclado. Las órdenes y lo que
 // responden viven en src/terminal.js.
@@ -13,8 +13,27 @@ const Prompt = () => (
   </span>
 );
 
+// Los enlaces quedan fuera del recorrido con Tab, como las órdenes: con el teclado se abren con `open`.
+const Texto = ({ children }) =>
+  conEnlaces(children).map(([t, destino], i) =>
+    destino ? (
+      <a
+        key={i}
+        className="t-enlace"
+        href={destino}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+        {...(destino.startsWith('https:') && { target: '_blank', rel: 'noreferrer' })}
+      >
+        {t}
+      </a>
+    ) : (
+      t
+    ),
+  );
+
 function Linea({ l, tocar }) {
-  if (typeof l === 'string') return <p>{l || '\u00a0'}</p>;
+  if (typeof l === 'string') return <p>{l ? <Texto>{l}</Texto> : '\u00a0'}</p>;
   if (l.error) return <p className="t-error">{l.error}</p>;
   if (l.tenue) return <p className="t-tenue">{l.tenue}</p>;
   if (l.entrada !== undefined) {
@@ -34,7 +53,7 @@ function Linea({ l, tocar }) {
           </button>
         ) : (
           <span key={i} className={c || undefined}>
-            {t}
+            <Texto>{t}</Texto>
           </span>
         ),
       )}
