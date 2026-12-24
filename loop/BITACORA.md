@@ -1042,3 +1042,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #117
 - Siguiente: comprobar los enlaces a GitHub desde una red que llegue.
+
+## Loop 95 · PRUEBAS · 2026-12-24
+
+- Qué: `loop/humo.js` abre cuatro ventanas, da la vuelta con Mayús+Tab y falla si el foco queda detrás de una.
+- Por qué: el arreglo del loop 93 no tenía nada que lo cuidara.
+- Verificación: puerta VERDE; sin el arreglo, la prueba sale en rojo y nombra el control; tres corridas seguidas en verde, unos 11 segundos cada una.
+- Rinde: evidencia
+- Skills: frontend-a11y (reserva: foco visible en cada paso); react-performance, saltada
+- Revisión: propia, quitando el arreglo que la prueba cuida.
+- Issues: ninguno
+- PR: #118
+- Siguiente: del arranque queda sin prueba la espera de 300 ms antes de escuchar el teclado.
