@@ -1030,3 +1030,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #116
 - Siguiente: la puerta no mira si el foco se ve; se puede sumar a `loop/humo.js`.
+
+## Loop 94 · CONTENIDO · 2026-12-24
+
+- Qué: la ficha de R6 Replay Lab dice cómo se instala y que las partidas entran solas; el README, al día con los loops 83 a 93.
+- Por qué: es lo primero que pregunta quien quiere usarlo, y estaba solo en su README.
+- Verificación: puerta VERDE; cada frase cotejada con el README de r6-replay-lab; captura a 390 y 1100 px; tocar órdenes en la Terminal sigue igual.
+- Rinde: producto
+- Skills: react-patterns (de turno: una referencia que se escribía al dibujar pasó a un efecto)
+- Revisión: propia. **Corrección al loop 93**: dice «enlaces a GitHub al día» y no se pudo comprobar; la red de la sesión contestó 403 a todos menos al de este repo.
+- Issues: ninguno
+- PR: #117
+- Siguiente: comprobar los enlaces a GitHub desde una red que llegue.
