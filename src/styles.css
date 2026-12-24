@@ -1208,8 +1208,10 @@ kbd {
   font-size: 13px;
   line-height: 1.45;
   color: var(--tinta-suave);
+  /* El tope es para la descripción de un repo de GitHub, que no tiene largo; las de aquí caben enteras, también con más
+     espacio entre letras (WCAG 1.4.12). */
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 5;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
