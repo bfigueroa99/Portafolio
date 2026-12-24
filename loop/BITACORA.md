@@ -934,3 +934,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #108
 - Siguiente: la puerta no mira ningún ancho entre 390 y 1440 px; una tableta de pie (768) habría mostrado esto.
+
+## Loop 86 · CONTENIDO · 2026-12-24
+
+- Qué: la ficha de Políglota dice su tamaño (6.500+ ejercicios, 570+ niveles, 30+ pistas) y `cat` muestra las cifras de cualquier ficha.
+- Por qué: el README de Políglota lo dice y la ficha no; `cat` promete «la ficha de un proyecto, aquí mismo» y se saltaba las cifras.
+- Verificación: puerta VERDE con 155 pruebas; 2 de 2 mutaciones detectadas; las semillas del repo, contadas aparte, dan 33 pistas, 148 mundos, 577 niveles y 6507 ejercicios; capturas a 390 y 1100 px.
+- Rinde: producto
+- Skills: cazar-bugs (reserva: cada función contra lo que promete); react-performance, saltada
+- Revisión: propia.
+- Issues: ninguno
+- PR: #109
+- Siguiente: la Terminal no entiende las comillas (`open "Media Master"`) ni `cd ..`.
