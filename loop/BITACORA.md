@@ -1090,3 +1090,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #121
 - Siguiente: más de Brunell.io, Media Master o Lippinet solo lo puede dar el dueño.
+
+## Loop 99 · ACCESIBILIDAD · 2026-12-24
+
+- Qué: la línea de cada proyecto se lee entera; el tope de renglones pasa de 3 a 5.
+- Por qué: la de skillsf99 se cortaba a 320 px, maximizada a 1920 y 2560 px, y con el espaciado de texto de WCAG 1.4.12.
+- Verificación: puerta VERDE; medido en 8 tamaños (antes cortaba en 3, ahora en 0) y con el espaciado de WCAG 1.4.12 en escritorio y teléfono. Sin prueba automática: la medida es de navegador y la puerta no la hace.
+- Rinde: producto
+- Skills: on-page-seo (de turno: revisada, no aportó cambios)
+- Revisión: propia; con ese espaciado siguen con «…» la fecha de una nota, la carpeta de la ruta y el título de una miniatura.
+- Issues: ninguno
+- PR: #122
+- Siguiente: probar con un lector de pantalla de verdad, que solo puede hacer una persona.
