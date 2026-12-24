@@ -922,3 +922,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: ninguno
 - PR: #107
 - Siguiente: del arranque queda sin prueba la espera de 300 ms antes de escuchar el teclado.
+
+## Loop 85 · PULIDO · 2026-12-24
+
+- Qué: el calendario no se mete bajo el dock en una tableta de pie; su tarjeta no repite la luz.
+- Por qué: a 768 px el dock tapaba 24 px del panel y cortaba los avisos (visto en una captura; las revisiones anteriores miraban 1280 y el teléfono).
+- Verificación: puerta VERDE; bordes medidos a ocho anchos, siempre a 6 px del dock o más; captura a 768 px.
+- Rinde: producto
+- Skills: plain-language (de turno: sacó la repetición; midió las fichas y notas en INFLESZ 80, sin cambios)
+- Revisión: propia, con capturas a 768, 1100 y 360 px de todas las ventanas.
+- Issues: ninguno
+- PR: #108
+- Siguiente: la puerta no mira ningún ancho entre 390 y 1440 px; una tableta de pie (768) habría mostrado esto.
